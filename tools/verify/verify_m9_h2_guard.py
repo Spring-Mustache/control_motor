@@ -9,12 +9,12 @@ import subprocess
 from tempfile import TemporaryDirectory
 import shutil
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/"Core/Src/main.c").read_text(encoding="utf-8")
 SRC=(ROOT/"Core/Src/m9_h2_hold_guard.c").read_text(encoding="utf-8")
 HDR=(ROOT/"Core/Inc/m9_h2_hold_guard.h").read_text(encoding="utf-8")
 W=(ROOT/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-PS=(ROOT/"tools/capture_m9_h2_guard.ps1").read_text(encoding="utf-8")
+PS=(ROOT/"tools/capture/capture_m9_h2_guard.ps1").read_text(encoding="utf-8")
 def method(signature):
   start=MAIN.index(signature)
   a=MAIN.index("{",start)
@@ -106,6 +106,6 @@ with TemporaryDirectory() as d:
       "-I"+str(ROOT/"Core/Inc"),
       str(ROOT/"Core/Src/m9_h2_hold_guard.c"),
       str(ROOT/"Core/Src/m9_h1_shadow.c"),
-      str(ROOT/"tools/m9_h2_host_test.c"),"-o",exe],check=True)
+      str(ROOT/"tests/host/m9_h2_host_test.c"),"-o",exe],check=True)
   subprocess.run([exe],check=True)
 print("PASS M9-H2A source guard, hard-locked output, C host and HAL exclusions")

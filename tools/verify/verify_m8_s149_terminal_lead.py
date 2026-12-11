@@ -2,7 +2,7 @@
 """M8-S14.9 source-only gates and exact production C helper regression."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(root/'Core/Inc/steer_s149_terminal_lead.h').read_text(encoding='utf-8')
 checks={
@@ -50,7 +50,7 @@ if cc is None:raise SystemExit('FAIL: strict C host compiler required')
 with tempfile.TemporaryDirectory() as tmp:
     exe=Path(tmp)/('m8s149.exe' if os.name=='nt' else 'm8s149')
     p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror',
-      '-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s149_terminal_lead.c'),
+      '-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s149_terminal_lead.c'),
       '-o',str(exe)],capture_output=True,text=True)
     if p.returncode:raise SystemExit(p.stderr)
     p=subprocess.run([str(exe)],capture_output=True,text=True)

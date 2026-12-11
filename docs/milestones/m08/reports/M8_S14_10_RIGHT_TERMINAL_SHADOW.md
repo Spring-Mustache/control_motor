@@ -19,6 +19,6 @@ Mục tiêu: nghiên cứu vùng RIGHT còn 180 RAW cuối sau kết quả S14.9
 
 ## Test và quyết định tiếp
 
-- `tools/test_m8_s1410_right_terminal_shadow.c` host GCC strict tests fresh/stale, candidate cap, 40RAW no-raise, PWM0, speed0/proxy; `tools/verify_m8_s1410_right_terminal_shadow.py` kiểm source zero-actuation và đường đọc đúng, đi kèm workflow regression S14.2–S14.9 và nguyên văn handoff 386 dòng/17 mục.
+- `tests/host/test_m8_s1410_right_terminal_shadow.c` host GCC strict tests fresh/stale, candidate cap, 40RAW no-raise, PWM0, speed0/proxy; `tools/verify/verify_m8_s1410_right_terminal_shadow.py` kiểm source zero-actuation và đường đọc đúng, đi kèm workflow regression S14.2–S14.9 và nguyên văn handoff 386 dòng/17 mục.
 - **Không tự động bật thay đổi giảm tốc motor trong phiên này**, bởi việc tăng PWM gần SOFT có thể thay đổi coast tới NC dù không tăng trần 200CCR. Tăng PI gain không giải quyết <=180RAW vì coordinator vẫn OFF theo thiết kế. Không hứa cải thiện tốc độ motor từ S14.10 shadow.
 - Bước tiếp theo: CI **exact HEAD SHA** → Windows git fetch/ff-only, CubeIDE Clean Build/Flash (SHA evidence) → sau gate hiện hữu về cắt nguồn độc lập, NC/STOP, current/coast/clearance mới thu một log **ON-only**: M8S11 complete, M8S00_S1410 bands, SOFT raw cuối, thật sự dừng trước NC; không thử OFF. Từ band averages + đo coast thực, quyết định có đủ căn cứ xin chỉnh PWM trong một bản riêng biệt hay không. Nếu thiếu data, giữ S14.9 actuation và S14.10 shadow như hiện tại.

@@ -57,7 +57,7 @@ git rev-parse HEAD
 Giữ các thay đổi .settings/startup và dữ liệu đang có; không reset/clean hoặc ghi đè nếu Git báo xung đột. CubeIDE Refresh → Clean Build → Debug/Flash → Resume F8. Chưa có bằng chứng người dùng đã thực hiện các bước này cho source mới.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
 ```
 
 Trên giá đang dùng, mở collector trước CENTER; không phát lệnh chạy bánh ở lượt đầu. Sau CENTER đã ổn định, tác động nhẹ ở lốp rồi thả, quan sát khả năng kéo lại và rung. Dùng STOP kết thúc; không nắm cơ cấu để ghì motor. Không yêu cầu phép thử ngắt nguồn motor đã bị người dùng loại. Không cần lặp H1/H2-B0/unpowered B1 đã có.

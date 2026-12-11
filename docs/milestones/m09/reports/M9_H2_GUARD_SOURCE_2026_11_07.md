@@ -16,7 +16,7 @@ H1 đã được đo trên xe thật 4/4 M8 DONE, 130 frame (SHA `3dbdfaf`), nh�
 - Cửa sổ H2A tối đa 3000ms; sensor age≤250ms, 100ms velocity window, loại nhiễu 1RAW, jump>90RAW, reject e>32RAW, source/owner/STOP/wheels/NC conflict thì CANCEL/FAULT. Đọc status theo từng trục, không tự tạo owner từ DONE hoặc cho điện ở NC.
 - Một dòng `M9H2_GUARD` trên UART3 115200 khi motor/wheel/serial idle, ưu tiên sau M8/H0/H1. Các trường `sha,seq,source,state,reason,durationMs,goalL/R,updates,freshL/R,peakErrL/R,peakScoreL/R,deniedNC,deniedOwner,sensorErr,blockedPower,blockBits,dutyL/R,powered=0,shadowOnly=1,dropped`.
 - `blockBits` khi abort: bit0 safety trip;1 stop latch;2 control STOP;3 neutral required;4 monitor disabled;5 motion permit off;6 wheels moving;7 NC;8 owner/mode changed;9 debug AS5600 poll. H0 seq3 `reason3` trước đây không xác định được nguồn, H2A có thể gợi ý khi có sự kiện mới tương tự, không suy diễn chuyện cũ.
-- `tools/m9_h2_host_test.c` kiểm tra request_power=1 không cấp lực, STOP/NC/owner/wheel/sensor/stale/deviation/timeout và idle jitter. `tools/verify_m9_h2_guard.py` GCC strict actual-C + source wiring fail-closed, workflow Windows PowerShell parser.
+- `tests/host/m9_h2_host_test.c` kiểm tra request_power=1 không cấp lực, STOP/NC/owner/wheel/sensor/stale/deviation/timeout và idle jitter. `tools/verify/verify_m9_h2_guard.py` GCC strict actual-C + source wiring fail-closed, workflow Windows PowerShell parser.
 
 ## Khi muốn thu log H2-A — không cần Live Expressions
 
@@ -24,7 +24,7 @@ Bảo vệ sửa đổi local hiện có (đặc biệt startup asm và CubeIDE 
 
 ```powershell
 cd "D:\STM32 task\control_motor"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2_guard.ps1" -TimeoutSeconds 600 -MaxEvents 4 -OutputDirectory ".\logs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2_guard.ps1" -TimeoutSeconds 600 -MaxEvents 4 -OutputDirectory ".\logs"
 ```
 
 Thực hiện lệnh Voice5..40 hoặc CENTER đã từng thử an toàn; chờ ≥3s sau DONE cho 1 record. File `logs\M9H2_GUARD_*.txt` được lưu **riêng trên máy**, gửi trong chat để kiểm tra `dutyL=0,dutyR=0,powered=0`, state/abort flags, sensor health. Nếu safety trip/NC, dừng bài test. Không ép cơ cấu, không bật `m9_h2_bench_request`.
@@ -80,5 +80,5 @@ After a successful target Build/Flash, collect one new `M9H2_GUARD` record. For 
 - USER yêu cầu tiến hành H2-B sau khi H2-A 3s trên MCU PASS (source firmware 5dd1502). Source mới xây pure C bounded near-goal policy m9_h2b_hold_policy.c/.h, liên kết H2-A guard cùng seq/timestamp; hysteresis 8/4 RAW, score cap 20 arbitrary, slew 3/tick, reject sign away from goal; STOP/NC/owner/sensor/timeout trúng guard thì policy hủy.
 - Không có H2 GPIO/DIR/CCR write. Compile hard locks M9H2B_POWER_STAGE_ENABLED=0, verified motor PWM0 và on-time0 cùng H2-A PERMITTED0. Candidate score tuyệt đối không có đơn vị PWM/torque. Các bản ghi M9H2_GUARD mới gồm bState/bReason/bPeak/bEligible/bVeto/bBlocked/bCcr nhưng powered/duty vẫn0.
 - Manual CCS_SHB12 uploaded by USER ghi board 12A continuous/30A peak, iLIMIT and overcurrent/overtemperature, tùy chỉnh ACCE/DECCE; đây KHÔNG phải đặc tính stall/thermal an toàn của motor DC riêng. PWM0 coast/brake, motor current/temp và cắt nguồn độc lập chưa xác minh.
-- Test source tools/m9_h2b_policy_host_test.c + tools/verify_m9_h2b_policy.py với GitHub Actions strict Linux GCC và Windows PS parser. MCU H2B0 3s log cần Build/Flash sau exact CI; không phải H2-B1 powered PASS.
+- Test source tests/host/m9_h2b_policy_host_test.c + tools/verify/verify_m9_h2b_policy.py với GitHub Actions strict Linux GCC và Windows PS parser. MCU H2B0 3s log cần Build/Flash sau exact CI; không phải H2-B1 powered PASS.
 - H2-B1 active motor duty/wiring cần thêm dữ liệu vật lý, STOP/NC owner safety + current/thermal commissioning; chưa code bật công suất. Tài liệu docs/M9_H2B_POWER_GATE_2026_11_08.md.

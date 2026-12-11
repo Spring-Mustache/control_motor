@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """M8 R1/R2 origin-NC escape regression: source and optional host-C checks.
 
-Run: python tools/verify_m8_r1_escape_nc.py
+Run: python tools/verify/verify_m8_r1_escape_nc.py
 Not an MCU cross-build or proof that mechanical/electrical NC is healthy.
 """
 from pathlib import Path
@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-s = (Path(__file__).resolve().parents[1] / "Core/Src/main.c").read_text(encoding="utf-8")
+s = (Path(__file__).resolve().parents[2] / "Core/Src/main.c").read_text(encoding="utf-8")
 
 def body(name):
     pat = r"static\s+(?:uint8_t|void)\s+" + re.escape(name) + r"\s*\([^;]*?\)\s*\{"

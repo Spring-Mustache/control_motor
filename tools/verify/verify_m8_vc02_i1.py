@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil, subprocess
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/"Core/Src/main.c").read_text(encoding="utf8")
 H=(ROOT/"Core/Inc/vc02.h").read_text(encoding="utf8")
 DEC=(ROOT/"Core/Src/vc02.c").read_text(encoding="utf8")

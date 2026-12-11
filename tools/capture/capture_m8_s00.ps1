@@ -1,7 +1,7 @@
 # M8-S00 STM32 first-stop diagnostic capture over ST-Link Virtual COM.
 # Built-in Windows PowerShell only; no Tera Term, Python or serial packages.
 # Run in the control_motor repo after flashing the matching firmware:
-# powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s00.ps1
+# powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s00.ps1
 # Or specify: -Port COM5 -TimeoutSeconds 180 -MaxCaptureLines 96 -OutputDirectory .\logs
 [CmdletBinding()]
 param(

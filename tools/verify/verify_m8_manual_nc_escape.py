@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import re,shutil,subprocess
-s=(Path(__file__).resolve().parents[1]/"Core/Src/main.c").read_text(encoding="utf-8")
+s=(Path(__file__).resolve().parents[2]/"Core/Src/main.c").read_text(encoding="utf-8")
 def f(name):
  m=re.search(r"static\s+(?:uint8_t|void)\s+"+re.escape(name)+r"\s*\([^;]*?\)\s*\{",s,re.S)
  assert m,name

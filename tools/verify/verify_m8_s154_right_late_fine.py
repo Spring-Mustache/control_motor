@@ -4,7 +4,7 @@ No CubeIDE target compile, physical coast, NC or motor-speed validation.
 """
 from pathlib import Path
 import subprocess,tempfile,shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 S=(R/"Core/Src/main.c").read_text(encoding="utf-8")
 W=(R/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
 def extract(signature):

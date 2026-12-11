@@ -38,10 +38,10 @@ def main():
 
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp) / "repo"
-        (root / "tools").mkdir(parents=True)
+        (root / "tools/verify").mkdir(parents=True)
         (root / "docs").mkdir()
-        shutil.copy2(ROOT / "tools/verify_context_handoff_contract.py",
-                     root / "tools/verify_context_handoff_contract.py")
+        shutil.copy2(ROOT / "tools/verify/verify_context_handoff_contract.py",
+                     root / "tools/verify/verify_context_handoff_contract.py")
         shutil.copy2(SPEC, root / "docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md")
         shutil.copy2(ROOT / "CONTEXT_HANDOFF.md", root / "CONTEXT_HANDOFF.md")
         shutil.copy2(ROOT / "docs/PROJECT_MILESTONES.md",
@@ -59,7 +59,7 @@ def main():
         run(root, "git", "add", ".")
         run(root, "git", "commit", "-qm", "source-only invalid update")
         changed = run(root, "git", "rev-parse", "HEAD").stdout.strip()
-        checker = str(root / "tools/verify_context_handoff_contract.py")
+        checker = str(root / "tools/verify/verify_context_handoff_contract.py")
         push_fail = run(root, sys.executable, checker,
                         "--before", base, "--head", changed, ok=False)
         manual_fail = run(root, sys.executable, checker, "--head", changed, ok=False)
@@ -100,7 +100,7 @@ def main():
     # Optional packaging can be verified WITHOUT publishing a Release.
     # Compare ZIP bytes to the exact immutable commit tree, not local files.
     with tempfile.TemporaryDirectory() as out:
-        run(ROOT, sys.executable, str(ROOT / "tools/build_context_release.py"),
+        run(ROOT, sys.executable, str(ROOT / "tools/build/build_context_release.py"),
             "--output", out)
         package = Path(out) / f"context-handoff-{sha[:12]}.zip"
         assert package.is_file(), package
@@ -108,7 +108,10 @@ def main():
             names = set(z.namelist())
             assert {"README.md", "CONTEXT_HANDOFF.md", "RELEASE_STATUS.md",
                     "docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md",
-                    "docs/PROJECT_MILESTONES.md"} <= names
+                    "docs/PROJECT_MILESTONES.md",
+                    "docs/milestones/m10/M10_SESSION_HANDOFF_2026_11_13.md",
+                    "tools/verify/verify_m8_s143_faststart.py",
+                    "tests/host/test_m8_s143_faststart.c"} <= names
             for name in names - {"RELEASE_STATUS.md"}:
                 exact = subprocess.check_output(["git", "show", f"{sha}:{name}"],
                                                 cwd=ROOT)

@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 SPEC = REPO / "docs" / "CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md"
 HANDOFF = REPO / "CONTEXT_HANDOFF.md"
 ROADMAP = REPO / "docs" / "PROJECT_MILESTONES.md"
@@ -39,7 +39,7 @@ def updated_code(path: str) -> bool:
         return True
     # Changes to the checker, packaging script and workflow itself are
     # changes to project behavior: require updated context documents too.
-    if path.startswith("tools/") and p.suffix.lower() in {".py", ".c", ".h"}:
+    if path.startswith(("tools/", "tests/")) and p.suffix.lower() in {".py", ".ps1", ".c", ".h", ".inc"}:
         return True
     if path.startswith(".github/workflows/") and p.suffix.lower() in {".yml", ".yaml"}:
         return True

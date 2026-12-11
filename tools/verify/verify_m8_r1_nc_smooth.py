@@ -2,7 +2,7 @@
 """M8 R1 directional NC and no-kick/no-pause static plus host-C regression.
 
 NOT a CubeIDE build, physical smoothness measurement or safety-rated NC test.
-Run: python tools/verify_m8_r1_nc_smooth.py
+Run: python tools/verify/verify_m8_r1_nc_smooth.py
 """
 from pathlib import Path
 import re
@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-src = (Path(__file__).resolve().parents[1] / "Core/Src/main.c").read_text(encoding="utf-8")
+src = (Path(__file__).resolve().parents[2] / "Core/Src/main.c").read_text(encoding="utf-8")
 
 
 def body(name):

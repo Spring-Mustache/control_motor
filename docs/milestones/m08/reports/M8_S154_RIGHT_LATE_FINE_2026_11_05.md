@@ -27,7 +27,7 @@ No gain increase or force-to-target movement. This does keep existing coarse PWM
 
 ## Enhanced automatic log, no manual variable editing
 
-The boot-enabled `M8S154_FINE` output remains automatically collected with the same `tools/capture_m8_s154_right_fine.ps1` (native PowerShell, six lines, one TXT). Added append-only fields `entryLimit` (effective threshold, target 10 for eligible RIGHT rising), `syncFrames` (number of actual S15.4 paced frames for this command), `leftDoneMs`, `rightDoneMs`, and `rightFineMs` (time from RIGHT fine entry to RIGHT done). Existing `fineMs` is preserved for prior log compatibility but includes partner waiting time. Defaults `steer_voice_s154_enable=1`, `steer_voice_s154_right_fine_diag_enable=1`, new `steer_voice_s154_right_late_fine_enable=1`; none bypass auto-ARM or independently enables motor power. UART remains nonblocking, idle only.
+The boot-enabled `M8S154_FINE` output remains automatically collected with the same `tools/capture/capture_m8_s154_right_fine.ps1` (native PowerShell, six lines, one TXT). Added append-only fields `entryLimit` (effective threshold, target 10 for eligible RIGHT rising), `syncFrames` (number of actual S15.4 paced frames for this command), `leftDoneMs`, `rightDoneMs`, and `rightFineMs` (time from RIGHT fine entry to RIGHT done). Existing `fineMs` is preserved for prior log compatibility but includes partner waiting time. Defaults `steer_voice_s154_enable=1`, `steer_voice_s154_right_fine_diag_enable=1`, new `steer_voice_s154_right_late_fine_enable=1`; none bypass auto-ARM or independently enables motor power. UART remains nonblocking, idle only.
 
 ## Acceptance and rollback
 

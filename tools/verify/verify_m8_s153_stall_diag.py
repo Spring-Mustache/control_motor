@@ -4,7 +4,7 @@ HOST/static only; not MCU target build, flash or physical acceptance.
 """
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/"Core/Src/main.c").read_text(encoding="utf-8")
 h=(root/"Core/Inc/steer_s153_stall_diag.h").read_text(encoding="utf-8")
 def c_function(name):
@@ -75,7 +75,7 @@ if not cc:raise SystemExit("C compiler missing; cannot mark HOST PASS")
 with tempfile.TemporaryDirectory() as tmp:
  exe=Path(tmp)/("s153diag.exe" if os.name=="nt" else "s153diag")
  a=subprocess.run([cc,"-std=c11","-Wall","-Wextra","-Werror","-I",
-      str(root/"Core/Inc"),str(root/"tools/test_m8_s153_stall_diag.c"),
+      str(root/"Core/Inc"),str(root/"tests/host/test_m8_s153_stall_diag.c"),
       "-o",str(exe)],capture_output=True,text=True)
  if a.returncode:raise SystemExit(a.stdout+a.stderr)
  b=subprocess.run([str(exe)],capture_output=True,text=True)

@@ -3,12 +3,12 @@
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 main = (root / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
 logger = (root / "Services" / "Src" / "ram_logger.c").read_text(encoding="utf-8")
 header = (root / "Services" / "Inc" / "ram_logger.h").read_text(encoding="utf-8")
 wheel = (root / "Core" / "Src" / "wheel_control.c").read_text(encoding="utf-8")
-powershell = (root / "tools" / "capture_m8_s00.ps1").read_text(encoding="utf-8")
+powershell = (root / "tools/capture/capture_m8_s00.ps1").read_text(encoding="utf-8")
 
 checks = [
     ("capture struct", "M8S00StopSnapshot_t" in main),

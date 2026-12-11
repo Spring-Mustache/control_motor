@@ -2,7 +2,7 @@
 """M8-S15 exact source routing and pure C common-time trajectory regression."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-r=Path(__file__).resolve().parents[1]
+r=Path(__file__).resolve().parents[2]
 s=(r/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(r/'Core/Inc/steer_s15_common_time.h').read_text(encoding='utf-8')
 checks={
@@ -39,7 +39,7 @@ if not cc:raise SystemExit('FAIL no C compiler')
 with tempfile.TemporaryDirectory() as d:
   exe=Path(d)/('m8s15.exe' if os.name=='nt' else 'm8s15')
   p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror',
-      '-I',str(r/'Core/Inc'),str(r/'tools/test_m8_s15_common_time.c'),
+      '-I',str(r/'Core/Inc'),str(r/'tests/host/test_m8_s15_common_time.c'),
       '-o',str(exe)],capture_output=True,text=True)
   if p.returncode:raise SystemExit(p.stderr)
   p=subprocess.run([str(exe)],capture_output=True,text=True)

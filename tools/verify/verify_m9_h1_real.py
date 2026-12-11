@@ -8,12 +8,12 @@ from tempfile import TemporaryDirectory
 import subprocess
 import shutil
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/"Core/Src/main.c").read_text(encoding="utf-8")
 REC=(ROOT/"Core/Src/m9_h1_real_trace.c").read_text(encoding="utf-8")
 HDR=(ROOT/"Core/Inc/m9_h1_real_trace.h").read_text(encoding="utf-8")
 W=(ROOT/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-PS=(ROOT/"tools/capture_m9_h1_real.ps1").read_text(encoding="utf-8")
+PS=(ROOT/"tools/capture/capture_m9_h1_real.ps1").read_text(encoding="utf-8")
 
 def method(sig):
   a=MAIN.index(sig)
@@ -84,7 +84,7 @@ with TemporaryDirectory() as temp:
                   "-I"+str(ROOT/"Core/Inc"),
                   str(ROOT/"Core/Src/m9_h1_real_trace.c"),
                   str(ROOT/"Core/Src/m9_h1_shadow.c"),
-                  str(ROOT/"tools/m9_h1_real_host_test.c"),
+                  str(ROOT/"tests/host/m9_h1_real_host_test.c"),
                   "-o",exe],check=True)
   subprocess.run([exe],check=True)
 print("PASS M9-H1 REAL recorder no new actuator writes, exact-C HOST invariants")

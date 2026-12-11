@@ -62,7 +62,7 @@ report another NC mask. Rows describe firmware state, not proof of wheel motion.
 
 ## Verification
 
-`tools/verify_m8_vc02_rotate_integration.py` compiles actual Voice start/executor,
+`tools/verify/verify_m8_vc02_rotate_integration.py` compiles actual Voice start/executor,
 arbiter, PS2 ownership detector, and wheel spin/target admission API. Steering
 completion and measured feedback are simulated. It reproduces baseline immediate
 cancellation after a feedback refusal; the repair passes LEFT/RIGHT5/10/120s,
@@ -94,7 +94,7 @@ Resume (F8). Clean here removes stale build output from M9; it is not `git clean
 Verify the build succeeded before flashing. Start the passive receiver:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\capture_m8_vc02_rotate.ps1 -MaxEvents 4
+powershell -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_vc02_rotate.ps1 -MaxEvents 4
 ```
 
 On the existing hardware test setup, issue LEFT5, RIGHT5, LEFT10, RIGHT10, waiting

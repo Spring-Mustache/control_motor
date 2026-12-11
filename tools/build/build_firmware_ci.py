@@ -8,7 +8,7 @@ import shutil
 import json
 import datetime
 import hashlib
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 cc=shutil.which('arm-none-eabi-gcc')
 if not cc: raise SystemExit('arm-none-eabi-gcc required')
 def run(args):

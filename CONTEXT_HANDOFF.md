@@ -1,37 +1,39 @@
-**M10 13/11/2026 — SOURCE CUBEMX-SAFE PATCH (CHƯA GENERATE/FLASH):** Người vận hành đã cho phép sửa firmware *source* chỉ nhánh M10, không flash. MPU/MAC và lời gọi M9 pin-park/debug nay trong USER CODE, M10 Ethernet user modules trong Services, .ioc M10 ghim FW và lưu backup, linker baseline độc lập, CI guard. M9 không thay đổi; Windows local vẫn M9 với hai .settings modified. Đọc docs/M10_CUBEMX_SAFE_PATCH_2026_11_13.md; chỉ coi HOST/ARM PASS sau CI exact SHA mới.
+**12/12/2026 — CẤU TRÚC TÀI LIỆU VÀ CÔNG CỤ M10.** Bắt đầu tại [trạng thái trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md), [phần cứng chung](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md) và [mục lục M10](docs/milestones/m10/README.md). Công cụ build, thu log và kiểm tra nằm trong các thư mục tương ứng dưới `tools/`. Các bài test firmware nằm trong `tests/host/`. CubeIDE vẫn dùng script đóng dấu SHA tại `tools/stamp_firmware_build.ps1`. Mốc source firmware để so sánh là `adb381c8`. Lấy HEAD và CI hiện hành từ đúng nhánh đang xét. Các ghi chú có ngày phía dưới ghi tiến độ tại từng thời điểm.
+
+**M10 13/11/2026 — SOURCE CUBEMX-SAFE PATCH (CHƯA GENERATE/FLASH):** Người vận hành đã cho phép sửa firmware *source* chỉ nhánh M10, không flash. MPU/MAC và lời gọi M9 pin-park/debug nay trong USER CODE, M10 Ethernet user modules trong Services, .ioc M10 ghim FW và lưu backup, linker baseline độc lập, CI guard. M9 không thay đổi; Windows local vẫn M9 với hai .settings modified. Đọc docs/milestones/m10/reports/M10_CUBEMX_SAFE_PATCH_2026_11_13.md; chỉ coi HOST/ARM PASS sau CI exact SHA mới.
 
 **LATEST 13/11/2026 — M10 CUBEMX OPERATOR REVIEW COMPLETED (STEPS 1–9), CODE-GENERATION BLOCKED.** User provided screenshots verifying RMII descriptor settings, polling NVIC OFF, MCU cache OFF / MPU NOT USED, PB0 partial conflict irrelevant to nine mapped RMII pins, all nine GPIO AF, 96 MHz clocks, HSE BYPASS, CubeMX code generator unsafe for manually edited M10 code outside USER CODE, and correct Windows workspace `D:\STM32 task\control_motor`. Local branch remains M9 source SHA `b1c1e9c4` with two modified .settings files; do not clone, reset, switch/pull or overwrite. M10 .ioc inherited unchanged from M9; FW F7 v1.17.4. M10 source MAC mismatch with CubeMX and generation-safe initialization need code audit *before* any M10 flash. 3 CI jobs PASS for source SHA `2b96e0ea`, **hardware NOT tested**. Read M10 plan §17 for full 9-step evidence and exact next action. This is more recent than historical notes below; preserve sections 0–16 and all M9 logs.
 
 **M10 13/11/2026 — QUY TẮC BÀN GIAO SOURCE + BINARY TRỰC TIẾP.** Người vận hành yêu cầu có tệp mã nguồn và firmware thử ngay trong hội thoại. CI nhánh M10 đóng gói `git archive` toàn source tại exact SHA, đính kèm checksum và firmware build SHA-matched. Không chỉ gửi GitHub link; không sửa M9, không gọi bản build là FLASHED/HARDWARE PASS.
 
-**M10 FIRMWARE BUILD VERIFIED SOURCE (13/11/2026).** Source \`752569d6\` PASS 3 GitHub Actions job run43313758582 sau fix LAN8742 MDIO; hardware ping/UDP chưa kiểm. Cập nhật CI M10 output file name thành \`control_motor_M10_ethernet.*\`, thay tên M9 legacy để tránh flash nhầm; cần chạy lại CI exact SHA. M9 nguyên vẹn. Xem M10 plan mục15.\n\n**CẬP NHẬT M10 13/11/2026 — HOST/ARM CANDIDATE CI PASS, MDIO FIX.** Source a6951d45 có 3 job CI PASS trên run43313309315 nhưng phát hiện driver HAL không tự đặt MDIO clock range. Bản sửa mới gọi \`HAL_ETH_SetMDIOClockRange\` trước khi PHY polling; cần exact-SHA CI mới. M10 vẫn chưa FLASHED, chưa ping/UDP phần cứng, M9 nguyên vẹn. Xem hồ sơ M10 mục 14.\n\n**CẬP NHẬT 13/11/2026 — M10 SOURCE CANDIDATE, KHÔNG FLASH.** Đã thiết kế bổ sung Ethernet bare-metal tối thiểu ARP/ICMP/UDP echo5005 (không phải LwIP/TCP), dùng Windows\`192.168.10.10/24\` và STM32\`192.168.10.20/24\` cùng PHY LAN8742A/CN14. Đặt ETH DMA SRAM2 noncacheable qua MPU và linker để tránh DTCM/D-cache; poll tối đa1frame/vòng, không nhận lệnh motor. M9 nguyên vẹn; mọi kết quả HOST/ARM/FLASHED phải kiểm ở exact SHA, chưa có ping/UDP phần cứng. Xem \`docs/M10_ETHERNET_PLAN_2026_11_13.md\` mục13. Giữ đủ17 mục lịch sử bên dưới.
+**M10 FIRMWARE BUILD VERIFIED SOURCE (13/11/2026).** Source \`752569d6\` PASS 3 GitHub Actions job run43313758582 sau fix LAN8742 MDIO; hardware ping/UDP chưa kiểm. Cập nhật CI M10 output file name thành \`control_motor_M10_ethernet.*\`, thay tên M9 legacy để tránh flash nhầm; cần chạy lại CI exact SHA. M9 nguyên vẹn. Xem M10 plan mục15.\n\n**CẬP NHẬT M10 13/11/2026 — HOST/ARM CANDIDATE CI PASS, MDIO FIX.** Source a6951d45 có 3 job CI PASS trên run43313309315 nhưng phát hiện driver HAL không tự đặt MDIO clock range. Bản sửa mới gọi \`HAL_ETH_SetMDIOClockRange\` trước khi PHY polling; cần exact-SHA CI mới. M10 vẫn chưa FLASHED, chưa ping/UDP phần cứng, M9 nguyên vẹn. Xem hồ sơ M10 mục 14.\n\n**CẬP NHẬT 13/11/2026 — M10 SOURCE CANDIDATE, KHÔNG FLASH.** Đã thiết kế bổ sung Ethernet bare-metal tối thiểu ARP/ICMP/UDP echo5005 (không phải LwIP/TCP), dùng Windows\`192.168.10.10/24\` và STM32\`192.168.10.20/24\` cùng PHY LAN8742A/CN14. Đặt ETH DMA SRAM2 noncacheable qua MPU và linker để tránh DTCM/D-cache; poll tối đa1frame/vòng, không nhận lệnh motor. M9 nguyên vẹn; mọi kết quả HOST/ARM/FLASHED phải kiểm ở exact SHA, chưa có ping/UDP phần cứng. Xem \`docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md\` mục13. Giữ đủ17 mục lịch sử bên dưới.
 
-**CẬP NHẬT M10 13/11/2026 — WINDOWS IPV4 /24 VERIFIED (USER-REPORTED).** PowerShell xác nhận `Ethernet 2`: `192.168.10.10/24` `Preferred`; PHY link đầu laptop `Up/100 Mbps`, gateway trống. **Giữ nguyên IP Windows**; chọn static IP mục tiêu STM32 `192.168.10.20/24`, chưa cấu hình/chưa bảo đảm không trùng. Hoàn tất kiểm tra host Windows đến mức USER-REPORTED; chưa có ARP/ICMP/UDP/FLASHED. Source audit phát hiện HAL_ETH_Init có sẵn nhưng chưa có HAL_ETH_Start/IP service; linker chưa đặt ETH DMA sections tường minh. Việc tiếp theo là triển khai network trong M10 và CI exact SHA, không sửa M9, không kích hoạt motor; chi tiết xem `docs/M10_ETHERNET_PLAN_2026_11_13.md`.
+**CẬP NHẬT M10 13/11/2026 — WINDOWS IPV4 /24 VERIFIED (USER-REPORTED).** PowerShell xác nhận `Ethernet 2`: `192.168.10.10/24` `Preferred`; PHY link đầu laptop `Up/100 Mbps`, gateway trống. **Giữ nguyên IP Windows**; chọn static IP mục tiêu STM32 `192.168.10.20/24`, chưa cấu hình/chưa bảo đảm không trùng. Hoàn tất kiểm tra host Windows đến mức USER-REPORTED; chưa có ARP/ICMP/UDP/FLASHED. Source audit phát hiện HAL_ETH_Init có sẵn nhưng chưa có HAL_ETH_Start/IP service; linker chưa đặt ETH DMA sections tường minh. Việc tiếp theo là triển khai network trong M10 và CI exact SHA, không sửa M9, không kích hoạt motor; chi tiết xem `docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md`.
 
 
-**CẬP NHẬT 13/11/2026 — M10 WINDOWS RJ45 LINK UP 100 Mbps (USER-REPORTED).** PowerShell của người vận hành cho thấy adapter Windows `Ethernet 2` (Intel I219-LM) báo `Up`, `100 Mbps`; Wi-Fi vẫn Up. Đây chỉ là dấu hiệu link Ethernet ở đầu laptop theo sơ đồ RJ45 onboard, **không** là ping/UDP hay hardware end-to-end PASS. Chưa thay IP/flash. Bước tới là quan sát IPv4 tại adapter Ethernet 2, không chỉnh Wi-Fi. Xem `docs/M10_ETHERNET_PLAN_2026_11_13.md`. M9 giữ nguyên.
+**CẬP NHẬT 13/11/2026 — M10 WINDOWS RJ45 LINK UP 100 Mbps (USER-REPORTED).** PowerShell của người vận hành cho thấy adapter Windows `Ethernet 2` (Intel I219-LM) báo `Up`, `100 Mbps`; Wi-Fi vẫn Up. Đây chỉ là dấu hiệu link Ethernet ở đầu laptop theo sơ đồ RJ45 onboard, **không** là ping/UDP hay hardware end-to-end PASS. Chưa thay IP/flash. Bước tới là quan sát IPv4 tại adapter Ethernet 2, không chỉnh Wi-Fi. Xem `docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md`. M9 giữ nguyên.
 
-**CẬP NHẬT M10 13/11/2026 — RJ45 ONBOARD CONFIRMED.** Người vận hành xác nhận M10 dùng cổng RJ45 tích hợp NUCLEO-F767ZI, không dùng module PHY ngoài. Theo UM1974: CN14/RMII/PHY LAN8742A U9, JP6 và JP7 ON. Đây là quyết định lựa chọn phần cứng, **không phải ETH LINK, ping hay UDP PASS**. Tiếp tục Windows: kiểm tra cáp/Windows NIC read-only trước khi cài IP/firmware; rồi Ubuntu dùng cùng giao thức. M9 SHA `7fd8ab8` và source Profile 4 `b1c1e9c4` bảo toàn, chưa chỉnh motor/flash. Chi tiết: `docs/M10_ETHERNET_PLAN_2026_11_13.md`.
+**CẬP NHẬT M10 13/11/2026 — RJ45 ONBOARD CONFIRMED.** Người vận hành xác nhận M10 dùng cổng RJ45 tích hợp NUCLEO-F767ZI, không dùng module PHY ngoài. Theo UM1974: CN14/RMII/PHY LAN8742A U9, JP6 và JP7 ON. Đây là quyết định lựa chọn phần cứng, **không phải ETH LINK, ping hay UDP PASS**. Tiếp tục Windows: kiểm tra cáp/Windows NIC read-only trước khi cài IP/firmware; rồi Ubuntu dùng cùng giao thức. M9 SHA `7fd8ab8` và source Profile 4 `b1c1e9c4` bảo toàn, chưa chỉnh motor/flash. Chi tiết: `docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md`.
 
 **CẬP NHẬT 13/11/2026 — CHUYỂN SANG M10 ETHERNET, ĐÓNG BĂNG M9.**
 Người vận hành yêu cầu tách nhiệm vụ kết nối Ethernet laptop ↔ STM32F767ZI thành milestone riêng **M10**, thử **Windows trước, Ubuntu sau**, không làm ảnh hưởng các chức năng đã đạt ở M9.
 Nhánh M10 `feature/m10-ethernet-windows-ubuntu` được tạo từ HEAD M9 đã xác minh `7fd8ab82552efb59de12d12e6960eaeda8149d16`; mốc firmware Profile4 vẫn là `b1c1e9c4d8f7d191b21123a328ee1dea550595da`. Không thay đổi code motor M9, không merge và không flash khi mới tách nhánh.
 Khảo sát source: `control_motor.ioc` đã chọn ETH RMII LAN8742A (PHY0); `main.c` có HAL_ETH_Init, nhưng chưa có bằng chứng đã triển khai giao thức IP/TCP/UDP; không đồng nhất PHY với ping thành công.
 Trạng thái hiện tại: **M10-S00 DOCUMENTATION/SOURCE BASELINE ONLY**. M10-S01 Windows link/ARP/ICMP/UDP echo, M10-S02 Ubuntu cùng giao thức, M10-S03 kiểm thử hồi quy và bàn giao. Tất cả build mới/FLASHED/kiểm tra Ethernet thực tế **CHƯA KIỂM CHỨNG**.
-Đọc trước `docs/M10_ETHERNET_PLAN_2026_11_13.md`, `docs/M10_SESSION_HANDOFF_2026_11_13.md`, `docs/PROJECT_CURRENT.md` trên main và xác minh HEAD mới. 17 mục (0–16) lịch sử bên dưới được giữ nguyên, các nhãn “hiện hành” có ngày cũ là snapshot lịch sử và không được ghi đè lựa chọn M10.
+Đọc trước `docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md`, `docs/milestones/m10/M10_SESSION_HANDOFF_2026_11_13.md`, `docs/PROJECT_CURRENT.md` trên main và xác minh HEAD mới. 17 mục (0–16) lịch sử bên dưới được giữ nguyên, các nhãn “hiện hành” có ngày cũ là snapshot lịch sử và không được ghi đè lựa chọn M10.
 **Ranh giới:** M10 code mạng chỉ chạy riêng trên nhánh M10; chưa thêm lệnh điều khiển motor qua Ethernet; khi nạp M10 lên cùng MCU sẽ thay firmware đang chạy, nên phải bảo toàn đường rollback M9 và kiểm điều kiện an toàn trước flash.
 
 # CONTEXT HANDOFF
 
-**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](docs/M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
+**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
 
-**CẬP NHẬT 10/11/2026 — GHÌ RỒI THẢ BỊ HUNTING.** Người dùng báo phản lực có nhưng dò góc lâu/quay qua lại. Lần báo chưa có SHA MCU; mốc đã giao c9fd47fd, profile4 trước đó chỉ là nháp chưa push. Bản sửa gộp giữ tải liên tục với tốc độ Q8 lọc60ms, ngừng tích lũy I khi đang về đích, xả I đẩy sai chiều khi quá đích, Kp8/4 thay16/8. I vẫn giữ khi đúng goal/đứng yên; không thêm timer nghỉ.216 fixture bỏ tải/trễ có tiêu chí quá độ PASS,36 fixture giữ tải và600s exact-goal I retention PASS, UBSan và41 regression PASS. Đây là HOST, chưa kết luận hardware hunting đã hết. Xem [báo cáo giảm hunting](docs/M9_RELEASE_SETTLING_2026_11_10.md).
-
-
-**HIỆN HÀNH — M9 GIỮ TRỤC LIÊN TỤC, PROFILE4 (2026-11-10, giờ Việt Nam).** Người dùng nhắc lại đây là bài toán chính của M9. Bản c9fd47fd/profile3 hồi vị có nghỉ không đáp ứng đầy đủ yêu cầu; gọi hoàn thiện là kết luận quá mức. Đã thay cấu hình mặc định bằng PI vị trí + D vận tốc: giữ I/lực bù tại goal, không NO_PROGRESS/cooldown định kỳ khi bị ghì, bỏ ngưỡng8RAW (bỏ nhiễu±1RAW), anti-windup và xóa I khi STOP/NC/owner/fault. Giữ sampler20ms/trục, lease50ms và hai fix Rotate.41 kiểm tra local,36 mô hình tải/ma sát, giữ output tại goal600s giả lập và UBSan PASS; CI/ARM phải kiểm đúng SHA. Logic liên tục đã thực hiện; mô-men/nhiệt và độ lệch thật **CHƯA KIỂM CHỨNG**. [Hồ sơ sửa đúng yêu cầu M9](docs/M9_CONTINUOUS_HOLD_CORRECTION_2026_11_10.md). Các chỉ dẫn profile3/“final hồi vị” bên dưới là lịch sử đã được thay thế.
+**CẬP NHẬT 10/11/2026 — GHÌ RỒI THẢ BỊ HUNTING.** Người dùng báo phản lực có nhưng dò góc lâu/quay qua lại. Lần báo chưa có SHA MCU; mốc đã giao c9fd47fd, profile4 trước đó chỉ là nháp chưa push. Bản sửa gộp giữ tải liên tục với tốc độ Q8 lọc60ms, ngừng tích lũy I khi đang về đích, xả I đẩy sai chiều khi quá đích, Kp8/4 thay16/8. I vẫn giữ khi đúng goal/đứng yên; không thêm timer nghỉ.216 fixture bỏ tải/trễ có tiêu chí quá độ PASS,36 fixture giữ tải và600s exact-goal I retention PASS, UBSan và41 regression PASS. Đây là HOST, chưa kết luận hardware hunting đã hết. Xem [báo cáo giảm hunting](docs/milestones/m09/reports/M9_RELEASE_SETTLING_2026_11_10.md).
 
 
-**BẢN BÀN GIAO M9 FINAL — 2026-11-09 UTC.** Người dùng yêu cầu chốt trong một lượt, không thêm vòng thử mẫu. Bản hiện hành thay profile xung thử bằng **profile3 phục hồi vị trí hai trục**: dải M8 LEFT175..300/RIGHT50..100CCR, bù ma sát giữ qua tiến triển, dừng theo phản hồi góc; poll10ms luân phiên, lease50ms, sensor80ms; kẹt/hết đợt nghỉ riêng từng trục rồi tự phục hồi. STOP/NC/sensor/owner vẫn thu hồi; không có ngưỡng lệch32RAW. Hai fix Rotate và handoff HOLD→Rotate từ nền `a944da4f` được giữ.40 lệnh hồi quy local,162 mô hình giả lập và UBSan PASS; CI/ARM phải được kiểm ở đúng SHA. **Phần mềm đã triển khai; hardware profile3 CHƯA KIỂM CHỨNG**, commissioned vẫn0 (không khóa profile3). Không yêu cầu Live Expressions hoặc vòng thử trung gian để nhận mã final. Hồ sơ hiện hành: [M9_FINAL_DELIVERY_2026_11_09.md](docs/M9_FINAL_DELIVERY_2026_11_09.md). Các khối “hiện hành/pending/next” cũ bên dưới là lịch sử, không thay thế chỉ thị final này.
+**HIỆN HÀNH — M9 GIỮ TRỤC LIÊN TỤC, PROFILE4 (2026-11-10, giờ Việt Nam).** Người dùng nhắc lại đây là bài toán chính của M9. Bản c9fd47fd/profile3 hồi vị có nghỉ không đáp ứng đầy đủ yêu cầu; gọi hoàn thiện là kết luận quá mức. Đã thay cấu hình mặc định bằng PI vị trí + D vận tốc: giữ I/lực bù tại goal, không NO_PROGRESS/cooldown định kỳ khi bị ghì, bỏ ngưỡng8RAW (bỏ nhiễu±1RAW), anti-windup và xóa I khi STOP/NC/owner/fault. Giữ sampler20ms/trục, lease50ms và hai fix Rotate.41 kiểm tra local,36 mô hình tải/ma sát, giữ output tại goal600s giả lập và UBSan PASS; CI/ARM phải kiểm đúng SHA. Logic liên tục đã thực hiện; mô-men/nhiệt và độ lệch thật **CHƯA KIỂM CHỨNG**. [Hồ sơ sửa đúng yêu cầu M9](docs/milestones/m09/reports/M9_CONTINUOUS_HOLD_CORRECTION_2026_11_10.md). Các chỉ dẫn profile3/“final hồi vị” bên dưới là lịch sử đã được thay thế.
+
+
+**BẢN BÀN GIAO M9 FINAL — 2026-11-09 UTC.** Người dùng yêu cầu chốt trong một lượt, không thêm vòng thử mẫu. Bản hiện hành thay profile xung thử bằng **profile3 phục hồi vị trí hai trục**: dải M8 LEFT175..300/RIGHT50..100CCR, bù ma sát giữ qua tiến triển, dừng theo phản hồi góc; poll10ms luân phiên, lease50ms, sensor80ms; kẹt/hết đợt nghỉ riêng từng trục rồi tự phục hồi. STOP/NC/sensor/owner vẫn thu hồi; không có ngưỡng lệch32RAW. Hai fix Rotate và handoff HOLD→Rotate từ nền `a944da4f` được giữ.40 lệnh hồi quy local,162 mô hình giả lập và UBSan PASS; CI/ARM phải được kiểm ở đúng SHA. **Phần mềm đã triển khai; hardware profile3 CHƯA KIỂM CHỨNG**, commissioned vẫn0 (không khóa profile3). Không yêu cầu Live Expressions hoặc vòng thử trung gian để nhận mã final. Hồ sơ hiện hành: [M9_FINAL_DELIVERY_2026_11_09.md](docs/milestones/m09/reports/M9_FINAL_DELIVERY_2026_11_09.md). Các khối “hiện hành/pending/next” cũ bên dưới là lịch sử, không thay thế chỉ thị final này.
 
 
 **HIỆN HÀNH 2026-11-09 — TIẾP TỤC M9 TRÊN NỀN ROTATE ĐÃ FIX.**
@@ -47,7 +49,7 @@ chỉ tính từ lúc wheel API nhận lệnh. M9 nhường HOLD ngay khi Rotate
 đang chờ arbitration, cắt lease/deadline cũ trước khi R2 ghi PWM đầu tiên.
 Giữ candidate M9 LEFT300CCR/<=200ms, RIGHT85CCR/<=12ms và PD30/10 như3df43ed;
 chưa có log hardware xác nhận candidate HOLD này. Rotate PASS của b382354e
-không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
+không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/milestones/m09/reports/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
 
 
 **XÁC NHẬN HIỆN HÀNH 2026-11-09 — ROTATE ĐÃ HOẠT ĐỘNG TRONG HAI LẦN THỬ MỚI.**
@@ -70,7 +72,7 @@ không có lệnh/PWM kéo bánh. RPM thụ động không tự hủy owner. Spi
 về mức hợp lệ qua wheel API gốc, thời gian xoay chỉ bắt đầu khi API nhận lệnh.
 UART thêm `passiveFrames`, `abortSrc`, `abortMask`, `permit`. M9 vẫn tạm dừng;
 nhánh hiện hành `feature/m8-r1-voice-center-right-late-fine-10raw`.
-Chưa có kiểm chứng trên xe của bản sửa mới. Xem [báo cáo sửa R2](docs/M8_VC02_ROTATE_R2_CONTINUATION_2026_11_09.md).
+Chưa có kiểm chứng trên xe của bản sửa mới. Xem [báo cáo sửa R2](docs/milestones/m08/reports/M8_VC02_ROTATE_R2_CONTINUATION_2026_11_09.md).
 
 
 **HIỆN HÀNH 2026-11-09 — TẠM DỪNG M9, SỬA VOICE ROTATE TRÊN NỀN M8.**
@@ -83,7 +85,7 @@ MCU cuối cùng có log M9 xác nhận là `b89b4d5c45c6173f5d726b9b1d9f7f755af
 chưa được coi là đã flash 3df43ed. Không merge M9 vào nhánh sửa M8.
 Mục tiêu hiện tại: Rotate LEFT = R2 → L2, RIGHT = R2 → L1, giữ xoay đủ số giây
 sau khi bộ điều khiển bánh chấp nhận khởi động; giữ nguyên NC/STOP/PS2/PID.
-Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_ROTATE_STARTUP_2026_11_09.md](docs/M8_VC02_ROTATE_STARTUP_2026_11_09.md).
+Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_ROTATE_STARTUP_2026_11_09.md](docs/milestones/m08/reports/M8_VC02_ROTATE_STARTUP_2026_11_09.md).
 
 
 > **HỒ SƠ SỐNG 17 MỤC:** Giữ nguyên dữ kiện và quyết định lịch sử A, đồng thời **cập nhật lớp hiện hành** sau thay đổi code/nhận định/lần đo. **Không lấy SHA hoặc trạng thái ở ảnh chụp gốc làm HEAD.** Người tiếp quản phải xác minh trước nhánh đang làm `feature/m8-s15-dual-target-common-time` và SHA thực tế ở GitHub, rồi đọc mục 1 hiện hành, toàn bộ 0–16 và roadmap cùng SHA. Nhánh M7-S15 cũ là mốc rollback trước PI, không phải nơi tiếp tục M8-S15. Git commit là nguồn chính, Actions kiểm tra mỗi push; Release chỉ theo milestone/yêu cầu.
@@ -124,25 +126,25 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 > **2026-11-08 SOURCE CI VERIFIED — H2-A owner handoff fix:** Source commit `977533f79194e2ac3a6b97768675b6647348dbd8`, GitHub Actions run `42459137638` **completed SUCCESS**: Linux exact-C GCC host covers normal Voice->IDLE after DONE, PS2 release and reject takeover/STOP/new Voice/PS2 cancel, H2 hard duty0; older M8/H0/H1 regressions and full context contract PASS; Windows PowerShell5.1 capture parser PASS. Exact MCU build/flash and new 3-second H2 log **not yet available**. No H2-B powered output or HOLD load PASS. Any later docs-only commit will have a different SHA; distinguish it from source flashed SHA.
 
 
-> **LATEST H2-A 2026-11-08:** User uploaded 2 private UART files at MCU `8214610`. Valid `M9H2_GUARD` record aborted in **13ms** with `reason3 / blockBits256`, `deniedOwner1`, `sensorErr0`, `deniedNC0`, `dutyL/R0,powered0`. Reconstructed from source: ordinary `VOICE->IDLE` after M8 DONE wrongly looked like new owner, not proven hardware fault. New source fix whitelists **only clean normal Voice/PS2 post-DONE->IDLE**, all STOP/NC/other-owner/busy continue to abort; added modeStart/modeNow/modeOK/voiceBusy telemetry. Second TXT has malformed concatenated H0+M8R1 line and **no H2**; cannot infer UART cause or count as H0 pass. H2 still POWER HARD OFF; exact CI after new commit, target Flash and 3s MCU H2 log need verification. Read `docs/M9_H2_GUARD_SOURCE_2026_11_07.md`. Never publish raw TXT.
+> **LATEST H2-A 2026-11-08:** User uploaded 2 private UART files at MCU `8214610`. Valid `M9H2_GUARD` record aborted in **13ms** with `reason3 / blockBits256`, `deniedOwner1`, `sensorErr0`, `deniedNC0`, `dutyL/R0,powered0`. Reconstructed from source: ordinary `VOICE->IDLE` after M8 DONE wrongly looked like new owner, not proven hardware fault. New source fix whitelists **only clean normal Voice/PS2 post-DONE->IDLE**, all STOP/NC/other-owner/busy continue to abort; added modeStart/modeNow/modeOK/voiceBusy telemetry. Second TXT has malformed concatenated H0+M8R1 line and **no H2**; cannot infer UART cause or count as H0 pass. H2 still POWER HARD OFF; exact CI after new commit, target Flash and 3s MCU H2 log need verification. Read `docs/milestones/m09/reports/M9_H2_GUARD_SOURCE_2026_11_07.md`. Never publish raw TXT.
 
 > **M9-H2-A EXACT CI VERIFIED 2026-11-07:** C source guard `55db22f67c81517ada48106f5a506b7b367b7e4c`, GitHub Actions `42370515934` **COMPLETED/SUCCESS**: strict Linux GCC actual-C H2-A monitor/fault and hard power-off, full M8/H0/H1 context regression PASS, Windows PowerShell5.1 H2 capture script syntax PASS. Initial `b9b75a` Windows parser fail due `$MaxEvents:`, fix only PS interpolation, motor source unchanged. Chưa có CubeIDE Clean Build/Flash hoặc `M9H2_GUARD` MCU log. **H2-B ACTIVE not coded/tested, 0 PWM always.** Sau commit docs HEAD mới cần CI riêng.
 
-> **NEWEST M9-H2-A 2026-11-07:** Theo yêu cầu USER triển khai H2, đã viết **bộ giám sát H2-A tách riêng**, chỉ nhận goal sau cả hai trục M8 DONE2, tính near-goal PD shadow và đánh giá STOP/NC/owner/wheel/stale/timeout. Thêm `Core/Src/m9_h2_hold_guard.c`/`.h`, `M9H2_GUARD` UART3 sau idle và `tools/capture_m9_h2_guard.ps1`. Bắt buộc `M9H2_POWER_PERMITTED=0U`, mọi `dutyL=dutyR=0`, **KHÔNG có đường ghi PWM/DIR trong H2-A**. Cần xác minh Actions SHA mới, CubeIDE Build/Flash và MCU guard status; **H2-B ACTIVE CHƯA TRIỂN KHAI** do chưa kiểm chứng current/thermal, PWM0 coast/brake, independent motor E-stop. H0/H1 đã có 130 real motion frames trên SHA `3dbdfaf`. Đọc `docs/M9_H2_GUARD_SOURCE_2026_11_07.md` và các hồ sơ cũ. Không được gọi H2 powered PASS.
+> **NEWEST M9-H2-A 2026-11-07:** Theo yêu cầu USER triển khai H2, đã viết **bộ giám sát H2-A tách riêng**, chỉ nhận goal sau cả hai trục M8 DONE2, tính near-goal PD shadow và đánh giá STOP/NC/owner/wheel/stale/timeout. Thêm `Core/Src/m9_h2_hold_guard.c`/`.h`, `M9H2_GUARD` UART3 sau idle và `tools/capture/capture_m9_h2_guard.ps1`. Bắt buộc `M9H2_POWER_PERMITTED=0U`, mọi `dutyL=dutyR=0`, **KHÔNG có đường ghi PWM/DIR trong H2-A**. Cần xác minh Actions SHA mới, CubeIDE Build/Flash và MCU guard status; **H2-B ACTIVE CHƯA TRIỂN KHAI** do chưa kiểm chứng current/thermal, PWM0 coast/brake, independent motor E-stop. H0/H1 đã có 130 real motion frames trên SHA `3dbdfaf`. Đọc `docs/milestones/m09/reports/M9_H2_GUARD_SOURCE_2026_11_07.md` và các hồ sơ cũ. Không được gọi H2 powered PASS.
 
-> **M9-H1 REAL measured 2026-11-07:** Người dùng gửi `M9H1_REAL_20261107_183513.txt` với **4/4 M8 position DONE**, 130 REAL frames AS5600/CCR (19+37+36+38) hoàn chỉnh ở MCU SHA `3dbdfaf678b700f03f3517cf0e70664c5557f6ba`; tuổi mẫu 0..1ms, no bad/stale/overflow/drop. `u_shadow` **khác0** và thường bão hòa ±40; có trường hợp PD `u` đề xuất **hãm ngược lỗi khi M8 vẫn chạy, còn cách đích 150–180 RAW**, nên gain `Kd/Kp=0.5s` hiện không được đưa sang PWM thật. M8 sai số cuối ≤5RAW; H0 seq3 `reason=3` sau 1180ms (đã abort observer, nguyên nhân chi tiết chưa xác định). **H1 REAL DYNAMIC DATA CAPTURE PASS 4/4**, KHÔNG có HOLD external-force/thermal/current PASS, H2 chưa cấp điện giữ. Đọc `docs/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md`; raw TXT vẫn private, docs-only commit không cần nạp lại firmware.
+> **M9-H1 REAL measured 2026-11-07:** Người dùng gửi `M9H1_REAL_20261107_183513.txt` với **4/4 M8 position DONE**, 130 REAL frames AS5600/CCR (19+37+36+38) hoàn chỉnh ở MCU SHA `3dbdfaf678b700f03f3517cf0e70664c5557f6ba`; tuổi mẫu 0..1ms, no bad/stale/overflow/drop. `u_shadow` **khác0** và thường bão hòa ±40; có trường hợp PD `u` đề xuất **hãm ngược lỗi khi M8 vẫn chạy, còn cách đích 150–180 RAW**, nên gain `Kd/Kp=0.5s` hiện không được đưa sang PWM thật. M8 sai số cuối ≤5RAW; H0 seq3 `reason=3` sau 1180ms (đã abort observer, nguyên nhân chi tiết chưa xác định). **H1 REAL DYNAMIC DATA CAPTURE PASS 4/4**, KHÔNG có HOLD external-force/thermal/current PASS, H2 chưa cấp điện giữ. Đọc `docs/milestones/m09/reports/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md`; raw TXT vẫn private, docs-only commit không cần nạp lại firmware.
 
 > **M9-H1 REAL capture HOST CI PASS 2026-11-07:** Source commit `93551551422559914052ec8b8671a521715714b4`, Actions `42368389841` completed SUCCESS: Linux GCC exact-C test for REAL trace + wiring/forbidden motor writes, old H0/H1/M8 regressions and full context contract PASS; native PowerShell 5.1 parser PASS. Đây **không phải CubeIDE Build/Flash hay log chuyển động trên xe**. HEAD sau commit chỉ sửa docs cần verify CI riêng; H2 ACTIVE vẫn chưa có.
 
-> **M9-H1 REAL DATA instrumentation, 2026-11-07:** Người dùng **không muốn mô phỏng**, muốn ghi dữ liệu chuyển động thật của xe **trong một lần thử** để cải tiến PD. Đã chuẩn bị bộ ghi RAM-only 80 frame (80ms giữa frame) trên các lệnh M8 đánh lái thật R1 CENTER/Voice5–40; mỗi frame chứa RAW, error, velocity PD filtered, candidate PD SHADOW, **CCR thực tế M8 chỉ đọc** và timestamp/NC/state. H0/H1 static 3s vẫn giữ nguyên; chỉ xuất `M9H1_REAL_BEGIN/FRAME/END` qua UART3 IRQ sau khi cả hai motor đã dừng, và sau các log M8/H0/H1. Công cụ `tools/capture_m9_h1_real.ps1` một lần nghe **4 lượt thực** và gom tất cả file TXT local, không dùng Live Expressions hay tác động tay/hack sensor. **Chưa có CubeIDE build/flash/log REAL và KHÔNG có đo ngoại lực tháo tải**; không suy H2 ACTIVE PASS. Xem `docs/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md`. Phải kiểm tra exact GitHub CI sau commit.
+> **M9-H1 REAL DATA instrumentation, 2026-11-07:** Người dùng **không muốn mô phỏng**, muốn ghi dữ liệu chuyển động thật của xe **trong một lần thử** để cải tiến PD. Đã chuẩn bị bộ ghi RAM-only 80 frame (80ms giữa frame) trên các lệnh M8 đánh lái thật R1 CENTER/Voice5–40; mỗi frame chứa RAW, error, velocity PD filtered, candidate PD SHADOW, **CCR thực tế M8 chỉ đọc** và timestamp/NC/state. H0/H1 static 3s vẫn giữ nguyên; chỉ xuất `M9H1_REAL_BEGIN/FRAME/END` qua UART3 IRQ sau khi cả hai motor đã dừng, và sau các log M8/H0/H1. Công cụ `tools/capture/capture_m9_h1_real.ps1` một lần nghe **4 lượt thực** và gom tất cả file TXT local, không dùng Live Expressions hay tác động tay/hack sensor. **Chưa có CubeIDE build/flash/log REAL và KHÔNG có đo ngoại lực tháo tải**; không suy H2 ACTIVE PASS. Xem `docs/milestones/m09/reports/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md`. Phải kiểm tra exact GitHub CI sau commit.
 
-> **M9-H1 NEWEST 2026-11-07 — ON-MCU STATIC UART:** Người dùng gửi **4/4 cặp M9H0_DRIFT + M9H1_SHADOW**, MCU `sha=00ccaeace99a6948880ecf85061dea5d2f77514e`, mỗi cửa sổ 3000–3010 ms, mỗi trục 294–296 mẫu, H0 peak drift≤1RAW và H1 `peakVel=0`, `peakCmd=0` cả 8 trục-cửa sổ; 28 cửa sổ biến thiên 1RAW bị loại, không có lỗi sensor/stale/drop/đảo dấu. **H1 ON-MCU UART DATA CAPTURE PASS giới hạn tĩnh**, **chưa chứng minh hồi vị/giảm chấn khi ngoại lực** vì |error|≤6RAW dưới ngưỡng kích hoạt8RAW. H1 SOURCE/HOST CI đã PASS, H2 ACTIVE chưa triển khai, không cấp lực HOLD. GitHub branch M9; sau cập nhật tài liệu phải kiểm tra HEAD mới và CI. Đọc `docs/M9_H1_PD_SHADOW_2026_11_06.md`; log gốc vẫn private.
+> **M9-H1 NEWEST 2026-11-07 — ON-MCU STATIC UART:** Người dùng gửi **4/4 cặp M9H0_DRIFT + M9H1_SHADOW**, MCU `sha=00ccaeace99a6948880ecf85061dea5d2f77514e`, mỗi cửa sổ 3000–3010 ms, mỗi trục 294–296 mẫu, H0 peak drift≤1RAW và H1 `peakVel=0`, `peakCmd=0` cả 8 trục-cửa sổ; 28 cửa sổ biến thiên 1RAW bị loại, không có lỗi sensor/stale/drop/đảo dấu. **H1 ON-MCU UART DATA CAPTURE PASS giới hạn tĩnh**, **chưa chứng minh hồi vị/giảm chấn khi ngoại lực** vì |error|≤6RAW dưới ngưỡng kích hoạt8RAW. H1 SOURCE/HOST CI đã PASS, H2 ACTIVE chưa triển khai, không cấp lực HOLD. GitHub branch M9; sau cập nhật tài liệu phải kiểm tra HEAD mới và CI. Đọc `docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md`; log gốc vẫn private.
 
-> **M9-H1 CHECKPOINT 2026-11-06:** SOURCE + exact-SHA **HOST CI PASS** tại commit `7d8c98e14a0fd0cc35fc95c1a45d51988d464c2b`, GitHub Actions run `42237917589`: Linux `verify_m9_h1_shadow.py` biên dịch C thật + mô phỏng load-release PASS, hồi quy H0/M8 và workflow handoff PASS; Windows PowerShell syntax PASS. **Chưa có CubeIDE Clean Build/Flash hoặc log MCU H1**, càng không có mô-men HOLD ACTIVE. Nhánh hiện hành `feature/m9-steering-active-position-hold` cần kiểm tra HEAD sau commit docs. Lệnh và evidence: `docs/M9_H1_PD_SHADOW_2026_11_06.md`.
+> **M9-H1 CHECKPOINT 2026-11-06:** SOURCE + exact-SHA **HOST CI PASS** tại commit `7d8c98e14a0fd0cc35fc95c1a45d51988d464c2b`, GitHub Actions run `42237917589`: Linux `verify_m9_h1_shadow.py` biên dịch C thật + mô phỏng load-release PASS, hồi quy H0/M8 và workflow handoff PASS; Windows PowerShell syntax PASS. **Chưa có CubeIDE Clean Build/Flash hoặc log MCU H1**, càng không có mô-men HOLD ACTIVE. Nhánh hiện hành `feature/m9-steering-active-position-hold` cần kiểm tra HEAD sau commit docs. Lệnh và evidence: `docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md`.
 
-> **HIỆN HÀNH — 2026-11-06 M9-H1:** Người dùng yêu cầu **triển khai M9-H1 PD SHADOW**. Nhánh `feature/m9-steering-active-position-hold` lấy nền `d367618d`; H0 đã có 4/4 cửa sổ private MCU 3 giây **DATA CAPTURE PASS giới hạn** ở SHA `8c2b3fe7` (trôi đỉnh ≤1 RAW). **H1 SOURCE-STAGED, cần kiểm tra exact-SHA HOST CI rồi CubeIDE Build/Flash/MCU log riêng**; tính PD tham khảo trong bộ nhớ, không ghi PWM, không có HOLD_ACTIVE. Bảo toàn STOP, NC, PS2, VC-02, M8 đã nghiệm thu. Xem `docs/M9_H1_PD_SHADOW_2026_11_06.md`; đừng nhầm các dòng M8 “LATEST” lịch sử bên dưới với HEAD.
+> **HIỆN HÀNH — 2026-11-06 M9-H1:** Người dùng yêu cầu **triển khai M9-H1 PD SHADOW**. Nhánh `feature/m9-steering-active-position-hold` lấy nền `d367618d`; H0 đã có 4/4 cửa sổ private MCU 3 giây **DATA CAPTURE PASS giới hạn** ở SHA `8c2b3fe7` (trôi đỉnh ≤1 RAW). **H1 SOURCE-STAGED, cần kiểm tra exact-SHA HOST CI rồi CubeIDE Build/Flash/MCU log riêng**; tính PD tham khảo trong bộ nhớ, không ghi PWM, không có HOLD_ACTIVE. Bảo toàn STOP, NC, PS2, VC-02, M8 đã nghiệm thu. Xem `docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md`; đừng nhầm các dòng M8 “LATEST” lịch sử bên dưới với HEAD.
 
-> **TRẠNG THÁI HIỆN HÀNH 2026-11-06 — M9:** **H0 SOURCE + exact-SHA HOST CI PASS** tại `8c2b3fe7d57154db7d11f8abca40351c4753d362`; **người dùng đã cung cấp 4 dòng UART MCU H0**, mỗi cửa sổ 3 giây hoàn tất, **DATA CAPTURE PASS trong phạm vi quan sát tĩnh**, drift đỉnh ≤1 AS5600 RAW/trục, không có bad/jump/drop; chưa thử ngoại lực, không có mô-men HOLD. CubeIDE build/flash log độc lập chưa được cung cấp. Các cập nhật M8 cũ vẫn là lịch sử, H1/H2/H3 chưa viết.  Người dùng đã chọn phát triển **bộ điều khiển phần mềm giữ góc lái Active Position Hold**, **không đầu tư thêm phần cứng**. Nhánh công việc hiện tại: `feature/m9-steering-active-position-hold`, tách từ đúng `d367618d4d9c4c382a9a7208f9b878dfefa21ace`. M9-H0 đã triển khai mã **read-only**, H1/H2/H3 vẫn PLANNED; chưa có mã HOLD ACTIVE hay powered-hold PASS. H0 passive drift → H1 PD shadow → H2 opt-in bounded active → H3 integration; đọc `docs/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`. **Không nhầm nhánh thử M8 R1 10RAW chưa có physical PASS với M9 đã nghiệm thu.** Các ghi chú “CURRENT/LATEST” M8 bên dưới là lịch sử theo thời điểm ghi, không phải HEAD M9.
+> **TRẠNG THÁI HIỆN HÀNH 2026-11-06 — M9:** **H0 SOURCE + exact-SHA HOST CI PASS** tại `8c2b3fe7d57154db7d11f8abca40351c4753d362`; **người dùng đã cung cấp 4 dòng UART MCU H0**, mỗi cửa sổ 3 giây hoàn tất, **DATA CAPTURE PASS trong phạm vi quan sát tĩnh**, drift đỉnh ≤1 AS5600 RAW/trục, không có bad/jump/drop; chưa thử ngoại lực, không có mô-men HOLD. CubeIDE build/flash log độc lập chưa được cung cấp. Các cập nhật M8 cũ vẫn là lịch sử, H1/H2/H3 chưa viết.  Người dùng đã chọn phát triển **bộ điều khiển phần mềm giữ góc lái Active Position Hold**, **không đầu tư thêm phần cứng**. Nhánh công việc hiện tại: `feature/m9-steering-active-position-hold`, tách từ đúng `d367618d4d9c4c382a9a7208f9b878dfefa21ace`. M9-H0 đã triển khai mã **read-only**, H1/H2/H3 vẫn PLANNED; chưa có mã HOLD ACTIVE hay powered-hold PASS. H0 passive drift → H1 PD shadow → H2 opt-in bounded active → H3 integration; đọc `docs/milestones/m09/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`. **Không nhầm nhánh thử M8 R1 10RAW chưa có physical PASS với M9 đã nghiệm thu.** Các ghi chú “CURRENT/LATEST” M8 bên dưới là lịch sử theo thời điểm ghi, không phải HEAD M9.
 
 > **HỒ SƠ SỐNG 17 MỤC:** Giữ nguyên dữ kiện và quyết định lịch sử A, đồng thời **cập nhật lớp hiện hành** sau thay đổi code/nhận định/lần đo. **Không lấy SHA hoặc trạng thái ở ảnh chụp gốc làm HEAD.** Người tiếp quản phải xác minh nhánh người dùng đang làm (hiện tại `feature/m9-steering-active-position-hold`) và HEAD SHA thực tế ở GitHub, rồi đọc mục 1 hiện hành, toàn bộ 0–16 và roadmap cùng SHA. Nhánh M7-S15 cũ là mốc rollback trước PI, không phải nơi tiếp tục M8-S15. Git commit là nguồn chính, Actions kiểm tra mỗi push; Release chỉ theo milestone/yêu cầu.
 
@@ -258,7 +260,7 @@ chỉ tính từ lúc wheel API nhận lệnh. M9 nhường HOLD ngay khi Rotate
 đang chờ arbitration, cắt lease/deadline cũ trước khi R2 ghi PWM đầu tiên.
 Giữ candidate M9 LEFT300CCR/<=200ms, RIGHT85CCR/<=12ms và PD30/10 như3df43ed;
 chưa có log hardware xác nhận candidate HOLD này. Rotate PASS của b382354e
-không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
+không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/milestones/m09/reports/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
 
 
 **XÁC NHẬN HIỆN HÀNH 2026-11-09 — ROTATE ĐÃ HOẠT ĐỘNG TRONG HAI LẦN THỬ MỚI.**
@@ -281,7 +283,7 @@ không có lệnh/PWM kéo bánh. RPM thụ động không tự hủy owner. Spi
 về mức hợp lệ qua wheel API gốc, thời gian xoay chỉ bắt đầu khi API nhận lệnh.
 UART thêm `passiveFrames`, `abortSrc`, `abortMask`, `permit`. M9 vẫn tạm dừng;
 nhánh hiện hành `feature/m8-r1-voice-center-right-late-fine-10raw`.
-Chưa có kiểm chứng trên xe của bản sửa mới. Xem [báo cáo sửa R2](docs/M8_VC02_ROTATE_R2_CONTINUATION_2026_11_09.md).
+Chưa có kiểm chứng trên xe của bản sửa mới. Xem [báo cáo sửa R2](docs/milestones/m08/reports/M8_VC02_ROTATE_R2_CONTINUATION_2026_11_09.md).
 
 
 **HIỆN HÀNH 2026-11-09 — TẠM DỪNG M9, SỬA VOICE ROTATE TRÊN NỀN M8.**
@@ -294,7 +296,7 @@ MCU cuối cùng có log M9 xác nhận là `b89b4d5c45c6173f5d726b9b1d9f7f755af
 chưa được coi là đã flash 3df43ed. Không merge M9 vào nhánh sửa M8.
 Mục tiêu hiện tại: Rotate LEFT = R2 → L2, RIGHT = R2 → L1, giữ xoay đủ số giây
 sau khi bộ điều khiển bánh chấp nhận khởi động; giữ nguyên NC/STOP/PS2/PID.
-Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_ROTATE_STARTUP_2026_11_09.md](docs/M8_VC02_ROTATE_STARTUP_2026_11_09.md).
+Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_ROTATE_STARTUP_2026_11_09.md](docs/milestones/m08/reports/M8_VC02_ROTATE_STARTUP_2026_11_09.md).
 
 **Hiện hành — LEFT300/200 sau báo đứng yên:** **2026-11-09 — LEFT recovery300CCR/<=200ms, SOURCE/HOST chờ MCU:** USER báo ERR và iOVER đều tắt,RUN nhấp nháy,motor có tiếng rít nhưng đĩa lái đứng yên. LED/RUN không đo mô-men; chưa xác định nguyên nhân duy nhất. Ghi chúM8 đã có ca175CCR/30–45ms không dịch cảm biến,assistant đã bỏ sót khi chọn burst đầu. Bản mới dùng LEFT300CCR (trần chạy CENTER hiện có),cửa sổ tối đa200ms,cắt sớm theo goal/damping/STOP/NC/cảm biến và deadlineSysTick. Đây là cấu hình thử do assistant chọn,không phải giới hạn dòng/nhiệt đã nghiệm thu. RIGHT vẫn85CCR/12ms do chưa có powered test. PD nền30/10,4cửa sổ/vòng,cooldown>=3s+budget hồi,không max_error_raw. Host300/200,goal cut sớm,mainblocked225ms và sanitizer kiểm riêng; CI exactSHA trước flash. MCU cuối vẫnb89b4d5. Xem docs/M9_H2B1_LEFT_RECOVERY_WINDOW_2026_11_09.md. Bước tiếp:CI đúng SHA ->Clean Build/flash/F8 ->CENTER,đẩy nhẹ rồi thả trên giá ->STOP/TXT và quan sát chuyển động. Không kích Live Expressions hoặc đổi biến trở driver.
 
@@ -330,7 +332,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 - [USER] Không muốn bài mô phỏng hay phải đo/chỉnh biến Live Expressions, muốn lấy **dữ liệu phần cứng thật** để hiệu chỉnh bộ PD. Không được thay mục tiêu sang H2 active hoặc ép người dùng đẩy bánh cơ học.
 - [IMPLEMENTATION] Thêm `Core/Src/m9_h1_real_trace.c`/`Core/Inc/m9_h1_real_trace.h`, hook trong `Core/Src/main.c` khi bắt đầu/rời owner M8 R1/Voice5–40 và superloop sau cập nhật actual CCR + cached AS5600, không I2C/motor write. Mẫu t=ms, raw L/R, err L/R, filtered vel L/R, candidate u L/R (shadow units), CCR L/R (actual M8 PWM), age, NC/state. 80 frame at minimum80ms. Frame buffer vào RAM, UART3 chỉ sau motor idle.
-- [LOGGING] `M9H1_REAL_BEGIN`, `M9H1_REAL_FRAME`, `M9H1_REAL_END` + H0_DRIFT/H1_SHADOW cũ trong một `tools/capture_m9_h1_real.ps1` chạy cho 4 lệnh thực từ Voice/R1. Không thêm lệnh gửi đi/không tự khởi động trục. Chờ REAL_END trước lệnh sau. On-target firmware build/flash/log pending; CI HOST GCC + wiring/no-actuation and PS parser phải xác minh.
+- [LOGGING] `M9H1_REAL_BEGIN`, `M9H1_REAL_FRAME`, `M9H1_REAL_END` + H0_DRIFT/H1_SHADOW cũ trong một `tools/capture/capture_m9_h1_real.ps1` chạy cho 4 lệnh thực từ Voice/R1. Không thêm lệnh gửi đi/không tự khởi động trục. Chờ REAL_END trước lệnh sau. On-target firmware build/flash/log pending; CI HOST GCC + wiring/no-actuation and PS parser phải xác minh.
 - [SCOPE] Dữ liệu khi **M8 đang chạy motor thật**, shadow PD không can thiệp. Đây là dynamic tracking thực nhưng **không chứng minh phản ứng khi motor ngắt và ngoại lực biến mất**. H2 ACTIVE vẫn chưa code/bật.
 - [PRIVATE] Chỉ commit mô tả và kết quả tổng hợp; TXT từ xe lưu `logs` local, không đưa lên repository public.
 
@@ -347,9 +349,9 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 - [USER REQUEST] Triển khai bước H1 sau khi đã nhận và giải thích 4 log H0 thực (độ trôi đỉnh ≤1RAW, peakVel90RAW/s có thể do 1RAW/11ms).
 - [SOURCE] Thêm `Core/Inc/m9_h1_shadow.h` + `Core/Src/m9_h1_shadow.c`, nối vào đúng cửa sổ H0 3s chỉ khi cả hai trục DONE2 của R1/Voice5..40, dùng cache AS5600 hiện hữu, không thêm I2C.
 - [CONTROL SHADOW] Sai số RAW 12-bit shortest signed, hysteresis vị trí enter8/exit4RAW; deadband5RAW; tốc độ theo chênh lệch trong ≥100ms và loại thay đổi ≤1RAW; stale>250ms và sample jump>90RAW bị loại, unsigned wrap tick được xét. Mô phỏng PD `Kp_q8=256`, `Kd_q8=128`, cap±40 **SHADOW UNITS** (không phải CCR, không phải mô-men đo, không đưa sang driver).
-- [SAFE OUTPUT] `M9H1_SHADOW` xuất một dòng tóm tắt mỗi cửa sổ qua UART3 chỉ khi motor/wheel/serial idle; H0/M8 logs có ưu tiên. `tools/capture_m9_h1_shadow.ps1` chỉ nghe cả H0+H1. H0 history vẫn nguyên, không ghi log riêng tư người dùng lên GitHub.
-- [HOST] `tools/verify_m9_h1_shadow.py` biên dịch GCC module C thật và kiểm tra wiring/safety; `tools/m9_h1_host_test.c` giả lập tải đẩy trục lệch, thả tải làm trục lao về, yêu cầu tín hiệu PD shadow **đổi sang hãm trước khi qua góc đích**, kiểm tra jitter/stale/jump/wrap/cap; CI exact SHA/Windows PowerShell phải xác minh sau push.
-- [TRẠNG THÁI] H1 code chưa Build/Flash/test thật. H2 HOLD_ACTIVE/H3 vẫn chưa triển khai; **không** tự động chuyển shadow proposal thành PWM. Đọc chi tiết `docs/M9_H1_PD_SHADOW_2026_11_06.md`.
+- [SAFE OUTPUT] `M9H1_SHADOW` xuất một dòng tóm tắt mỗi cửa sổ qua UART3 chỉ khi motor/wheel/serial idle; H0/M8 logs có ưu tiên. `tools/capture/capture_m9_h1_shadow.ps1` chỉ nghe cả H0+H1. H0 history vẫn nguyên, không ghi log riêng tư người dùng lên GitHub.
+- [HOST] `tools/verify/verify_m9_h1_shadow.py` biên dịch GCC module C thật và kiểm tra wiring/safety; `tests/host/m9_h1_host_test.c` giả lập tải đẩy trục lệch, thả tải làm trục lao về, yêu cầu tín hiệu PD shadow **đổi sang hãm trước khi qua góc đích**, kiểm tra jitter/stale/jump/wrap/cap; CI exact SHA/Windows PowerShell phải xác minh sau push.
+- [TRẠNG THÁI] H1 code chưa Build/Flash/test thật. H2 HOLD_ACTIVE/H3 vẫn chưa triển khai; **không** tự động chuyển shadow proposal thành PWM. Đọc chi tiết `docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md`.
 
 ### KẾT QUẢ HIỆN HÀNH — M9-H0 private on-MCU UART 4 cửa sổ (2026-11-06)
 
@@ -361,10 +363,10 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 ### TIẾN ĐỘ M9-H0 — source read-only drift monitor (2026-11-06)
 
-- Implemented `Core/Inc/m9_h0_drift.h`, `Core/Src/m9_h0_drift.c` và wiring thụ động trong `Core/Src/main.c`; `tools/verify_m9_h0_drift.py` + GCC host test + PowerShell collector `tools/capture_m9_h0_drift.ps1`.
+- Implemented `Core/Inc/m9_h0_drift.h`, `Core/Src/m9_h0_drift.c` và wiring thụ động trong `Core/Src/main.c`; `tools/verify/verify_m9_h0_drift.py` + GCC host test + PowerShell collector `tools/capture/capture_m9_h0_drift.ps1`.
 - Khi cả hai Position axis DONE2 và toàn lệnh result2, chỉ R1 CENTER (PS2/Voice B0) hoặc Voice5..40 position-mode4, source snapshots goals/raw khi cả hai PWM đã OFF; quan sát **3 giây** sau DONE bằng dữ liệu AS5600 cache từ polling idle gốc, không thêm I2C/đổi CCR/DIR.
 - Kết thúc cửa sổ (reason1), lệnh mới (reason2), STOP/fault (reason3). Theo dõi drift/peak error/max raw/s, samples/invalid/jump/zero dt, wheel activity và dropped; UART3 IRQ chỉ lúc motor+serial idle. Không giữ khi NC endpoint R2/Voice45.
-- Trạng thái H0 tại source commit: **SOURCE-STAGED**, thử GCC unit có thể PASS, CI exact SHA phải kiểm tra GitHub; **CubeIDE Build/Flash/MCU/UART/độ trôi thật CHƯA xác minh**. H1/H2/H3 chưa viết. Xem `docs/M9_H0_PASSIVE_DRIFT_2026_11_06.md`.
+- Trạng thái H0 tại source commit: **SOURCE-STAGED**, thử GCC unit có thể PASS, CI exact SHA phải kiểm tra GitHub; **CubeIDE Build/Flash/MCU/UART/độ trôi thật CHƯA xác minh**. H1/H2/H3 chưa viết. Xem `docs/milestones/m09/reports/M9_H0_PASSIVE_DRIFT_2026_11_06.md`.
 - Các mẫu M8 Voice15/30/40 USER PASS trên SHA 9db12228 khác M9 H0. Chưa phát lực giữ/servo PD.
 
 ### CHUYỂN MILESTONE 2026-11-06 — M9 Steering Active Position Hold (USER xác nhận, docs-only)
@@ -373,7 +375,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 - Người vận hành muốn **chương trình giữ góc bằng mô-men motor DC có sẵn**, không thêm phần cứng. Không phải khóa trục cơ khi mất điện. Tránh bật ngược khi ngoại lực biến mất: dự kiến PD phản hồi vị trí/tốc độ, giới hạn mô-men gián tiếp qua PWM và thời gian, các cổng NC/STOP/sensor/motor-owner.
 - Lộ trình `H0 MONITOR (PWM0)` → `H1 SHADOW PD (PWM0)` → `H2 ACTIVE opt-in boot OFF, thử trên gá` → `H3 phối hợp wheel/PS2/Voice`. Hiện **chưa triển khai H0 hoặc HOLD firmware**.
 - M8 6/6 Voice15/30/40 của 9db12228 **USER PASS**; trial R1/Voice B0 center10 RAW tại base d367 vẫn **chưa có physical PASS**. Không sửa lịch sử M8 hay nhận lầm kết quả.
-- Đọc chi tiết `docs/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`, `docs/PROJECT_MILESTONES.md` cập nhật 2026-11-06 và toàn bộ hồ sơ 0–16. Hành động tiếp theo: rà soát idle sensor/motor owner, thiết kế H0 read-only, chỉ thay mã khi có nhiệm vụ triển khai. Tách HOST CI, CubeIDE, Flash và hardware.
+- Đọc chi tiết `docs/milestones/m09/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`, `docs/PROJECT_MILESTONES.md` cập nhật 2026-11-06 và toàn bộ hồ sơ 0–16. Hành động tiếp theo: rà soát idle sensor/motor owner, thiết kế H0 read-only, chỉ thay mã khi có nhiệm vụ triển khai. Tách HOST CI, CubeIDE, Flash và hardware.
 
 ### S15.3 proposed RIGHT-only ACTIVE pilot, default OFF (2026-11-02)
 
@@ -382,7 +384,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 ### CHỐT QUY TRÌNH TEST S15.2 — DỮ LIỆU CHỈ QUA POWERSHELL (2026-11-01)
 
-[USER, binding requirement] Người vận hành **KHÔNG dùng app terminal/COM và KHÔNG dùng Live Expressions** để gửi log. Assistant đã sai khi hướng dẫn terminal và Live Expressions; không lặp lại. [DONE SOURCE] `tools/capture_m8_s152.ps1` là PowerShell native, dùng `System.IO.Ports.SerialPort` ST-LINK VCP, lưu 4 bản `M8S152` trong 4 M8S00 frames vào 1 TXT, kiểm `kind/dirL` và final=1/PWM0; không cần app hay thay đổi MCU firmware 762534d. [TEST OPERATOR] One PowerShell command trước 4 lượt; mỗi lượt PS2 START arm, test, START disarm và **USER short press** để MCU xuất UART (gate full disarm); PowerShell auto ghi, không chạy S11 song song. [LIMIT] Chỉ RAM last stroke; xuất trước khi bắt đầu lượt sau. [VALIDATION] Github source/static and Windows parser; physical COM/CubeIDE/HW chưa nghiệm thu. Chi tiết `docs/M8_S152_POWERSHELL_CAPTURE.md`.
+[USER, binding requirement] Người vận hành **KHÔNG dùng app terminal/COM và KHÔNG dùng Live Expressions** để gửi log. Assistant đã sai khi hướng dẫn terminal và Live Expressions; không lặp lại. [DONE SOURCE] `tools/capture/capture_m8_s152.ps1` là PowerShell native, dùng `System.IO.Ports.SerialPort` ST-LINK VCP, lưu 4 bản `M8S152` trong 4 M8S00 frames vào 1 TXT, kiểm `kind/dirL` và final=1/PWM0; không cần app hay thay đổi MCU firmware 762534d. [TEST OPERATOR] One PowerShell command trước 4 lượt; mỗi lượt PS2 START arm, test, START disarm và **USER short press** để MCU xuất UART (gate full disarm); PowerShell auto ghi, không chạy S11 song song. [LIMIT] Chỉ RAM last stroke; xuất trước khi bắt đầu lượt sau. [VALIDATION] Github source/static and Windows parser; physical COM/CubeIDE/HW chưa nghiệm thu. Chi tiết `docs/milestones/m08/reports/M8_S152_POWERSHELL_CAPTURE.md`.
 
 
 ### Cập nhật SOURCE S15.2 (2026-11-01, chờ exact SHA CI)
@@ -395,13 +397,13 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 [USER] Chỉ triển khai chuỗi S15.2 SHADOW → S15.3 RIGHT-only → **S15.4 R1/R2 route** trong hiện tại. Không chờ Ackermann hoàn chỉnh. **S15.5 TẠM HOÃN** vì động học chưa hoàn chỉnh, **S15.6 tạm hoãn dưới nhãn S15**; regression sáu motor và Gate A/B chuyển sang giai đoạn VC-02 integration, không bỏ nghiệm thu. Bước sau S15.4 là tích hợp lệnh VC-02 với các owner bánh/lái được bảo vệ, không tự suy từ event parser rằng TURN/ANGLE được thực thi.
 
-[SOURCE CHECK] `Voice_FinalizeCommand` và `VC02_M2_ProcessEvent` đã parse/build nhiều loại sự kiện/chuỗi, nhưng `Voice_IsOpenLoopCommandSupported` **chỉ thực thi FORWARD/BACKWARD không góc**, còn `Voice_ExecuteMotorControl` gọi `Turn_Motors_Stop()`. Mốc voice tiếp theo phải phân biệt parser với executor, giữ `STOP > PS2 > Voice > Idle`. ID dự kiến VC02-I1 parser/route audit & HOST, VC02-I2 opt-in executor, VC02-I3 regression/Gate A với Gate B riêng; không có SHA firmware hay acceptance mới. RIGHT proposed 300 vẫn inactive. Tài liệu chuẩn: `docs/M8_S15_MILESTONE_PLAN_2026_11_01.md`.
+[SOURCE CHECK] `Voice_FinalizeCommand` và `VC02_M2_ProcessEvent` đã parse/build nhiều loại sự kiện/chuỗi, nhưng `Voice_IsOpenLoopCommandSupported` **chỉ thực thi FORWARD/BACKWARD không góc**, còn `Voice_ExecuteMotorControl` gọi `Turn_Motors_Stop()`. Mốc voice tiếp theo phải phân biệt parser với executor, giữ `STOP > PS2 > Voice > Idle`. ID dự kiến VC02-I1 parser/route audit & HOST, VC02-I2 opt-in executor, VC02-I3 regression/Gate A với Gate B riêng; không có SHA firmware hay acceptance mới. RIGHT proposed 300 vẫn inactive. Tài liệu chuẩn: `docs/milestones/m08/M8_S15_MILESTONE_PLAN_2026_11_01.md`.
 
 ### CẬP NHẬT ĐỊNH HƯỚNG 2026-11-01 — milestone S15 (ưu tiên nguồn hiện hành)
 
 [USER] Đã làm rõ mục tiêu: manual D-pad/joystick RX cần **giữ quan hệ góc** giữa hai bánh trong thời gian điều khiển; "đồng tốc" trước đó là diễn giải không đúng vì cung đánh lái khác nhau. Giữ **dự đoán sai lệch góc** (ý tưởng P+D S14), **Fast Start mặc định ON**, **Level2 mặc định 2**, **giữ LEFT** không hãm để đồng bộ; tập trung tăng khả năng bám của RIGHT. R1 target CENTER có thể dùng common-T nếu feasible; R2 **chỉ xét common-T khi cả LEFT/RIGHT xuất phát CENTER hợp lệ**; không từ CENTER thì owner vị trí độc lập tới MIN vật lý/NC. Lệnh góc mục tiêu/Ackermann tương lai mới dùng common-T có điều kiện. Chế độ manual không tự quay CENTER khi nhả joystick. [THAY THẾ] Không dùng "hai trục manual phải đồng tốc góc" hay "S15 T chung cho mọi lệnh D-pad" như mục tiêu hiện hành.
 
-[PLAN] Chi tiết trong `docs/M8_S15_MILESTONE_PLAN_2026_11_01.md`: S15.1 telemetry HOST/CI PASS nhưng chưa CubeIDE/Flash/HARDWARE; S15.2 SHADOW bám quan hệ góc cho D-pad/RX là việc kế tiếp; S15.3 RIGHT-only controller; S15.4 routing R1/R2 theo xuất phát; S15.5 target góc bất kỳ/Ackermann; S15.6 regression Gate A, Gate B riêng. Không có gain `tau`, mapping góc thực tế hoặc dung sai sai lệch được nghiệm thu. RIGHT 300CCR proposed ONLY, active 200; giữ cap LEFT450, +12/180/100RAW, STOP/NC/SOFT. Chưa chỉnh firmware ở commit roadmap này.
+[PLAN] Chi tiết trong `docs/milestones/m08/M8_S15_MILESTONE_PLAN_2026_11_01.md`: S15.1 telemetry HOST/CI PASS nhưng chưa CubeIDE/Flash/HARDWARE; S15.2 SHADOW bám quan hệ góc cho D-pad/RX là việc kế tiếp; S15.3 RIGHT-only controller; S15.4 routing R1/R2 theo xuất phát; S15.5 target góc bất kỳ/Ackermann; S15.6 regression Gate A, Gate B riêng. Không có gain `tau`, mapping góc thực tế hoặc dung sai sai lệch được nghiệm thu. RIGHT 300CCR proposed ONLY, active 200; giữ cap LEFT450, +12/180/100RAW, STOP/NC/SOFT. Chưa chỉnh firmware ở commit roadmap này.
 
 
 
@@ -411,7 +413,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 - **[USER FILE/LOG]** `M8S11_six_motor_20261031_193425.csv` có 1.071 dòng × 60 cột, board ms 192384–250923 (58,539 s); meta ghi `complete=True`, rows/captured_rows=1071, missed/busy/tx_errors/invalid_lines/sequence_missing đều 0. `M8_S00_20261031_193556.txt` ghi `M8S00_S15,enable=1,started=7,frames=844,skip=7,rejectedT=0,T=1200`; `last=0` do một lệnh khác sau pilot, không phủ nhận các frame S15 trước đó. Đây là bằng chứng **firmware có S15 đã chạy trên MCU**, không truy được ELF hoặc SHA đã Flash chính xác.
 - **[PHÂN TÍCH CSV]** Có 7 đoạn D-pad LEFT, 6 đoạn đến SOFT ở cả hai trục (`manual_result_l/r=11`), 1 đoạn nhả sớm. **D-pad LEFT đưa LEFT về L_MAX (SOFT 1454 RAW), RIGHT về R_MIN (SOFT 216 RAW), không đưa LEFT về L_MIN.** Hai đoạn đủ hành trình từ RAW khoảng L2232–2237/R1006–1007: thời gian từ mẫu đầu lệnh tới kết quả SOFT theo CSV lần lượt LEFT/RIGHT **1995/2443 ms** (skew **448 ms**) và **1938/2607 ms** (skew **669 ms**). M8-S06 riêng ghi một lượt cùng hướng `id=11` LEFT **1960 ms**, RIGHT **2588 ms**, skew **628 ms**; chênh vài chục ms với CSV do lấy mẫu khoảng 50–57 ms. Lượt CENTER→MIN `id=15` ghi LEFT **1117 ms**, RIGHT **1766 ms**, skew **649 ms**. Không gộp các hành trình khác chiều/điểm đầu thành A/B có kiểm soát.
 - **[KẾT LUẬN]** Bộ lập kế hoạch chung đã chạy, nhưng **hai trục chưa hoàn thành đồng thời** trong những lượt trên. Ở hai lượt D-pad LEFT đủ hành trình, RIGHT chỉ sau LEFT **114/57 ms** tại mốc còn 180 RAW, rồi **448/669 ms** tại SOFT; đoạn 180→SOFT của LEFT **570/513 ms**, RIGHT **904/1125 ms** theo mẫu CSV. 100–180 RAW, RIGHT CCR đúng 100; 0–40 RAW, trung bình khoảng 58/56,6 CCR. S15 cố ý không boost trong 180 RAW cuối, nên đây là điểm tập trung chẩn đoán, **không phải quyền tăng PWM gần NC**. `T=1200` là bản ghi session S15 cuối, không phải T riêng của mọi lượt; CSV không có `phase/ref/error` S15 từng hàng. Không chứng minh hai góc target bất kỳ (ví dụ 35°/30°) đã được route tới actuator; phần đó mới có HOST test. NC=4/6 chỉ xuất hiện trong R2, không có `trip` hay `stop` trong CSV; M8-S00 `FAULT` rỗng. **[USER-REPORTED, bổ sung sau phân tích]** khoảng hở R_MIN→NC còn **3 mm** trong bài thử được báo cáo; không có bằng chứng va NC trong các lượt manual này. Chưa có đo dòng, quãng trôi sau CCR0, nguồn ngắt độc lập, CubeIDE Clean Build hoặc SHA flash cho bản này. Bốn bánh không chạy đồng thời trong 7 đoạn D-pad LEFT, Gate A/B vẫn mở.
-- **[ĐIỂM DỪNG]** Giữ firmware và các giới hạn hiện tại; phân tích nguyên nhân chênh thời điểm bằng `M8S00_S15` thiếu lịch sử T/ref theo từng stroke và tốc độ/CCR/RAW đã có. Không yêu cầu thử thêm motor hoặc thêm lượt chạy từ thông tin này. Chỉ cần đối chiếu bằng chứng Build/Flash hay điều kiện điện/cơ khi bước thao tác thực sự phụ thuộc; không yêu cầu lặp PI OFF. Cập nhật `docs/M8_S15_DUAL_TARGET_COMMON_TIME.md` và roadmap, không đăng log thô.
+- **[ĐIỂM DỪNG]** Giữ firmware và các giới hạn hiện tại; phân tích nguyên nhân chênh thời điểm bằng `M8S00_S15` thiếu lịch sử T/ref theo từng stroke và tốc độ/CCR/RAW đã có. Không yêu cầu thử thêm motor hoặc thêm lượt chạy từ thông tin này. Chỉ cần đối chiếu bằng chứng Build/Flash hay điều kiện điện/cơ khi bước thao tác thực sự phụ thuộc; không yêu cầu lặp PI OFF. Cập nhật `docs/milestones/m08/reports/M8_S15_DUAL_TARGET_COMMON_TIME.md` và roadmap, không đăng log thô.
 - **[ĐỀ XUẤT 2026-11-01; CHƯA CODE]** Người dùng muốn giữ đáp ứng LEFT và xem xét hai encoder motor lái làm phản hồi tốc độ. Source S15 đã dùng cùng mốc 180/100 RAW cho hai bên và tốc độ AS5600; encoder TIM4/LPTIM1 hiện chỉ ghi chẩn đoán >=50 ms, `cpr=0` không ngăn dùng counts/s nhưng chưa có tỷ số counts/góc vùng cuối. Hai lượt D-pad LEFT có khoảng 75%/91% skew phát sinh sau 180 RAW, nơi RIGHT owner <=100 CCR rồi giảm về 50, LEFT <=300 rồi về 175. Hướng đề xuất: ghi T/ref/góc/tốc độ AS5600 + encoder có dấu/owner/cap/applied theo stroke, xác nhận tỷ số và độ mới; giữ LEFT, dùng tốc độ encoder hỗ trợ RIGHT bắt kịp trong trần hiện tại trước 180 RAW. T dài hơn một mình không làm RIGHT nhanh hơn. Nếu vẫn không đạt, báo không khả thi dưới envelope hiện hành và chỉ bàn profile terminal RIGHT như quyết định riêng. Không đổi firmware, không coi bản đề xuất là Hardware PASS.
 
 ### M8-S15 — một thời gian hoàn thành cho hai góc TARGET độc lập (source pilot 2026-10-31)
@@ -433,7 +435,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 **Decision:** preserve exact tested actuator behavior. Stage `Core/Inc/steer_s1410_right_terminal_shadow.h`: pure C hypothetical velocity-adaptive RIGHT terminal taper within 180RAW, using EXISTING `steer_manual_right_axis.speed_filtered_raw_s` and independent valid timestamp, no extra I2C. Target `150+2*remaining RAW/s`; shadow extra <=20CCR and <=original envelope, no hypothesized boost within 40RAW. 50ms travel proxy NOT coast measurement. Only D-pad LEFT RMIN with S149 latch ON, right MOVING; M8S00_S1410 and four bin means (140/100/60 RAW cuts), counts/last values, no UART while energized. **No shadow candidate is applied to PWM/CCR/owner, ever.** Caps450/200, Level2=2 boot, PI/S149 boot OFF, existing 180/100RAW owner, atomic NC/STOP, arming, R1/R2/RX remain unchanged. M8-S14.10 can quantify whether an eventual active taper would be requested; cannot improve arrival without a later gate-based motor change.
 
-**STATE:** SOURCE-STAGED until exact commit CI. Host tests verify pure helper and no actuation. No STM32CubeIDE Clean Build/Flash verified for S14.10, no current/coast/NC clearances/physical power cutoff verified; not HARDWARE PASS. No private CSV on GitHub. Future ON-only log after safe gate, review avgSpeed/avgOwner/avgShadow and actual coast/current before any active change. Documentation: `docs/M8_S14_10_RIGHT_TERMINAL_SHADOW.md`.
+**STATE:** SOURCE-STAGED until exact commit CI. Host tests verify pure helper and no actuation. No STM32CubeIDE Clean Build/Flash verified for S14.10, no current/coast/NC clearances/physical power cutoff verified; not HARDWARE PASS. No private CSV on GitHub. Future ON-only log after safe gate, review avgSpeed/avgOwner/avgShadow and actual coast/current before any active change. Documentation: `docs/milestones/m08/reports/M8_S14_10_RIGHT_TERMINAL_SHADOW.md`.
 
 
 
@@ -452,7 +454,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 [CODE] Giữ `steer_s142_trial_level=2` boot; `steer_s147_velocity_pi_enable=0` boot và `steer_s149_early_lead_enable=0` boot. S14.9 mới latch ở lệnh D-pad LEFT→RMIN Level1/Level2 sau neutral khi PI ON, S14.5 OFF, và người vận hành bật riêng cờ S149. Dự đoán thời gian tới 180RAW từ tốc độ từng AS5600 + offset terminal 337ms (giả thuyết từ log), yêu cầu tối đa 25CCR trước 180 RAW, chọn MAX so với hybrid PI/P+D, giới hạn RIGHT 150/200 Level1/2 và +12CCR, giữ LEFT không giảm. Không đổi cutoff khi một bên <=180RAW, owner taper100RAW, SOFT/NC/STOP/atomic/arming/R1/R2/RX/wheels. M8S00_S149, M8S00_S149_BIN[0..3] snapshot read-only cho target/measured/error/owner/cap/candidates/applied theo khoảng RIGHT RAW.
 
-[STATE] **SOURCE-STAGED** cho tới CI exact SHA; HOST/GCC/CI không phải CubeIDE Clean Build, Flash, đo current/clearance/coast, independent motor power cut, hay HARDWARE PASS. Counterfactual raw-speed replay chỉ cho thấy 84% mẫu yêu cầu boost positive, không chứng minh RIGHT thực sự nhanh hơn; không upload raw CSV/TXT. Xem `docs/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`. Không tự ép phải thử lại OFF. Cần hardware gate mới vận hành S149; nếu không đủ, tiếp tục host/source analysis.
+[STATE] **SOURCE-STAGED** cho tới CI exact SHA; HOST/GCC/CI không phải CubeIDE Clean Build, Flash, đo current/clearance/coast, independent motor power cut, hay HARDWARE PASS. Counterfactual raw-speed replay chỉ cho thấy 84% mẫu yêu cầu boost positive, không chứng minh RIGHT thực sự nhanh hơn; không upload raw CSV/TXT. Xem `docs/milestones/m08/reports/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`. Không tự ép phải thử lại OFF. Cần hardware gate mới vận hành S149; nếu không đủ, tiếp tục host/source analysis.
 
 
 ### M8-S14.8 — cập nhật hiện hành Level2 boot và PI/P+D hybrid (2026-10-31)
@@ -461,7 +463,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 [REPO CODE] S14.8 giữ baseline LEFT405 RIGHT175, cap LEFT450 RIGHT200. PI S14.7 vẫn boot-OFF opt-in, latch ở cả Level1 hoặc Level2 chỉ D-pad LEFT→RIGHT R_MIN nếu S14.5 OFF. Trên cùng owner PWM, S14.2 P+D và S14.7 PI tính hai positive boost candidates; chọn MAX từng trục, không cộng chồng, không dùng P+D trim giảm LEFT. Còn nguyên cutoff 180 RAW, owner taper100 RAW, rise +12CCR, NC/STOP, late EXTI, manual disarmed boot. M8S00_S148 ghi nhánh candidate.
 
-[STATUS] SOURCE-STAGED, CI cần xem theo SHA commit mới; CubeIDE Clean Build, flash chính SHA, nguồn ngắt độc lập, clearances, current/coast, A/B Level2 và GateB mặt đất **CHƯA KIỂM CHỨNG**. Không đưa log CSV riêng tư lên repo public. Tài liệu `docs/M8_S14_8_LEVEL2_PI_PD_HYBRID.md`.
+[STATUS] SOURCE-STAGED, CI cần xem theo SHA commit mới; CubeIDE Clean Build, flash chính SHA, nguồn ngắt độc lập, clearances, current/coast, A/B Level2 và GateB mặt đất **CHƯA KIỂM CHỨNG**. Không đưa log CSV riêng tư lên repo public. Tài liệu `docs/milestones/m08/reports/M8_S14_8_LEVEL2_PI_PD_HYBRID.md`.
 
 
 ### M8-S14.7 — thử nghiệm hai PI tốc độ đánh lái độc lập, mặc định OFF (2026-10-31)
@@ -470,7 +472,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 [IMPLEMENTED SOURCE] Thêm `Core/Inc/steer_s147_velocity_pi.h` hai PI riêng + outer normalized shared progress, pilot RIGHT về R_MIN với targetL560/targetR680 permille/s, phase correction dương lên bên chậm (max120), PI boost max40CCR và rise max12. Lệnh mới được latch chỉ khi `steer_s142_trial_level=1`, `steer_s147_velocity_pi_enable=1`, D-pad LEFT, `steer_s144_rmin_catchup_enable=0`, RIGHT hướng R_MIN; boot `steer_s147_velocity_pi_enable=0`. Không ảnh hưởng D-pad RIGHT/RX/R1/R2/SELECT/Level2. Cho owner và SOFT độc lập quyền quyết định, không boost <=180 RAW một trong hai, không đổi trần375/150 hoặc taper100RAW, không bỏ stop/NC/sensor/late IRQ. Khi S14.7 ON, bỏ qua S14.2 planner chứ không cộng chồng. 2 dòng `M8S00_S147` và `M8S00_S147_PI` ghi tần suất và vòng PI; không nói chỉ số chứng minh arrival.
 
-[TEST] Added exact production C host tests/guard `tools/test_m8_s147_velocity_pi.c`, `tools/verify_m8_s147_velocity_pi.py` and Actions job; `docs/M8_S14_7_DUAL_STEERING_VELOCITY_PI.md` hướng dẫn đầy đủ Clone/Build/Flash/Live Expressions trong cùng lượt. **Đây là firmware source mới**, phải Clean Build+Flash đúng SHA rồi mới đo. GitHub host PASS và STM32 CubeIDE/Flash/Bench A/B được ghi tách biệt và cập nhật khi có kết quả.
+[TEST] Added exact production C host tests/guard `tests/host/test_m8_s147_velocity_pi.c`, `tools/verify/verify_m8_s147_velocity_pi.py` and Actions job; `docs/milestones/m08/reports/M8_S14_7_DUAL_STEERING_VELOCITY_PI.md` hướng dẫn đầy đủ Clone/Build/Flash/Live Expressions trong cùng lượt. **Đây là firmware source mới**, phải Clean Build+Flash đúng SHA rồi mới đo. GitHub host PASS và STM32 CubeIDE/Flash/Bench A/B được ghi tách biệt và cập nhật khi có kết quả.
 
 [OPEN] S14.5 ON 15:47 không giảm lag so OFF; D-pad LEFT 16:07 S14.5 OFF 3 stroke RIGHT đến sau 547/548/607 ms. S14.7 chưa đo hardware. R1 LEFT code8 của 16:09 được USER xác nhận do vật cản, không phải defect firmware; R1 code9 do RX non-neutral, là event riêng. Cần xác minh khả năng ngắt nguồn, khoảng hở coast và current trước khi thử hết hành trình. Không làm thay đổi verdict M8 GateA/B.
 
@@ -499,7 +501,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 [SOURCE/CSV] Bộ điều khiển manual tự hạ PWM trong 100 RAW cuối và giữ 50 CCR làm sàn RIGHT: khoảng 100 CCR -> 330 RAW/s ở 100–180 RAW, 65 CCR -> ~180–190 RAW/s ở 20–40 RAW, 52–53 CCR -> ~115 RAW/s ở 0–10 RAW. Đây là vận tốc AS5600 suy từ mẫu UART, không phải đo độc lập dòng/lực. LEFT MIN có mẫu thấp tới 1429–1430 so với SOFT1454, RIGHT MIN tới211 so với SOFT216, RIGHT MAX tới1022/1023 so với SOFT999; chưa đủ điều kiện tăng PWM near SOFT.
 
-[CURRENT ACTION] Thêm `tools/analyze_m8_right_low_pwm.py` (tiêu chuẩn thư viện Python, không chạm motor) để lặp lại đối chứng OFF/ON, nhận diện lượt D-pad LEFT đủ điều kiện/nhả sớm, ghi lag và thời gian 100 RAW cuối, bảng tốc độ AS5600 theo PWM và khoảng cách; kiểm tra `.meta.txt` để loại CSV lỗi; self-test trong GitHub Actions. Tài liệu `docs/M8_S14_6_RIGHT_MIN_LOW_PWM_CHARACTERIZATION.md` ghi công thức, số liệu, giới hạn và cổng an toàn. **Không thay đổi `Core/`, S14.5 vẫn boot-OFF**. Bài test script PASS không chứng minh có cách nào làm RIGHT nhanh hơn.
+[CURRENT ACTION] Thêm `tools/analysis/analyze_m8_right_low_pwm.py` (tiêu chuẩn thư viện Python, không chạm motor) để lặp lại đối chứng OFF/ON, nhận diện lượt D-pad LEFT đủ điều kiện/nhả sớm, ghi lag và thời gian 100 RAW cuối, bảng tốc độ AS5600 theo PWM và khoảng cách; kiểm tra `.meta.txt` để loại CSV lỗi; self-test trong GitHub Actions. Tài liệu `docs/milestones/m08/reports/M8_S14_6_RIGHT_MIN_LOW_PWM_CHARACTERIZATION.md` ghi công thức, số liệu, giới hạn và cổng an toàn. **Không thay đổi `Core/`, S14.5 vẫn boot-OFF**. Bài test script PASS không chứng minh có cách nào làm RIGHT nhanh hơn.
 
 [NEXT HARDWARE GATE] Kiểm tra dừng nguồn độc lập, thực tế còn bao nhiêu khoảng hở khi PWM off ở R_MIN/R_MAX, dòng driver 50–100 CCR cùng nhiệt độ và các lượt lặp an toàn ở giá treo. Nếu không có chứng cứ đó không sửa tầng giảm tốc 100 RAW hoặc nới SOFT. Sau khi có, thiết kế profile tùy trục theo dữ liệu với thử nghiệm boot-OFF, A/B cùng điều kiện và xác minh coast; không ép tăng PWM gần NC.
 
@@ -522,7 +524,7 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 3. **Đã kiểm tra [REPO]/[HOST]:** HEAD GitHub trùng SHA; bảng route mã nguồn và NC/STOP vẫn có; các header/test tải về máy thử có `git hash-object` khớp blob SHA GitHub. Biên dịch `gcc -std=c11 -Wall -Wextra -Werror` và chạy hai bài test C đều **PASS**, bài property **17.823.078 input tuples PASS**. Đây chỉ là bằng chứng của **hàm thuần tính toán**, không phải toàn bộ dự án STM32 hoặc động học thực tế.
 4. **Chưa thực hiện/chưa có bằng chứng:** CubeIDE **Clean Build**, Flash đúng ELF, thử motor ở 375/150, thử 450/200, log `M8S00_S142_SYNC` từ phần cứng, A/B tốc độ/đồng bộ của firmware mới, kiểm tra hành trình dừng thực ở PWM cao, thử 6 motor cùng lúc. **M8-S14.2 CHƯA HARDWARE PASS**.
 5. **Mâu thuẫn cần tránh:** lỗi FIRST-STOP RIGHT vẫn có thể được cấp điện khi CCR=0 **đã được người dùng báo là fix** trong lượt mới nhất. Không ghi nó là “chưa sửa”. **Chưa có dữ liệu về commit sửa/đo cụ thể**, và việc kiểm tra cắt nguồn độc lập khi thay mức PWM vẫn là một **điều kiện kiểm tra chung**, không phải cáo buộc lỗi ấy vẫn hiện hữu.
-6. **Hành động đầu tiên của B:** lấy nhánh/commit thực tế từ GitHub và workspace Windows, kiểm tra `git status`, **không ghi đè sửa đổi cục bộ**, chạy `python tools/verify_m8_s142_speed.py` cùng verifier S14, tiến hành **CubeIDE Clean Build**. Ghi SHA+build log và chỉ sang bước nghiệm thu motor khi build pass và điều kiện phần cứng được đáp ứng.
+6. **Hành động đầu tiên của B:** lấy nhánh/commit thực tế từ GitHub và workspace Windows, kiểm tra `git status`, **không ghi đè sửa đổi cục bộ**, chạy `python tools/verify/verify_m8_s142_speed.py` cùng verifier S14, tiến hành **CubeIDE Clean Build**. Ghi SHA+build log và chỉ sang bước nghiệm thu motor khi build pass và điều kiện phần cứng được đáp ứng.
 7. **Tiêu chí xong bước đầu:** SHA trong workspace đúng, verifier thực thi có đầu ra PASS (không coi SKIP là PASS), CubeIDE Debug Clean Build không lỗi, đúng `steer_s142_trial_level=0` lúc boot và tệp ELF đã được xác định. Nếu chưa có build log thì trạng thái vẫn **đã commit/chờ cross-build**.
 8. **Dữ liệu B cần:** file này trước tiên; truy cập repo qua GitHub hoặc bản clone; log CSV/TXT cũ nếu so A/B; tài liệu pin nếu kiểm tra nguồn/timer. **Không bắt người dùng gửi lại file có thể lấy bằng GitHub**.
 
@@ -627,7 +629,7 @@ USER chose direction: keep S14.2 high-speed cross-coupled control; Level2 subjec
 
 **Hiện hành — retry 09/11:** M9 H2-B1 persistent retry: SOURCE-STAGED + HOST native-C; exact-SHA CI kiểm tra sau push. CubeIDE/FLASH/khả năng kéo lại center/dòng/nhiệt/H3 phối hợp có tải CHƯA KIỂM CHỨNG.
 
-**Bổ sung hiện hành 2026-11-01 (không thay thế lịch sử bên dưới):** S15.1 source+HOST CI pass/chưa có CubeIDE Clean Build, flash SHA, hardware pass; S15.2 manual relation SHADOW chưa bắt đầu (ưu tiên); S15.3 right-only tracking chưa bắt đầu; S15.4 R1/R2 mode routing chưa bắt đầu; S15.5 arbitrary-angle/Ackermann chưa bắt đầu; S15.6 Gate A hồi quy + Gate B tách biệt chưa bắt đầu. Tiêu chí/điều kiện chuyển mốc và quyết định [USER] xem `docs/M8_S15_MILESTONE_PLAN_2026_11_01.md`. Không có hạn/chỉ tiêu sai số được chốt.
+**Bổ sung hiện hành 2026-11-01 (không thay thế lịch sử bên dưới):** S15.1 source+HOST CI pass/chưa có CubeIDE Clean Build, flash SHA, hardware pass; S15.2 manual relation SHADOW chưa bắt đầu (ưu tiên); S15.3 right-only tracking chưa bắt đầu; S15.4 R1/R2 mode routing chưa bắt đầu; S15.5 arbitrary-angle/Ackermann chưa bắt đầu; S15.6 Gate A hồi quy + Gate B tách biệt chưa bắt đầu. Tiêu chí/điều kiện chuyển mốc và quyết định [USER] xem `docs/milestones/m08/M8_S15_MILESTONE_PLAN_2026_11_01.md`. Không có hạn/chỉ tiêu sai số được chốt.
 
 
 
@@ -719,10 +721,10 @@ New milestone S14.3: use prior neutral sensor stillness to shorten only safe sta
   - `Core/Src/main.c`
   - `Core/Inc/steer_s142_speed.h`
   - `Core/Inc/steer_s142_sync.h`
-  - `tools/test_m8_s142_speed.c`
-  - `tools/test_m8_s142_sync.c`
-  - `tools/verify_m8_s142_speed.py`
-  - `docs/M8_S14_2_SPEED_CEILINGS.md`
+  - `tests/host/test_m8_s142_speed.c`
+  - `tests/host/test_m8_s142_sync.c`
+  - `tools/verify/verify_m8_s142_speed.py`
+  - `docs/milestones/m08/reports/M8_S14_2_SPEED_CEILINGS.md`
   - `docs/PROJECT_MILESTONES.md`
 - File `docs/PROJECT_MILESTONES.md` còn chứa đoạn **speed-only draft** trước đoạn **cross-coupled update**; đọc đoạn sau và code HEAD làm trạng thái hiện hành. Các cảnh báo FIRST-STOP trong docs lịch sử chưa được chỉnh theo user update.
 
@@ -767,8 +769,8 @@ New milestone S14.3: use prior neutral sensor stillness to shorten only safe sta
 - GitHub connector đọc HEAD và các file tại commit `605b937f`, xác nhận dấu hiệu `steer_s142_trial_level=0`, latch chỉ ở đầu lệnh, `Steering_S142SyncApply`, `M8S142_SyncPlan`, động trần theo `dist_l/dist_r`, `M8S00_S142_SYNC`, các kiểm tra NC atomic, escape 300/100, R1/R2 cũ.
 - `/mnt/data/s142_verify/Core/Inc/steer_s142_speed.h`: `git hash-object=408cea8bb05ff58fe87e113067a0e49edc225efd`, **khớp** SHA blob GitHub file đó.
 - `/mnt/data/s142_verify/Core/Inc/steer_s142_sync.h`: `4e69ad2dccb27336b8fe6aab611f431b749dfa5f`, **khớp** GitHub.
-- `/mnt/data/s142_verify/tools/test_m8_s142_speed.c`: `2ba0f985e33eaabf9520874c4ddf363f9306172e`, **khớp** GitHub.
-- `/mnt/data/s142_verify/tools/test_m8_s142_sync.c`: `b3a440055a88674a16e36b44b13ef47725b6fd8b`, **khớp** GitHub.
+- `/mnt/data/s142_verify/tests/host/test_m8_s142_speed.c`: `2ba0f985e33eaabf9520874c4ddf363f9306172e`, **khớp** GitHub.
+- `/mnt/data/s142_verify/tests/host/test_m8_s142_sync.c`: `b3a440055a88674a16e36b44b13ef47725b6fd8b`, **khớp** GitHub.
 - **[HOST tự chạy lại]** với GCC Debian 14.2.0, `-std=c11 -Wall -Wextra -Werror`: `PASS S14.2 speed caps and SOFT envelope`; `PASS S14.2 cross-coupled: boost first, saturation taper, coast and limits`.
 - **[HOST tự biên dịch/chạy lại]** `tools/test_s142_property.c` là bài property **được lưu cục bộ** trong thư mục kiểm tra, không xác nhận nó đã commit; sử dụng hai production header khớp SHA GitHub. Đầu ra: `PASS 17823078 input tuples for PWM caps, zero preservation, boost-first, taper-on-saturation`. Bài này **không** tương đương stress test thời gian thực/hardware closed loop.
 - **[CHƯA KIỂM CHỨNG]** chạy script verifier trực tiếp trong một bản clone Windows của người dùng, full STM32 cross-compile link, driver vật lý, tiếp xúc NC ở PWM cao, đo độ trễ giữa sensor update và PWM, và tất cả kịch bản fault/recovery.
@@ -822,7 +824,7 @@ B data: Level1 M8S00 sync frames230; M8S11 12:51/13:14/13:21 meta rows603/1124/1
 - Mục đích: bản high-ceiling **không open-loop**; hai cấp có phần dư để tăng motor chậm trước khi hãm motor nhanh.
 - Bước đã xong: commit `605b937f`; source static checks và pure-C host tests pass; docs và field diagnostics đã cập nhật; README/tài liệu FIRST-STOP **chưa dọn cảnh báo cũ**.
 - Điểm dừng: **sau commit và host test, trước CubeIDE Clean Build và flash**. Không có log nào ghi hoạt động `M8S00_S142_SYNC` trên MCU. Chưa có bằng chứng thực xe có đúng mã mới.
-- File trọng tâm: `Core/Src/main.c`, `Core/Inc/steer_s142_speed.h`, `Core/Inc/steer_s142_sync.h`, `tools/verify_m8_s142_speed.py`, hai unit C, `docs/M8_S14_2_SPEED_CEILINGS.md`.
+- File trọng tâm: `Core/Src/main.c`, `Core/Inc/steer_s142_speed.h`, `Core/Inc/steer_s142_sync.h`, `tools/verify/verify_m8_s142_speed.py`, hai unit C, `docs/milestones/m08/reports/M8_S14_2_SPEED_CEILINGS.md`.
 - Bước kế: xác nhận `git status` của người dùng trước fast-forward; chạy verifier; Clean Build/Flash; lập protocol chỉ level 1 giá treo trước. Nếu compile lỗi, sửa code **theo lỗi thực tế**, không đoán rồi thay phần safety.
 - Vướng mắc: không có quyền truy cập GUI CubeIDE/USB/VCP của máy người dùng trong A; không có báo cáo driver/motor current/soft coast ở mức PWM cao; phiên đang có chỉ là nguồn và logs cũ.
 - Tiêu chí hoàn thành P0: bản build sạch xác định SHA ELF; không có compiler warnings nguy hiểm; default OFF; bộ giám sát GPIO/NC/STOP và branch owner còn nguyên qua xem source và, khi có thể, bài thử không cấp động lực.
@@ -846,10 +848,10 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 
 ## 7. Tệp, tài nguyên và phiên bản cần chuyển sang B
 
-**Cập nhật bàn giao 11/11/2026.** Tệp tiếp quản hai phiên là docs/M9_SESSION_HANDOFF_2026_11_11.md, gồm17 mục và nội dung báo cáo. Giữ link CI42759998485 và mốc source b1c1e9c4. Chat gốc đã xoá, bản Markdown cùng GitHub là nguồn độc lập. Raw UART cũ chỉ được dẫn theo số tổng hợp.
+**Cập nhật bàn giao 11/11/2026.** Tệp tiếp quản hai phiên là docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md, gồm17 mục và nội dung báo cáo. Giữ link CI42759998485 và mốc source b1c1e9c4. Chat gốc đã xoá, bản Markdown cùng GitHub là nguồn độc lập. Raw UART cũ chỉ được dẫn theo số tổng hợp.
 
 
-[TỆP FINAL] docs/M9_FINAL_DELIVERY_2026_11_09.md là báo cáo/bảng thông số/hướng dẫn hiện hành. tools/build_firmware_ci.py tạo ELF/HEX/BIN/map và BUILD_MANIFEST.json ở Actions artifact khớp SHA, không tạo GitHub Release tự động.
+[TỆP FINAL] docs/milestones/m09/reports/M9_FINAL_DELIVERY_2026_11_09.md là báo cáo/bảng thông số/hướng dẫn hiện hành. tools/build/build_firmware_ci.py tạo ELF/HEX/BIN/map và BUILD_MANIFEST.json ở Actions artifact khớp SHA, không tạo GitHub Release tự động.
 
 
 **Hiện hành — LEFT300/200 sau báo đứng yên:** Core/Inc/m9_h2b1_hold.h và commissioning.h;tests/verifierH2B1;report LEFT_RECOVERY_WINDOW. Không sửa wiring/driver pot,không publish TXT gốc.
@@ -862,7 +864,7 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 
 **Hiện hành — bỏ ngưỡng lệch sau175629:** Source chính Core/Inc/m9_h2b1_hold.h, m9_h2b1_commissioning.h, Core/Src/m9_h2b1_hold.c và m9_h2b1_main.inc; tests/verifier H2B1; báo cáo docs/M9_H2B1_FULL_TRAVEL_RECOVERY_2026_11_09.md. TXT175629 vẫn riêng tư.
 
-**Hiện hành — retry 09/11:** Tệp chính: Core/Inc/m9_h2b1_hold.h, Core/Inc/m9_h2b1_commissioning.h, Core/Src/m9_h2b1_hold.c, Core/Src/main.c, tools/m9_h2b1_*host_test.c, tools/verify_m9_h2b1_hold.py, tools/capture_m9_h2b1_hold.ps1 và docs/M9_H2B1_PERSISTENT_RETRY_2026_11_09.md. Raw TXT vẫn riêng tư, không đăng public.
+**Hiện hành — retry 09/11:** Tệp chính: Core/Inc/m9_h2b1_hold.h, Core/Inc/m9_h2b1_commissioning.h, Core/Src/m9_h2b1_hold.c, Core/Src/main.c, tools/m9_h2b1_*host_test.c, tools/verify/verify_m9_h2b1_hold.py, tools/capture/capture_m9_h2b1_hold.ps1 và docs/M9_H2B1_PERSISTENT_RETRY_2026_11_09.md. Raw TXT vẫn riêng tư, không đăng public.
 
 > Đường dẫn `/mnt/data` chỉ là nơi mount của A. **B không mặc nhiên có cùng đường dẫn**, kể cả nếu tên file giống nhau. Nếu B nằm cùng Project thì thử Files/Project trước; không tự tạo link sandbox dựa vào tên.
 
@@ -874,11 +876,11 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 | Source main | Motor owner/NC/PS2/UI/diag | `Core/Src/main.c` | Trong HEAD | GitHub lấy được | Mọi thay đổi phải kiểm tra branch owner |
 | Header speed | Caps/envelope/base/rise | `Core/Inc/steer_s142_speed.h` | SHA blob `408cea8...` | Có trong repo | 300/100, 375/150, 450/200 |
 | Header sync | Pure cross-coupled controller | `Core/Inc/steer_s142_sync.h` | SHA blob `4e69ad2...` | Có trong repo | Predictor + boost/fallback trim |
-| Verifiers | Regression source/C | `tools/verify_m8_s142_speed.py`, `tools/test_m8_s142_speed.c`, `tools/test_m8_s142_sync.c`; `tools/verify_m8_s14_sync.py` | Source-staged; host C tested | Có trong repo | Verifier có thể SKIP nếu không có cc |
-| Tài liệu hiện hành | S14.2 + milestone | `docs/M8_S14_2_SPEED_CEILINGS.md`, `docs/PROJECT_MILESTONES.md` | HEAD, một số đoạn lịch sử cũ vẫn chưa chỉnh | Có trong repo | Đọc đoạn follow-up mới nhất |
-| Tài liệu đối chứng | S12/S14/S14.1 | `docs/M8_S12_STEERING_BASELINE_AND_NEXT_CONTROL.md`, `docs/M8_S14_CROSS_COUPLED_MANUAL_STEER.md`, `docs/M8_S14_1_LEFT_SATURATION_TAPER.md` | Baseline/đối chứng | Có trong repo | Đừng trộn chế độ |
-| Kết hợp 6 motor | Tài liệu concurrent | `docs/M8_CONCURRENT_DRIVE_STEERING_2026-10-28.md` | Test lịch sử; cảnh báo FIRST-STOP cũ | Có trong repo | User đã cập nhật fix |
-| Snapshot M8-S00 | Chẩn đoán | `docs/M8_S00_FIRST_STOP_DIAGNOSTIC_2026-10-28.md` | Mô tả exporter; first-stop cảnh báo lịch sử | Có trong repo | Reset làm mất dữ liệu RAM |
+| Verifiers | Regression source/C | `tools/verify/verify_m8_s142_speed.py`, `tests/host/test_m8_s142_speed.c`, `tests/host/test_m8_s142_sync.c`; `tools/verify/verify_m8_s14_sync.py` | Source-staged; host C tested | Có trong repo | Verifier có thể SKIP nếu không có cc |
+| Tài liệu hiện hành | S14.2 + milestone | `docs/milestones/m08/reports/M8_S14_2_SPEED_CEILINGS.md`, `docs/PROJECT_MILESTONES.md` | HEAD, một số đoạn lịch sử cũ vẫn chưa chỉnh | Có trong repo | Đọc đoạn follow-up mới nhất |
+| Tài liệu đối chứng | S12/S14/S14.1 | `docs/milestones/m08/reports/M8_S12_STEERING_BASELINE_AND_NEXT_CONTROL.md`, `docs/milestones/m08/reports/M8_S14_CROSS_COUPLED_MANUAL_STEER.md`, `docs/milestones/m08/reports/M8_S14_1_LEFT_SATURATION_TAPER.md` | Baseline/đối chứng | Có trong repo | Đừng trộn chế độ |
+| Kết hợp 6 motor | Tài liệu concurrent | `docs/milestones/m08/reports/M8_CONCURRENT_DRIVE_STEERING_2026-10-28.md` | Test lịch sử; cảnh báo FIRST-STOP cũ | Có trong repo | User đã cập nhật fix |
+| Snapshot M8-S00 | Chẩn đoán | `docs/milestones/m08/reports/M8_S00_FIRST_STOP_DIAGNOSTIC_2026-10-28.md` | Mô tả exporter; first-stop cảnh báo lịch sử | Có trong repo | Reset làm mất dữ liệu RAM |
 | CSV+metadata (5 cặp) | So sánh góc/S14/S14.1 | `/mnt/data/M8S11_six_motor_20261030_{182136,200251,201427,204553,205211}.csv` và `.meta.txt` | 2026-10-30 | **Cần đính kèm nếu B không có Files/Project** | S14.2 high-ceiling chưa có CSV |
 | TXT M8-S00 (4 file) | Chế độ/counter/R1/R2 | `/mnt/data/M8_S00_20261030_{200825,201535,204728,205420}.txt` | 2026-10-30 | Như trên | `code=9` RIGHT ở file đầu |
 | DOCX pin | Mapping phần cứng | `Bao_cao_cau_hinh_chan_STM32F767ZI_xe_tang_cuop_bong.docx` | Ngày lập 24/08/2026, tài liệu v1.0 | Chỉ cần đính kèm nếu kiểm tra pin/PCB | Đã đọc văn bản/bảng; cần đối chiếu phần cứng và source mới |
@@ -888,7 +890,7 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 | PDF bài báo rover | Bối cảnh nghiên cứu | `aerospace-10-00219-v2.pdf` | *Deep Reinforcement Learning-Based Failure-Safe Motion Planning for a 4-Wheeled 2-Steering Lunar Rover*, 35 trang | Không cần cho M8-S14.2 | Không tự triển khai thuật toán DRL từ bài báo |
 | CAD cơ khí | Geometry/kiểm tra clearance | `Mobile_robot.zip` | Chứa các `SLDASM/SLDPRT` và STL | Chỉ khi cần đánh giá cơ khí | Đã xem danh mục ZIP, chưa phân tích CAD; 38,9MB |
 | Kiểm thử host cục bộ | Bằng chứng công thức | `/mnt/data/s142_verify/` | 2 header/2 test chính SHA khớp GitHub; có thêm property test | **Có ích, có thể tái chạy từ repo** | File `test_s142_property.c` ở A chưa xác nhận đã commit |
-| Lệnh PowerShell | Ghi log | `tools/capture_m8_s11.ps1`, `tools/capture_m8_s00.ps1` | Trong repo | Không cần nếu clone | COM4 được log chứng minh, khác máy có thể đổi |
+| Lệnh PowerShell | Ghi log | `tools/capture/capture_m8_s11.ps1`, `tools/capture/capture_m8_s00.ps1` | Trong repo | Không cần nếu clone | COM4 được log chứng minh, khác máy có thể đổi |
 | Yêu cầu bàn giao | Đặc tả file này | `Văn bản đã dán (1).txt` | Văn bản do user gửi trong lượt cuối | File này đã hiện thực hóa | B không cần nếu đã có hồ sơ |
 
 **Khi cần tái hiện phần kỹ thuật quan trọng:** ưu tiên copy `CONTEXT_HANDOFF.md`, cung cấp repo link + SHA, và chuyển **toàn bộ log M8S11/M8S00** nếu định phân tích A/B. Không tự giả định sandbox link của A dùng được trong B.
@@ -1072,7 +1074,7 @@ Safety: no fast start while moving/coasting, NC active, disarmed, sensors stale,
 | Ưu tiên | Hành động cụ thể | Mục đích | Đầu vào | Đầu ra | Tiêu chí hoàn thành | Phụ thuộc |
 |---|---|---|---|---|---|---|
 | **P0 — đầu tiên trong B** | Đọc hồ sơ, xác minh GitHub HEAD SHA và `git status --short` của workspace; bảo toàn local changes | Không lệch phiên bản hoặc ghi đè | Repo/branch/HEAD | Checklist nguồn đồng nhất | SHA đúng, không làm mất local changes | Quyền repo / máy người dùng |
-| **P0** | Chạy `python tools/verify_m8_s142_speed.py`, `python tools/verify_m8_s14_sync.py`, GCC host test (nếu cần), Clean Build Debug | Compile firmware thực và giữ route guards | Commit hiện hành, CubeIDE | Build log + ELF/firmware được xác định | Không lỗi; SKIP không coi PASS | P0 nguồn |
+| **P0** | Chạy `python tools/verify/verify_m8_s142_speed.py`, `python tools/verify/verify_m8_s14_sync.py`, GCC host test (nếu cần), Clean Build Debug | Compile firmware thực và giữ route guards | Commit hiện hành, CubeIDE | Build log + ELF/firmware được xác định | Không lỗi; SKIP không coi PASS | P0 nguồn |
 | **P0** | Kiểm tra runtime default OFF và nguồn thông tin phiên bản flashed; chưa cấp nguồn motor nếu chưa phù hợp an toàn | Không nhầm code chạy | Live Expressions, flash log | Bằng chứng phần mềm nạp đúng | `steer_s142_trial_level=0` sau reset và build đúng SHA | Build/flash |
 | **P1** | Rà soát NC/STOP/per-axis SOFT, phản ứng cắt PWM và cơ cấu dừng/nguồn trên giá treo với phương thức đã được kiểm tra | Nghiệm thu bảo vệ trước cap mới | Hardware, protocol an toàn | Phiếu test bảo vệ | Hệ thống STOP/NC hoạt động đúng, không overrun | Người dùng/hardware |
 | **P1** | Thử **level1=375/150** ở đoạn cách xa SOFT, xung ngắn, đo CCR/AS5600/tốc độ góc/coast/current, file CSV+TXT | Xác định giới hạn thật | MCU nạp, M8S11/M8S00 | Dataset level1 sạch, metrics | Bù/trim hoạt động; SOFT/STOP/NC không sai; đủ clearance | P0, hardware gate |
@@ -1092,8 +1094,8 @@ git status --short
 git fetch origin
 git merge --ff-only origin/feature/m7-s15-ps2-controls-restoration-staged
 
-python tools/verify_m8_s142_speed.py
-python tools/verify_m8_s14_sync.py
+python tools/verify/verify_m8_s142_speed.py
+python tools/verify/verify_m8_s14_sync.py
 ```
 
 **Lưu ý:** nếu `git status` báo sửa cục bộ/`merge --ff-only` fail, **dừng và bảo toàn local diff**. Không `git reset --hard`, `git clean`, `git push --force`, hoặc tự merge xung đột bằng cách ghi đè dữ liệu chưa được đối chiếu.
@@ -1102,7 +1104,7 @@ python tools/verify_m8_s14_sync.py
 
 ```powershell
 cd "D:\STM32 task\control_motor"
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s11.ps1 -Port COM4 -TimeoutSeconds 240 -OutputDirectory .\logs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s11.ps1 -Port COM4 -TimeoutSeconds 240 -OutputDirectory .\logs
 ```
 
 Sau khi PowerShell mở COM và khi mọi motor dừng, dùng Live Expressions thiết lập (khi cần): `m8_s11_stream_period_ms=50`, `m8_s11_stream_enable=1`; làm bài thử theo điều kiện an toàn, sau khi dừng đặt `m8_s11_stream_enable=0`, đợi `#M8S11_END`. Bắt đầu capture **trước** bài thử. Mỗi chế độ tạo một CSV riêng. Không chạy song song M8-S00 và M8-S11 trên cùng COM.
@@ -1111,14 +1113,14 @@ Sau khi PowerShell mở COM và khi mọi motor dừng, dùng Live Expressions t
 
 ```powershell
 cd "D:\STM32 task\control_motor"
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s00.ps1 -Port COM4 -TimeoutSeconds 180 -MaxCaptureLines 128 -OutputDirectory .\logs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s00.ps1 -Port COM4 -TimeoutSeconds 180 -MaxCaptureLines 128 -OutputDirectory .\logs
 ```
 
 Đợi toàn bộ motor dừng và PS2 neutral, **DISARM bằng START**, nhấn–nhả USER **ngắn dưới 3 giây**, đợi `#M8S00_END` và kiểm tra có đủ dòng mới `M8S00_S142`/`M8S00_S142_SYNC`. Không reset trước khi xuất. `COM4` dựa trên log cũ; xác minh nếu cổng đã đổi.
 
 ### B update S14.3, 2026-10-31
 
-Windows: git status, git fetch, merge --ff-only on same branch, python tools/verify_m8_s143_faststart.py (no compiler = SKIP), CubeIDE Clean Build/flash; Level1 A/B five+ trials every direction and measure request->CCR/AS5600, current/coast; Level2 only after physical gate.
+Windows: git status, git fetch, merge --ff-only on same branch, python tools/verify/verify_m8_s143_faststart.py (no compiler = SKIP), CubeIDE Clean Build/flash; Level1 A/B five+ trials every direction and measure request->CCR/AS5600, current/coast; Level2 only after physical gate.
 
 ## 12. Câu hỏi còn mở và thông tin cần bổ sung
 
@@ -1329,11 +1331,11 @@ M8S00_S141,enable=...,last=...,rightNearCap=...,
 ### 14.5 Kết quả host test lặp lại (không thay cho CubeIDE)
 
 ```text
-$ gcc -std=c11 -Wall -Wextra -Werror -I Core/Inc tools/test_m8_s142_speed.c -o test_speed
+$ gcc -std=c11 -Wall -Wextra -Werror -I Core/Inc tests/host/test_m8_s142_speed.c -o test_speed
 $ ./test_speed
 PASS S14.2 speed caps and SOFT envelope
 
-$ gcc -std=c11 -Wall -Wextra -Werror -I Core/Inc tools/test_m8_s142_sync.c -o test_sync
+$ gcc -std=c11 -Wall -Wextra -Werror -I Core/Inc tests/host/test_m8_s142_sync.c -o test_sync
 $ ./test_sync
 PASS S14.2 cross-coupled: boost first, saturation taper, coast and limits
 
@@ -1362,7 +1364,7 @@ S14.3 parameters: quiet 100ms, >=3 distinct valid samples, cumulative <=2 RAW, <
 
 ## 15. Chỉ dẫn để hội thoại B tiếp quản
 
-**Cập nhật bàn giao 11/11/2026.** Bắt đầu bằng docs/M9_SESSION_HANDOFF_2026_11_11.md rồi đọc HEAD nhánhM9 và hồ sơ17 mục. Giữ kết quả11/11, source b1c1e9c4, động học chưa tích hợp và SELECT hoãn. Các câu yêu cầu quay lại thử burst/đợi flash trong khối cũ thuộc thời điểm lịch sử.
+**Cập nhật bàn giao 11/11/2026.** Bắt đầu bằng docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md rồi đọc HEAD nhánhM9 và hồ sơ17 mục. Giữ kết quả11/11, source b1c1e9c4, động học chưa tích hợp và SELECT hoãn. Các câu yêu cầu quay lại thử burst/đợi flash trong khối cũ thuộc thời điểm lịch sử.
 
 
 [CHỈ DẪN B] Đọc báo cáo final trước các thử nghiệm cũ. Không quay lại bản xung thử hoặc lộ trình test mẫu khi chưa có chỉ thị mới. Giữ hai fix Rotate. Luôn phân biệt final phần mềm với hardware đã được xác nhận.
@@ -1458,7 +1460,7 @@ First S14.3 push `81800747` failed context-release due to verifier regex `.*` wi
 
 ### B — cập nhật 2026-10-31: sửa false-negative verifier S14.3
 
-Người vận hành chạy `python tools/verify_m8_s143_faststart.py` trên Windows với phiên bản `4c461753`, bảy kiểm tra khác PASS, duy nhất `legacy fallback` FAIL. Đã so `Core/Src/main.c`: macro RIGHT min=160U, LEFT min=100U, quiet=100U, timeout=850U và nhánh `fast_now || (settle_ms >= min_ms && quiet_ms >= 100)` còn nguyên. Nguyên nhân là verifier tìm chuỗi đúng 3 khoảng trắng trong khi source dùng 2. Sửa verifier kiểm tra macro bằng regex linh hoạt khoảng trắng và kiểm tra các dấu hiệu logic fallback; **không đổi firmware**. Chưa có bằng chứng Clean Build, Flash hay kiểm thử fast start trên MCU của bản mới. Hành động tiếp theo: đồng bộ commit, chạy verifier rồi Clean Build/Flash và ghi CSV A/B mức 1.
+Người vận hành chạy `python tools/verify/verify_m8_s143_faststart.py` trên Windows với phiên bản `4c461753`, bảy kiểm tra khác PASS, duy nhất `legacy fallback` FAIL. Đã so `Core/Src/main.c`: macro RIGHT min=160U, LEFT min=100U, quiet=100U, timeout=850U và nhánh `fast_now || (settle_ms >= min_ms && quiet_ms >= 100)` còn nguyên. Nguyên nhân là verifier tìm chuỗi đúng 3 khoảng trắng trong khi source dùng 2. Sửa verifier kiểm tra macro bằng regex linh hoạt khoảng trắng và kiểm tra các dấu hiệu logic fallback; **không đổi firmware**. Chưa có bằng chứng Clean Build, Flash hay kiểm thử fast start trên MCU của bản mới. Hành động tiếp theo: đồng bộ commit, chạy verifier rồi Clean Build/Flash và ghi CSV A/B mức 1.
 
 ### Hội thoại B 2026-10-31 — sửa S14.3 neutral polling mismatch
 
@@ -1482,9 +1484,9 @@ Người vận hành chạy `python tools/verify_m8_s143_faststart.py` trên Win
 
 ### B 2026-10-31: False-negative NC/soft verifier and CI guard
 
-User ran python tools/verify_m8_s143_faststart.py from commit 7cae7b13 and got FAIL: NC/soft checks retained. Source inspection shows S14.3 changed grant check to if (Steering_TestRawLimitMask() != 0U), recording missing bit 0x10, plus if (debug_limit_active_mask != 0U), bit 0x20. The old verifier expected an equality-to-zero expression which was removed during diagnostic refactor. SOFT protection still calls Steering_ManualAxisDone(left, STEER_MANUAL_RESULT_SOFT) when at_soft is nonzero. This failure is a verifier false negative, not evidence of missing firmware safety gates.
+User ran python tools/verify/verify_m8_s143_faststart.py from commit 7cae7b13 and got FAIL: NC/soft checks retained. Source inspection shows S14.3 changed grant check to if (Steering_TestRawLimitMask() != 0U), recording missing bit 0x10, plus if (debug_limit_active_mask != 0U), bit 0x20. The old verifier expected an equality-to-zero expression which was removed during diagnostic refactor. SOFT protection still calls Steering_ManualAxisDone(left, STEER_MANUAL_RESULT_SOFT) when at_soft is nonzero. This failure is a verifier false negative, not evidence of missing firmware safety gates.
 
-Changes in this follow-up: update only tools/verify_m8_s143_faststart.py, plus GitHub Actions workflow to execute the verifier including native GCC C helper tests before releasing a new context handoff; preserve all motor source and PWM constants unchanged. Update both 17-section handoff and milestone log in same commit. GitHub Actions success means source checks and GCC unit tests passed, NOT CubeIDE Build, Flash or physical acceptance.
+Changes in this follow-up: update only tools/verify/verify_m8_s143_faststart.py, plus GitHub Actions workflow to execute the verifier including native GCC C helper tests before releasing a new context handoff; preserve all motor source and PWM constants unchanged. Update both 17-section handoff and milestone log in same commit. GitHub Actions success means source checks and GCC unit tests passed, NOT CubeIDE Build, Flash or physical acceptance.
 
 Next Windows step: git fetch origin; merge --ff-only branch retaining dirty IDE files; verify new HEAD; rerun Python verifier; CubeIDE Clean Build/Flash. First physical test remains Level1 on suspended stand, no ground/Level2 until current, coast and independent STOP validation. Monitor fast_grants, fast_starts and steer_s143_last_gate_missing_mask from fresh firmware, without guessing safety from counter values.
 
@@ -1522,13 +1524,13 @@ Next Windows step: git fetch origin; merge --ff-only branch retaining dirty IDE 
 
 ### B update — M8-S14.6 đo đặc tính RIGHT ở PWM thấp (2026-10-31)
 
-[REQUEST] Người dùng yêu cầu thực hiện bước tiếp theo sau S14.5 ON không giúp RIGHT bắt kịp. Đã sử dụng log riêng tư OFF 15:32 và ON 15:47 từ chat, không công khai CSV/TXT thô. Kết quả đo như phần mục 1 và `docs/M8_S14_6_RIGHT_MIN_LOW_PWM_CHARACTERIZATION.md`.
+[REQUEST] Người dùng yêu cầu thực hiện bước tiếp theo sau S14.5 ON không giúp RIGHT bắt kịp. Đã sử dụng log riêng tư OFF 15:32 và ON 15:47 từ chat, không công khai CSV/TXT thô. Kết quả đo như phần mục 1 và `docs/milestones/m08/reports/M8_S14_6_RIGHT_MIN_LOW_PWM_CHARACTERIZATION.md`.
 
 [WHY NO POWER CHANGE] Cả hai log hiện hữu cho biết tốc độ AS5600 thực ở 50–100 CCR; riêng 0–10 RAW còn ~115 RAW/s. S14.5 hiệu lực phần mềm nhưng arrival gap không cải thiện. Tự tăng gần SOFT khi chưa đo current/physical stop và NC clearance có nguy cơ va chạm. Code firmware nguồn ở commit trước vẫn giữ Level1/FastStart boot-ON, S14.5 opt-in boot-OFF, SOFT/NC/STOP nguyên vẹn. Đây là quyết định thiết kế có giới hạn dữ liệu, không phải từ bỏ mục tiêu tăng tốc.
 
-[IMPLEMENTED] Thêm script `tools/analyze_m8_right_low_pwm.py` đọc 60-col CSV và meta COM4, thống kê mỗi D-pad LEFT khởi phát từ MAX: số lượt hoàn tất, lag L/R và 100 RAW cuối, báo chưa hoàn tất riêng, zone PWM/RAW/s, mức vượt SOFT quan sát; tùy chọn JSON. GitHub Actions tự kiểm tra synthetic test. Đổi ở `tools/`, `.github/workflows/`, `docs/`, `CONTEXT_HANDOFF.md`, không có firmware hoặc tệp an toàn motor. Script test không thay CubeIDE/Flash/hardware PASS.
+[IMPLEMENTED] Thêm script `tools/analysis/analyze_m8_right_low_pwm.py` đọc 60-col CSV và meta COM4, thống kê mỗi D-pad LEFT khởi phát từ MAX: số lượt hoàn tất, lag L/R và 100 RAW cuối, báo chưa hoàn tất riêng, zone PWM/RAW/s, mức vượt SOFT quan sát; tùy chọn JSON. GitHub Actions tự kiểm tra synthetic test. Đổi ở `tools/`, `.github/workflows/`, `docs/`, `CONTEXT_HANDOFF.md`, không có firmware hoặc tệp an toàn motor. Script test không thay CubeIDE/Flash/hardware PASS.
 
-[OPERATION] Dùng `python tools/analyze_m8_right_low_pwm.py --off .\\logs\\M8S11_six_motor_20261031_153229.csv --on .\\logs\\M8S11_six_motor_20261031_154708.csv`; meta được đọc tự động nếu có. GitHub Actions PASS cần kiểm tra thực tế sau push. Chờ dữ liệu cắt nguồn/clearance/current rồi mới cho phép profile hãm thay thế và nghiệm thu; nếu chưa có, chỉ phân tích với log đã thu.
+[OPERATION] Dùng `python tools/analysis/analyze_m8_right_low_pwm.py --off .\\logs\\M8S11_six_motor_20261031_153229.csv --on .\\logs\\M8S11_six_motor_20261031_154708.csv`; meta được đọc tự động nếu có. GitHub Actions PASS cần kiểm tra thực tế sau push. Chờ dữ liệu cắt nguồn/clearance/current rồi mới cho phép profile hãm thay thế và nghiệm thu; nếu chưa có, chỉ phân tích với log đã thu.
 
 
 ### B update — R1 LEFT code8 thực sự trong M8-S00 16:09, trước CSV 16:07 (2026-10-31)
@@ -1553,14 +1555,14 @@ Next Windows step: git fetch origin; merge --ff-only branch retaining dirty IDE 
 
 [REPO DECISION] Code mới thêm `steer_s147_velocity_pi_enable=0` boot, `steer_s147_latched` latch một lần khi manual new stroke Level1 D-pad LEFT và S14.5 OFF. Dual PI samples AS5600 per-axis actual timestamps, mục tiêu riêng cùng quỹ đạo, boost-only <=40CCR và chỉ ngoài 180 RAW cả hai trục. Giữ baseline owner level1 RIGHT125 cap150 LEFT330 cap375, ramp12, terminal 100RAW taper không đổi, NC/STOP/late EXTI. S14.2 or S14.7, không chạy cả hai; R1/R2/SELECT/RX/Dpad RIGHT giữ cũ. Host test, docs, Actions cập nhật; git diff phải xác minh không thay bất kỳ hệ thống bảo vệ cơ bản nào.
 
-[VALIDATION LIMIT] Host/static verify có thể kiểm tra đường code/guard và helper, không có CubeIDE target build, flashed MCU hoặc đo phần cứng. Chưa có dữ liệu S14.7 ON. Không tuyên bố PI giải quyết delay, không đổi đánh giá R1 LEFT obstruction do USER xác nhận. Tài liệu hướng dẫn đầy đủ `docs/M8_S14_7_DUAL_STEERING_VELOCITY_PI.md` ghi bảng Live Expressions phải ON và cách capture.
+[VALIDATION LIMIT] Host/static verify có thể kiểm tra đường code/guard và helper, không có CubeIDE target build, flashed MCU hoặc đo phần cứng. Chưa có dữ liệu S14.7 ON. Không tuyên bố PI giải quyết delay, không đổi đánh giá R1 LEFT obstruction do USER xác nhận. Tài liệu hướng dẫn đầy đủ `docs/milestones/m08/reports/M8_S14_7_DUAL_STEERING_VELOCITY_PI.md` ghi bảng Live Expressions phải ON và cách capture.
 
 
 ### M8-S14.7 — kiểm tra CI lần 1 và chỉnh script kiểm tra (2026-10-31)
 
 [CI FIRST RUN] Commit `21e3f353d724a5d3f8544a942a8789c0c6775b09`: handoff nguyên văn/17 mục, S14.2/S14.3/S14.5 test đều PASS; S14.7 verifier FAIL trước khi chạy host C do `ValueError: substring not found` — script đòi 11 dấu cách, C source thực có 10. Đây là lỗi anchor của static verifier, không phải chứng cứ firmware PID C lỗi hoặc đúng.
 
-[FIX] Chỉnh `tools/verify_m8_s147_velocity_pi.py` so với đúng lời gọi trong main.c, không sửa firmware, gains, mức PWM, NC/SOFT. CI cần chạy lại toàn bộ và có bằng chứng PASS mới bàn giao để CubeIDE Clean Build/Flash.
+[FIX] Chỉnh `tools/verify/verify_m8_s147_velocity_pi.py` so với đúng lời gọi trong main.c, không sửa firmware, gains, mức PWM, NC/SOFT. CI cần chạy lại toàn bộ và có bằng chứng PASS mới bàn giao để CubeIDE Clean Build/Flash.
 
 
 ### M8-S14.7 — lần kiểm tra C, sửa sign-compare (2026-10-31)
@@ -1598,7 +1600,7 @@ Next Windows step: git fetch origin; merge --ff-only branch retaining dirty IDE 
 4. **Milestone:** S14.9 sau S14.8, CI host xong mới chuyển Clean Build, Flash và GateA kiểm điện/cơ; loaded GateB chưa.
 5. **Đã làm:** predictor C pure, main opt-in latch, max-based RIGHT candidate, 4-bin M8S00 snapshots, C host tests/verifier, workflow và docs.
 6. **Đang dở:** chứng minh hiệu quả chuyển động bằng ON-only data, hiệu lực tại MCU, coast/clearance/current, independent power cut.
-7. **Files:** `Core/Inc/steer_s149_terminal_lead.h`, `Core/Src/main.c`, `tools/test_m8_s149_terminal_lead.c`, `tools/verify_m8_s149_terminal_lead.py`, `docs/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`, CI, handoff và roadmap.
+7. **Files:** `Core/Inc/steer_s149_terminal_lead.h`, `Core/Src/main.c`, `tests/host/test_m8_s149_terminal_lead.c`, `tools/verify/verify_m8_s149_terminal_lead.py`, `docs/milestones/m08/reports/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`, CI, handoff và roadmap.
 8. **Quyết định:** lead forecast tự chọn opt-in OFF boot; MAX chứ không SUM; Level2 max450/200, +12 rise, RIGHT candidate max+25; không sửa owner<=180RAW.
 9. **Kết quả/lỗi:** log ON S14.8 gần đồng thời tại 180RAW nhưng RIGHT thêm ~337ms trễ cuối; không kết luận motor lỗi. R1 code9 cùng RX mất trung tính là sự kiện riêng, R1 code8 vật cản lịch sử.
 10. **Rủi ro:** tăng năng lượng động lực trước 180RAW có thể làm coast tăng dù cap không đổi; không hứa khả năng ngừng an toàn.
@@ -1647,7 +1649,7 @@ Next Windows step: git fetch origin; merge --ff-only branch retaining dirty IDE 
 4. **Milestone:** S14.9 ON đã cải thiện 241ms skew tại 18:13 vs S14.8 355ms; S14.10 thu nhận velocity shadow trước kiểm tra điện/cơ.
 5. **Làm xong trong code:** header pure shadow, 4-bin summary, UART S1410, host C/unit/static, CI, docs.
 6. **Còn thiếu:** CI exact SHA, MCU Clean Build, Flash ELF SHA, đo quãng trôi/dòng/clearance/ngắt nguồn cơ khí.
-7. **Files:** Core/Inc/steer_s1410_right_terminal_shadow.h, Core/Src/main.c, tools/test_m8_s1410_right_terminal_shadow.c, tools/verify_m8_s1410_right_terminal_shadow.py, docs/M8_S14_10_RIGHT_TERMINAL_SHADOW.md, workflow, handoff, milestones.
+7. **Files:** Core/Inc/steer_s1410_right_terminal_shadow.h, Core/Src/main.c, tests/host/test_m8_s1410_right_terminal_shadow.c, tools/verify/verify_m8_s1410_right_terminal_shadow.py, docs/milestones/m08/reports/M8_S14_10_RIGHT_TERMINAL_SHADOW.md, workflow, handoff, milestones.
 8. **Quyết định:** KHÔNG đưa candidate của S14.10 vào CCR; target giả định 150+2*RAW/s, extra <=20CCR, zero window <=40RAW, stale guard100ms.
 9. **Bằng chứng:** S149 bin 100-180 inactive, RIGHT đến SOFT chậm 241ms dù dẫn 44ms tại 180RAW; không có bằng chứng vật lý cho tăng PWM gần SOFT.
 10. **Rủi ro:** Tăng PWM vùng 180RAW có thể vượt quãng trôi NC dù cap thấp; proxy50 chỉ đại lượng tốc độ*50ms.
@@ -1692,7 +1694,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 4. **Milestone:** M8-S15 là nhánh hiện hành; sáu lượt manual đạt SOFT riêng từng trục nhưng chưa đạt **cùng T**. Gate A tích hợp và Gate B mặt đất có tải vẫn chưa đóng. M7-S15 cũ là rollback trước S14.7.
 5. **Đã làm/kiểm:** HEAD S15 `cee4d8b` và Actions `41200962485` PASS; meta CSV 1071/1071 sạch; so CSV với M8-S00 counters và M8-S06 timing. PASS CI chỉ là contract/static/GCC, không phải CubeIDE hoặc nghiệm thu phần cứng.
 6. **Điểm dừng:** sau phân tích test và cập nhật tài liệu, trước bất cứ thay đổi firmware/điều khiển PWM. `M8S00_S15` chỉ giữ session cuối, CSV không có S15 ref/T per-row; cần chứng cứ mục tiêu và điều kiện dừng nếu hiệu chỉnh controller.
-7. **Tài nguyên:** `M8S11_six_motor_20261031_193425.csv`, `.meta.txt`, `M8_S00_20261031_193556.txt` ở Windows, không commit vì log riêng tư; `docs/M8_S15_DUAL_TARGET_COMMON_TIME.md`, `Core/Inc/steer_s15_common_time.h`, `Core/Src/main.c`, verifier/test và roadmap ở đúng GitHub SHA.
+7. **Tài nguyên:** `M8S11_six_motor_20261031_193425.csv`, `.meta.txt`, `M8_S00_20261031_193556.txt` ở Windows, không commit vì log riêng tư; `docs/milestones/m08/reports/M8_S15_DUAL_TARGET_COMMON_TIME.md`, `Core/Inc/steer_s15_common_time.h`, `Core/Src/main.c`, verifier/test và roadmap ở đúng GitHub SHA.
 8. **Quyết định:** giữ controller S15 độc quyền cho pilot D-pad LEFT Level2, không chồng S147/S148/S149; chưa quyết định tăng cap, PWM terminal hoặc đổi T. Đề xuất 2026-11-01 ưu tiên cải thiện RIGHT và giữ LEFT, không coi hãm LEFT là hướng mặc định; encoder motor lái hiện chỉ chẩn đoán, chưa chuyển vào vòng điều khiển. Không xem `last=0` cuối snapshot là thất bại kích hoạt, vì started/frames khác 0.
 9. **Lỗi/kết quả:** không có FAULT trong snapshot; một D-pad LEFT bị nhả sớm, sáu lượt tới SOFT nhưng lệch thời điểm. Hai lượt từ gần L_MIN→SOFT L_MAX / gần R_MAX→SOFT R_MIN theo CSV skew 448/669ms tại SOFT, chỉ 114/57ms tại 180 RAW; M8-S06 `id=11` ghi skew628ms. Không gán một nguyên nhân firmware/cơ khí khi chưa có số liệu phân biệt.
 10. **Rủi ro/phụ thuộc:** T mô hình có thể ngắn hơn khả năng RIGHT ở vùng terminal. [USER] báo R_MIN→NC còn 3 mm; log manual không có NC trip, nên không ghi va NC là sự cố hiện hành. Trong D-pad LEFT đầu LEFT tương ứng là L_MAX, không phải L_MIN; khoảng hở NC không cần để tính skew/tới T. Chưa có dòng, quãng trôi sau CCR0, ngắt nguồn độc lập và flash SHA; số đo tại R_MIN không tự bao quát mọi điều kiện khác. NC=4/6 trong CSV thuộc R2, không phải fault của các lượt S15 manual.
@@ -1722,7 +1724,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] S15.1 → S15.2 → S15.3 → S15.4 (phạm vi S15 hiện hành) → VC02-I1/I2/I3 (kế hoạch) + Gate A/B riêng. S15.5 Ackermann và S15.6 cũ tạm hoãn, KHÔNG chặn VC-02.
 [5] Hiện trạng SOURCE/HOST trên S15.1; roadmap mới DOCS ONLY.
 [6] Chưa có manual relation mapping/threshold, CubeIDE/Flash/HW cho S15.1 chưa xác minh.
-[7] Canonical: docs/M8_S15_MILESTONE_PLAN_2026_11_01.md, M8_S15_DUAL_TARGET_COMMON_TIME.md, PROJECT_MILESTONES.md, main.c, S14 headers.
+[7] Canonical: docs/milestones/m08/M8_S15_MILESTONE_PLAN_2026_11_01.md, M8_S15_DUAL_TARGET_COMMON_TIME.md, PROJECT_MILESTONES.md, main.c, S14 headers.
 [8] Không đồng tốc tuyệt đối, không hãm LEFT; S14.8 positive boost và S14.9 forecast là hướng tham khảo, không tự chạy song song.
 [9] S14 taper-only có thể làm LEFT chậm; script FAIL khác hardware FAIL.
 [10] RIGHT terminal 180RAW, trần 200 active/300 proposed; không thay ngay vì current/coast/NC.
@@ -1756,17 +1758,17 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 ### S15.2 terminal shadow row correction (2026-11-01)
 
 [BUGFIX SOURCE] M8S152_Record(force=1) executes after zeroing CCR in Steering_ManualStop while STEER_MANUAL_MOVING enum may still be retained. Set moving=0 explicitly for forced terminal sample so predValid=0, shadowR stays actual PWM=0, never report post-disarm predictive eligibility. No change to output or stop logic. [PROCESS] First correction push omitted the paired required handoff+roadmap update and handoff-contract CI failed despite earlier source HOST pass; this corrective documentation commit restores both records. Recheck full GitHub Actions at exact final SHA. No STM32/flash/hardware acceptance.
-[PowerShell-only correction, S15.2] 0=User prohibits PC serial apps/Live Expressions; 1=single PowerShell command for four traces; 2=preserve S15.2 proxy and shadow-only; 3=one file desired, no app; 4=S15.2->S15.3->S15.4->VC02; 5=new capture_m8_s152.ps1 and verifier/docs/CI; 6=physical COM/USB test still pending; 7=docs/M8_S152_POWERSHELL_CAPTURE.md; 8=do not use S11 app/Live Expressions; 9=old capture_m8_s00.ps1 one-run only; 10=USBUART after full disarm not live motor; 11=one command + USER short after each stroke; 12=real wheel-angle geometry unknown; 13=2026-11-01 explicit correction; 14=4 sections each M8S152 meta A/B; 15=privacy: local data file only, send one TXT; 16=CI != hardware COM validation.
+[PowerShell-only correction, S15.2] 0=User prohibits PC serial apps/Live Expressions; 1=single PowerShell command for four traces; 2=preserve S15.2 proxy and shadow-only; 3=one file desired, no app; 4=S15.2->S15.3->S15.4->VC02; 5=new capture_m8_s152.ps1 and verifier/docs/CI; 6=physical COM/USB test still pending; 7=docs/milestones/m08/reports/M8_S152_POWERSHELL_CAPTURE.md; 8=do not use S11 app/Live Expressions; 9=old capture_m8_s00.ps1 one-run only; 10=USBUART after full disarm not live motor; 11=one command + USER short after each stroke; 12=real wheel-angle geometry unknown; 13=2026-11-01 explicit correction; 14=4 sections each M8S152 meta A/B; 15=privacy: local data file only, send one TXT; 16=CI != hardware COM validation.
 
-[S15.3 17-section handoff addendum] 0=base 70f304b, S15.3 candidate SHA must verify; 1=RIGHT-only new mode OFF; 2=4 complete S15.2 logs confirm RIGHT RMIN 625-649ms later; 3=active Level2/FastStart preserved when OFF; 4=S15.2->S15.3->S15.4->VC02 unchanged; 5=header/main/host test/verifier/CI and milestones; 6=HOST!=MCU flash nor coast clearance; 7=docs/M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md; 8=PowerShell-only captures, no apps/Live Expressions; 9=kept S14.2 historical behavior when pilot OFF; 10=physically bounded <=200CCR and >180RAW no NC; 11=firmware gate, bench before active tests; 12=geometry proxy not Ackermann; 13=2026-11-02 user four tests; 14=M8S153 after-disarm telemetry; 15=private logs never committed; 16=target full hardware and LEFT parity pending.
+[S15.3 17-section handoff addendum] 0=base 70f304b, S15.3 candidate SHA must verify; 1=RIGHT-only new mode OFF; 2=4 complete S15.2 logs confirm RIGHT RMIN 625-649ms later; 3=active Level2/FastStart preserved when OFF; 4=S15.2->S15.3->S15.4->VC02 unchanged; 5=header/main/host test/verifier/CI and milestones; 6=HOST!=MCU flash nor coast clearance; 7=docs/milestones/m08/reports/M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md; 8=PowerShell-only captures, no apps/Live Expressions; 9=kept S14.2 historical behavior when pilot OFF; 10=physically bounded <=200CCR and >180RAW no NC; 11=firmware gate, bench before active tests; 12=geometry proxy not Ackermann; 13=2026-11-02 user four tests; 14=M8S153 after-disarm telemetry; 15=private logs never committed; 16=target full hardware and LEFT parity pending.
 [S15.3 verifier correction, 2026-11-02] First CI run at b2c84e2 halted only at verify_m8_s153_right_only.py due nonexistent static 'Steering_PositionUpdate(void)' marker, before running pure C host. Fixed function slice to full body from Steering_ManualUpdate; MCU source unchanged. Verify exact next SHA; no target/flash/physical PASS.
 [S15.3 source refinement 2026-11-02] Maintain LEFT positive boost from prior S14.2, discard S14.2 RIGHT temporary and do not trim LEFT below baseline; new S15.3 controls only RIGHT. This corrects earlier staging that bypassed S14.2 entirely and risked LEFT slowdown. Source/host CI final SHA after follow-up required; hardware timing/currents/coast unverified. No UART apps; PowerShell-only.
 [S15.3 CubeIDE build blocker fix, 2026-11-02] Real operator build SHA 0cb9df9 FAILED 3 errors+1 warning: Steering_S153RightApply placed before Steering_PositionRawInRange definition (implicit declaration/conflicting type) and before STEER_MANUAL_MOVING macro. Fixed by moving exact same S153 function immediately before Steering_ManualUpdate, after both dependencies; strict HOST static ordering check added. No firmware PWM/owner changes. HOST CI final SHA and operator's new CubeIDE clean build required. Never claim 0cb9df9 target passed; S15.3 boot OFF and HW not validated.
-[Build-provenance v1 addendum (2026-11-02)] 0=last fixed S15.3 b87566a baseline, future exact new SHA via embedded stamp; 1=Git HEAD generated by Windows PowerShell before CubeIDE compile; 2=uploaded 14:04 log S15.3 OFF, RIGHT late 528ms, SHA UNKNOWN; 3=clean/dirty flag and built UTC, no hardcoded self SHA; 4=do not change S15.3 control route; 5=.cproject both Debug/Release prebuild + firmware stamp header + MCU M8S00_FW + capture verification; 6=CI parser/runtime stamp doesn't equal target CubeIDE build; 7=docs/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md; 8=PowerShell-only UART, no terminal/Live Expressions; 9=prior logs remain historical unidentifiable SHA; 10=never override STOP/NC/soft safety; 11=clean build, verify stamp, flash ELF, read MCU M8S00_FW; 12=exact SHA 40 hex and dirty=0 required; 13=2026-11-02 log provided, no SHA; 14=old captures preserve originals; 15=unknown/mismatch/dirty produces saved partial/complete TXT and capture ERROR; 16=hardware provenance must be verified and S15.3 ON not supported merely by version tag.
+[Build-provenance v1 addendum (2026-11-02)] 0=last fixed S15.3 b87566a baseline, future exact new SHA via embedded stamp; 1=Git HEAD generated by Windows PowerShell before CubeIDE compile; 2=uploaded 14:04 log S15.3 OFF, RIGHT late 528ms, SHA UNKNOWN; 3=clean/dirty flag and built UTC, no hardcoded self SHA; 4=do not change S15.3 control route; 5=.cproject both Debug/Release prebuild + firmware stamp header + MCU M8S00_FW + capture verification; 6=CI parser/runtime stamp doesn't equal target CubeIDE build; 7=docs/milestones/m08/reports/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md; 8=PowerShell-only UART, no terminal/Live Expressions; 9=prior logs remain historical unidentifiable SHA; 10=never override STOP/NC/soft safety; 11=clean build, verify stamp, flash ELF, read MCU M8S00_FW; 12=exact SHA 40 hex and dirty=0 required; 13=2026-11-02 log provided, no SHA; 14=old captures preserve originals; 15=unknown/mismatch/dirty produces saved partial/complete TXT and capture ERROR; 16=hardware provenance must be verified and S15.3 ON not supported merely by version tag.
 
 ## 2026-11-02 — Build provenance for future M8S00/PowerShell logs
 
-[USER LOG] `M8S152_four_tests_20261102_140417.txt` contained M8S153 `enable=0,last=0` and D-pad LEFT finishL=2006ms finishR=2534ms (RIGHT +528ms), 46 rows dropped0, but **NO firmware SHA**. Therefore exact flashed commit UNKNOWN and NOT S15.3 active. [SOURCE] New MCU `M8S00_FW,proto=1,sha=<full40>,dirty=0/1,branch=...,builtUtc=...,target=STM32F767ZI` emitted ONLY inside gated post-disarm M8S00 dump; `Core/Inc/firmware_build_id_generated.h` is generated/ignored and required for `main.c` compilation. Both Debug/Release `.cproject` prebuild invoke native Windows PowerShell `tools/stamp_firmware_build.ps1` to read exact Git HEAD + dirty + timestamp, fail closed without Git. No source SHA hardcoded in a self-referential commit. `capture_m8_s152.ps1` defaults expected SHA to current repository HEAD (or explicit -ExpectedCommit full40), checks each actual MCU identity, errors on missing/mismatch/dirty while preserving TXT; no serial apps/Live Expressions. SOURCE/CI don't prove CubeIDE prebuild in operator's setup or actual flash. [DOC] `docs/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md`. [KEEP] all controls, S15.3 boot OFF, STOP/NC/SOFT and PS2/VC-02 intact. [NEXT] Clean Build exact SHA, verify STAMPED console and generated header, program that ELF, capture first physical M8S00_FW; never reinterpret old logs as SHA-proven.
+[USER LOG] `M8S152_four_tests_20261102_140417.txt` contained M8S153 `enable=0,last=0` and D-pad LEFT finishL=2006ms finishR=2534ms (RIGHT +528ms), 46 rows dropped0, but **NO firmware SHA**. Therefore exact flashed commit UNKNOWN and NOT S15.3 active. [SOURCE] New MCU `M8S00_FW,proto=1,sha=<full40>,dirty=0/1,branch=...,builtUtc=...,target=STM32F767ZI` emitted ONLY inside gated post-disarm M8S00 dump; `Core/Inc/firmware_build_id_generated.h` is generated/ignored and required for `main.c` compilation. Both Debug/Release `.cproject` prebuild invoke native Windows PowerShell `tools/stamp_firmware_build.ps1` to read exact Git HEAD + dirty + timestamp, fail closed without Git. No source SHA hardcoded in a self-referential commit. `capture_m8_s152.ps1` defaults expected SHA to current repository HEAD (or explicit -ExpectedCommit full40), checks each actual MCU identity, errors on missing/mismatch/dirty while preserving TXT; no serial apps/Live Expressions. SOURCE/CI don't prove CubeIDE prebuild in operator's setup or actual flash. [DOC] `docs/milestones/m08/reports/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md`. [KEEP] all controls, S15.3 boot OFF, STOP/NC/SOFT and PS2/VC-02 intact. [NEXT] Clean Build exact SHA, verify STAMPED console and generated header, program that ELF, capture first physical M8S00_FW; never reinterpret old logs as SHA-proven.
 
 [2026-11-02 FWID fix] Windows Parser caught `$complete:` in firmware-mismatch warning; use `${complete}:` before asserting PowerShell success. Firmware motor unchanged. Exact new SHA and target CubeIDE + MCU serial required.
 [FWID Windows parser follow-up 2026-11-02] Corrected both remaining $complete: in DIRTY and UNKNOWN status strings to ${complete}: to eliminate invalid PowerShell interpolation. No MCU control changes; require CI exact new SHA, CubeIDE Clean Build and physical log.
@@ -1776,7 +1778,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [0] Host-only PowerShell change; [1] actual MCU SHA in each log, no local Git query; [2] user reported four complete frames 16:06, SHA 815231a, dirty1 due CubeIDE prefs, old invalid4; [3] S15.3 remains OFF and Fast Start/Level2 same; [4] S15.2 baseline -> S15.3 gated -> S15.4 -> VC02; [5] modified capture/verifier/docs, exact new SHA CI required; [6] no new CubeIDE/Flash or active motor PASS; [7] M8_S152_POWERSHELL_CAPTURE.md and M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md; [8] native PowerShell one TXT four tests, no serial GUI/Live Expressions; [9] old fail-on-dirty policy superseded, historical logs unchanged; [10] STOP/NC/SOFT and physical R_MIN clearance still critical; [11] pull receiver update, no reflash, submit private TXT; [12] manual label not SHA proof, firmware M8S00_FW is compile provenance; [13] user explicitly requested no dirty-blocked capture; [14] preserve four framed META/A/B rows and PWM0 final plus MCU SHA; [15] never upload raw operator logs publicly; [16] CI source is not S15.3 active hardware validation.
 
 [2026-11-03 AS5600 debug byte-shift hypothesis and CENTER; 17-section crosscheck]
-[0] Read-only diagnostics + requested center constant, no motor algorithm rewrite; [1] current: Live Expressions invalid RAW while S15.1 observed good; [2] S15.1 17ff3d7 at CENTER L1873/R665; newer firmware Live L19968/R39175, configured PWM85 shown 21760 and entry15 shown3840, strong one-byte offset hypothesis not yet independently proved; [3] LEFT center explicitly requested 1886, RIGHT stays662, S15.3 default OFF; [4] S15.2 shadow->safety gated S15.3->S15.4->VC02 unchanged; [5] 32-bit read-only raw mirrors, fully disarmed MCU UART line, static verifier and docs; [6] CI and MCU build/flash and powered safety are separate; [7] docs/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md; [8] native PowerShell log not serial GUI/Live Expressions for verification; [9] old S15.1 center1873 remains historical; [10] original sensor read, STOP, NC, SOFT, caps, right terminal clearance unchanged; [11] check exact SHA CI then CubeIDE build/flash only with motor power physically isolated; [12] offset likely debugger, actual RAM/symbol mismatch not excluded; [13] user requested LEFT CENTER=1886; [14] MCU diagnostic M8S00_AS5600 includes raw16, mirror32, comm, center and match12; [15] original private logs remain local; [16] no new target/HARDWARE PASS, no active S15.3 trial or new center mechanical acceptance claimed.
+[0] Read-only diagnostics + requested center constant, no motor algorithm rewrite; [1] current: Live Expressions invalid RAW while S15.1 observed good; [2] S15.1 17ff3d7 at CENTER L1873/R665; newer firmware Live L19968/R39175, configured PWM85 shown 21760 and entry15 shown3840, strong one-byte offset hypothesis not yet independently proved; [3] LEFT center explicitly requested 1886, RIGHT stays662, S15.3 default OFF; [4] S15.2 shadow->safety gated S15.3->S15.4->VC02 unchanged; [5] 32-bit read-only raw mirrors, fully disarmed MCU UART line, static verifier and docs; [6] CI and MCU build/flash and powered safety are separate; [7] docs/milestones/m08/reports/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md; [8] native PowerShell log not serial GUI/Live Expressions for verification; [9] old S15.1 center1873 remains historical; [10] original sensor read, STOP, NC, SOFT, caps, right terminal clearance unchanged; [11] check exact SHA CI then CubeIDE build/flash only with motor power physically isolated; [12] offset likely debugger, actual RAM/symbol mismatch not excluded; [13] user requested LEFT CENTER=1886; [14] MCU diagnostic M8S00_AS5600 includes raw16, mirror32, comm, center and match12; [15] original private logs remain local; [16] no new target/HARDWARE PASS, no active S15.3 trial or new center mechanical acceptance claimed.
 
 [2026-11-03 RIGHT terminal 50-to-60 diagnostic, crosscheck 0-16]
 [0] Opt-in only 50->60 RIGHT R_MIN floor last100RAW; [1] user observed right lag near SOFT, suspected 50CCR; [2] a85438e baseline lag D-pad LEFT396ms, RX LEFT517ms; [3] boot OFF, S15.3 boot OFF, no default motion changes; [4] S15.2 data -> opt-in evidence gate -> S15.3 -> S15.4 -> VC02; [5] firmware source, static verifier, docs, CI exact SHA, target build pending; [6] no new powered on-trial evidence; [7] M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md; [8] post-disarm native PowerShell log retained; [9] manual floor50 in steer_manual_right_rx_min_pwm, not R1/R2; [10] STOP/NC/SOFT/motor limits and late atomic control unchanged; [11] current, temp, powered-off coast/NC safety gate needed before enable; [12] 50CCR suspected but unproven root; [13] user explicitly requested increase to evaluate; [14] M8S15_TAIL60 candidateFrames PRE-atomic and M8S152_B real PWM; [15] no user logs published; [16] no hardware PASS/Flash/ON result, ~3mm physical clearance risk.
@@ -1785,7 +1787,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [0] Trial is now DEFAULT ON, not OFF; [1] operator expressly objected to previous 9418d4a boot-OFF candidate; [2] baseline a85438e RIGHT lags 396ms D-pad LEFT / 517ms RX LEFT; [3] scope RIGHT-to-R_MIN in last100RAW taper only, S15.3 default OFF; [4] after S15.2 data, 60-CCR trial gated by current/coast/NC safety before S15.3; [5] source main=1U, static verifier updated, docs; CI target Build distinct; [6] no powered/flash proof currently; [7] appended latest M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md; [8] native PowerShell log unchanged; [9] last100 RAW taper floor50->60 not constant-duty flat60 or R1/R2; [10] STOP/NC/soft/final CCR0 and left unchanged; [11] physical margin ~3mm and unmeasured current/coast do not authorize powered full stroke; [12] terminal 50 cause hypothesized, not proven; [13] user explicitly insists boot-ON 60 candidate; [14] stopped-only M8S15_TAIL60 status and M8S152_B actual CCR; [15] original raw TXT remains private; [16] GitHub HOST PASS must not be presented as physical motor safety PASS.
 
 [S15.3 current 2026-11-03 0–16]
-[0] Full terminal PWM60 source removal, not only OFF; [1] operator rejected tail60 experiment and asked start from valid 50CCR a85438e; [2] 50CCR baseline D-pad LEFT lag396/440ms and RX LEFT517/561ms; [3] old S15.3 misses D-pad LEFT mid ePred -20..-50 despite final RIGHT late; [4] S15.3 remains OFF and R_MIN early preview is a HOST candidate, no S15.4/VC02 advance; [5] main.c/header/static verifier/C regression; [6] CI host vs actual MCU build/flash/real movement separate; [7] docs/M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md latest section; [8] native PowerShell UART capture unchanged; [9] S14.2 trimRf counts intended reductions, not actual delivery; [10] S15.3 right-to-min and both320<remaining<=650RAW, virtual +80pm, max+12 CCR, original caps; [11] STOP/NC/SOFT, raw50 and left logic unchanged; [12] forecast is a testable assumption, not identified physical cause; [13] user explicitly requested revert60 and optimized S15.3; [14] M8S153 earlyFrames/avoidedReductionR preatomic; appliedFrames postatomic; [15] maintain private TXT logs, git history, no destructive reset; [16] no ON test, measured current/coast, target build/flash or safety PASS claimed.
+[0] Full terminal PWM60 source removal, not only OFF; [1] operator rejected tail60 experiment and asked start from valid 50CCR a85438e; [2] 50CCR baseline D-pad LEFT lag396/440ms and RX LEFT517/561ms; [3] old S15.3 misses D-pad LEFT mid ePred -20..-50 despite final RIGHT late; [4] S15.3 remains OFF and R_MIN early preview is a HOST candidate, no S15.4/VC02 advance; [5] main.c/header/static verifier/C regression; [6] CI host vs actual MCU build/flash/real movement separate; [7] docs/milestones/m08/reports/M8_S153_RIGHT_ONLY_STAGE_2026_11_02.md latest section; [8] native PowerShell UART capture unchanged; [9] S14.2 trimRf counts intended reductions, not actual delivery; [10] S15.3 right-to-min and both320<remaining<=650RAW, virtual +80pm, max+12 CCR, original caps; [11] STOP/NC/SOFT, raw50 and left logic unchanged; [12] forecast is a testable assumption, not identified physical cause; [13] user explicitly requested revert60 and optimized S15.3; [14] M8S153 earlyFrames/avoidedReductionR preatomic; appliedFrames postatomic; [15] maintain private TXT logs, git history, no destructive reset; [16] no ON test, measured current/coast, target build/flash or safety PASS claimed.
 
 [2026-11-03 19:09 current source S15.3 ON right-RMIN crosswalk 0..16]
 [0] S15.3 default ON but RMIN command latch only; [1] preceding 50CCR log was S15.3 OFF; [2] run1 DpadLEFT RIGHT incomplete RAW225 vs SOFT216, other skews73/541/109ms; [3] terminal RIGHT RAW229 almost still for300ms at PWM56; [4] S15.3 trial active only RMIN, S15 commonT/S15.4/VC02 deferred; [5] main.c default1 direction latch plus static verifier and docs; [6] HOST CI is not target compile/flash/motor proof; [7] newest S15.3 stage doc section; [8] only native PowerShell four-run dump after disarm; [9] S14.2 right trim requests per run41/27/57/23, not necessarily delivered; [10] preview both remain >320 <=650RAW, max+12CCR, original <=180RAW veto; [11] LEFT, STOP, NC, SOFT and terminal floor50 unchanged; [12] 80pm preview is hypothesis and may not cure 13RAW stall; [13] always send firmware update command together with capture log command; [14] on RMIN expect M8S153 enable1,last1,appliedFrames postatomic, on MAX last0; [15] no force reset or private log upload; [16] no powered testing or target build already verified.
@@ -1811,7 +1813,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] NC manual fix higher priority; S15.3D still BLOCKED, S15.4/VC-02 not PASS.
 [5] ESCAPE release clean 120ms→MOVING, origin NC IRQ one-pass CCR0, static+C HOST verifier.
 [6] Source stage vs CI vs CubeIDE/Flash/hardware are separate.
-[7] main.c, tools/verify_m8_manual_nc_escape.py, workflow, docs/M8_MANUAL_NC_DIRECTIONAL_RELEASE_2026_11_03.md, handoff, milestones.
+[7] main.c, tools/verify/verify_m8_manual_nc_escape.py, workflow, docs/milestones/m08/reports/M8_MANUAL_NC_DIRECTIONAL_RELEASE_2026_11_03.md, handoff, milestones.
 [8] R1 one press CENTER previously fixed, user says works; R1 unchanged.
 [9] Source suspects bounce and forced settle; NC0 in S15.3D STALL separate.
 [10] Existing ISR local CCR0, final atomic NC/DIR, hard/soft AS5600, STOP, timeout1000, STALL650 maintained.
@@ -1833,7 +1835,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Mode0 baseline vs mode1 no RIGHT trim vs mode2 no trim+ETA; S15.4/VC-02 still blocked.
 [5] Mode1 code uses temp discarded_right and preserves LEFT positive boost, fresh stroke latch and read-only UART mode.
 [6] Source/host static gate separate from CubeIDE Clean Build, flashed SHA and motor PASS.
-[7] Core/Src/main.c, tools/verify_m8_s153_trim_ab.py, workflow, docs/M8_S153_TRIM_ISOLATION_2026_11_03.md, roadmap.
+[7] Core/Src/main.c, tools/verify/verify_m8_s153_trim_ab.py, workflow, docs/milestones/m08/reports/M8_S153_TRIM_ISOLATION_2026_11_03.md, roadmap.
 [8] R1 and previous D-pad/RX NC direction-only repair preserved, no new terminal power.
 [9] Driver current/mechanical binding or current limiting remain unverified; CCR55 does not prove output torque.
 [10] NC/STOP/atomic CCR, hard/soft AS5600, 650ms STALL, 50CCR terminal and physical cutoff intact.
@@ -1849,7 +1851,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [OBSERVED] L2 shows R2, R2 shows L1, L1 shows R1, R1 shows Triangle in Live Expressions; exact adjacent 8-bit struct fields. Code PS2 bit assignments standard; cannot yet conclude physical receiver protocol or LIVE address truth. Existing prior AS5600 narrow-expression shift reinforces debugger hypothesis, not proof.
 [CODE] New read-only debug_ps2_frame_buttons32 from raw byte3/4 active-low packet before decode; debug_ps2_button_mask32 and debug_ps2_button_seen_mask32 from decoded struct. Preserve original PS2 actuation and no motor power from observers.
 [GATE] L1/L2 WheelControl spin only if physical NC mask exactly 0x06 (L_MIN+R_MIN, both MAX clear); ps2_spin_nc_block_frames counts blocked requests. Do NOT bypass NC or drive at ~3mm RMIN clearance merely to prove button.
-[TEST] tools/verify_ps2_button_layout.py compiles/tests ACTUAL C ps2.c 16 buttons + invalid/SPI error; HOST+CI separate from CubeIDE target and real 8-bit RF packet. Doc docs/PS2_BUTTON_LAYOUT_AUDIT_2026_11_04.md.
+[TEST] tools/verify/verify_ps2_button_layout.py compiles/tests ACTUAL C ps2.c 16 buttons + invalid/SPI error; HOST+CI separate from CubeIDE target and real 8-bit RF packet. Doc docs/PS2_BUTTON_LAYOUT_AUDIT_2026_11_04.md.
 [USE] Motor supply disconnected, confirm exact new SHA/ELF; hold one physical key and observe both 32-bit masks: L2=256,R2=512,L1=1024,R1=2048,Triangle=4096. On mismatch pursue raw/controller or Live Expressions cause; no blind swapping of controls. S15.3 status unchanged, not hardware PASS.
 
 
@@ -1875,7 +1877,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 ## 2026-11-04 — operator constraint restored: NEVER pace manual by reducing LEFT
 [0] Correction to unauthorized candidate after f2137556: no LEFT ETA pacing. Operator explicitly disallows intentional LEFT slowdown for manual D-pad/RX synchronization.
-[1] Source of truth docs/M8_S15_MILESTONE_PLAN_2026_11_01.md lines 23-25 and 45,58 and docs/PROJECT_MILESTONES.md section "operator current decision": LEFT must not be tapered/held/slowed to mask RIGHT lag; S15.3 RIGHT-only.
+[1] Source of truth docs/milestones/m08/M8_S15_MILESTONE_PLAN_2026_11_01.md lines 23-25 and 45,58 and docs/PROJECT_MILESTONES.md section "operator current decision": LEFT must not be tapered/held/slowed to mask RIGHT lag; S15.3 RIGHT-only.
 [2] The b21a973..0ad0040 SHADOW LEFT ETA Pacing implementation was unauthorized even with actuation OFF. This correction RESTORES the full motor/control/workflow/test tree to the f2137556 baseline, rather than merely setting a flag to zero.
 [3] The original f2137556 RIGHT FAR shadow remains read-only/default actuation OFF; steering owner mode1 remains independent RIGHT and LEFT positive-only (max of baseline).
 [4] Do NOT use the 7-19% endpoint arrival skew objective to justify a LEFT reduction or false S15.3 PASS. Any new RIGHT-only method must respect NC/STOP/CCR cap/current/coast safety.
@@ -1905,24 +1907,24 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [REQUIREMENT] Four wheel group commands A2 forward/A3 backward/A4 rotate-left/A7 rotate-right must EACH be completed by D0 XX duration before acting. Angle steering A5 Turn left or A6 Turn right plus B0..B9 degrees completes immediately without TIME. B0/Zero degrees/center standalone is physical CENTER request in the NEW DESIGN, not the current Voice_SetStraight behavior. Wheel and steering group states must remain independent and may operate simultaneously; LEFT and RIGHT steering goals separate, speeds/feasible common-T inferred from targets; DO NOT treat wheel duration as steering common T. Angle-to-RAW mapping/wheel geometry not validated yet.
 [STOP/PS2] FF STOP and any valid PS2 takeover cancel ALL voice pending/ready/active wheel+steer, no replay. Initial PS2 input used for cancel must NOT actuate. Require release every held PS2 button, LY and RX neutral, valid Analog packet; only a subsequent NEW PS2 input after this release may control. Held PS2 input may otherwise continue normal control when already authorized. Preserve STOP>PS2>Voice, RF/loss, NC/EXTI, independent cutoff.
 [SOURCE GAP] Current main.c at be26f52 still has monolithic VoicePending/Complete/Active requiring movement and duration, cannot execute turn+angle alone, supports forward/back only, Wheel Voice calls Turn_Motors_Stop; vc02.c lacks A7 and A4 spin direction. Existing ps2_cancel_hold logic already approximates first-input-cancels and neutral gating, but needs explicit all-button+both-stick+Analog valid rearm check when new Voice split is implemented.
-[PLAN DOC] docs/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md contains truth table, two-actor state design, safety arbitration, HOST test matrix and MCU/hardware gates. New commit is docs-only, no MCU or VC02 firmware changes or hardware PASS. User showed UniOne COM3 download completed and said 'rồi ok', but no proof STM32 bytes/physical steering/pivot.
-[CAUTION] Finalized VC02 command map at docs/VC02_OPERATOR_COMMAND_MAP_2026_11_04.md remains 49 rows. Avoid reintroducing LEFT manual slowdown, advancing arbitrary Ackermann S15.5, changing Right limits/floor or remapping PS2. S15.3 result 4/4 completions not 2% PASS.
+[PLAN DOC] docs/milestones/m08/reports/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md contains truth table, two-actor state design, safety arbitration, HOST test matrix and MCU/hardware gates. New commit is docs-only, no MCU or VC02 firmware changes or hardware PASS. User showed UniOne COM3 download completed and said 'rồi ok', but no proof STM32 bytes/physical steering/pivot.
+[CAUTION] Finalized VC02 command map at docs/milestones/m08/reports/VC02_OPERATOR_COMMAND_MAP_2026_11_04.md remains 49 rows. Avoid reintroducing LEFT manual slowdown, advancing arbitrary Ackermann S15.5, changing Right limits/floor or remapping PS2. S15.3 result 4/4 completions not 2% PASS.
 
 
 ## 2026-11-04 — USER correction to VC02 speed independence / R2-pivot semantics
 [USER SOURCE] All C1..C5 voice speed levels are independent, standalone commands: no duration/angle/movement needed, no actuation by speaking speed. VC02 rotate left A4 and rotate right A7 must first make the steering behave as R2 (position both to physical MIN), THEN spin: A4 triggers equivalent PS2 L2 (-1); A7 triggers equivalent PS2 L1 (+1). The original "rotate is direct wheel-only" simplification is superseded.
 [REQUIRED SAFETY] A4/A7 must still receive D0 XX to become a complete command; do not cause R2 output from incomplete byte. R2 uses protected position owner, not raw fake PS2 input; spin requires both physical MIN NC asserted and both MAX clear, continuous monitoring, reject/abort missing NC, STOP/PS2/fault. Rotate temporarily needs BOTH wheel and steering owners; concurrent unrelated angle target cannot override it. PS2 takeover neutral rearm and STOP cancel ALL phases. Time counter start after R2 success is a design proposal, not explicit user approval.
-[SOURCE] Core/Src/main.c at f100921: PS2 L2 invokes WheelControl_SetSpinDirection(-1), L1 +1; both MIN NC must be physically asserted (not simply target RAW), both MAX clear or spin blocked. Current voice executor does not implement this sequence. Full contract and test matrix recorded in docs/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md; VC02 map 49 bytes unchanged. No new motor firmware or target/hardware PASS.
+[SOURCE] Core/Src/main.c at f100921: PS2 L2 invokes WheelControl_SetSpinDirection(-1), L1 +1; both MIN NC must be physically asserted (not simply target RAW), both MAX clear or spin blocked. Current voice executor does not implement this sequence. Full contract and test matrix recorded in docs/milestones/m08/reports/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md; VC02 map 49 bytes unchanged. No new motor firmware or target/hardware PASS.
 
 ## 2026-11-04 — Pre-S15.4 VC02-I1 firmware command realization (USER priority)
 [USER DIRECTIVE] Implement operator-approved VC02 commands into NEW STM32 firmware and TEST correctness FIRST. Begin S15.4 dual steering speed/arrival synchronization ONLY AFTER these command routes are verified. Do not confuse I1 independent target servo with later S15.4 common-T or physical 5..45-degree wheel mapping.
 [SOURCE] Core/Inc/vc02.h + Core/Src/vc02.c append right-rotate event for A7 without reordering older IDs. Core/Inc/voice_s154_route.h pure C validates duration, maps normalized shaft angle goals bounded to LEFT/RIGHT SOFT and physical NC required for pivot; NEVER claim wheel angle physical calibrated. Core/Src/main.c splits wheel movement + D0 TIME and steer A5/A6+Bn immediately, B0 centered position, standalone C1..C5 SPEED, FF STOP/PS2 cancel both with complete neutral rearm. Rotate A4 -> R2 -> both MIN NC asserted and MAX clear -> L2 spin(-1); A7 -> R2 then L1 spin(+1), timeout/nonblocking/NC/STOP. Reuse existing protected Steering_PositionUpdate owner (command 4 for angle, 1 CENTER,2 R2), not simulated PS2 buttons. Voice wheel executor no longer stops concurrent steering. Speed sync NOT added, still independently positioned to goal.
 [SAFE BOOT] voice_pos_enable=0, voice_angle_mapping_enable=0, voice_pivot_enable=0 (all new physical steering/pivot routes default OFF). No opt-in until actual CubeIDE target build/flash, real UART, independent motor power disconnect, NC/coast/current; HOST C tests do not validate hardware. Forward/back wheel behavior baseline existing.
-[TEST] tools/verify_m8_vc02_i1.py real parser C+pure geometry/NC C and source invariants, tools/verify_m8_vc02_command_core.py compiles original main.c event functions with HAL stubs; workflow exact SHA. Check CI result. Full integration hardware S15.4 status remains PENDING.
-[DOC] docs/M8_VC02_I1_IMPLEMENTATION_2026_11_04.md and docs/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md, 49-command map docs/VC02_OPERATOR_COMMAND_MAP_2026_11_04.md. Handoff sections 0..16 preserved, appended only; source 386-line original spec untouched.
+[TEST] tools/verify/verify_m8_vc02_i1.py real parser C+pure geometry/NC C and source invariants, tools/verify/verify_m8_vc02_command_core.py compiles original main.c event functions with HAL stubs; workflow exact SHA. Check CI result. Full integration hardware S15.4 status remains PENDING.
+[DOC] docs/milestones/m08/reports/M8_VC02_I1_IMPLEMENTATION_2026_11_04.md and docs/milestones/m08/reports/M8_S154_VC02_INDEPENDENT_COMMAND_CONTRACT_2026_11_04.md, 49-command map docs/VC02_OPERATOR_COMMAND_MAP_2026_11_04.md. Handoff sections 0..16 preserved, appended only; source 386-line original spec untouched.
 
 
-[2026-11-04 VC02-I1 additional source-C HOST] Added tools/verify_m8_vc02_executor.py compiling extracted ACTUAL C Voice_StartExecution and Voice_ExecuteMotorControl plus Voice_S154CancelAll with bounded mock owners. Tests opt-in boot OFF, R2-before-SPIN, physical L/R MIN NC and MAX clear, L2 -1/L1 +1, 400CCR cap, duration only after R2, partial/missing NC abort, WAIT timeout, STOP cancel, independent wheel+steer concurrent. This is simulated flags only; not CubeIDE, real encoder, motor, NC latency or electrical cutoff evidence. No motor source changes.
+[2026-11-04 VC02-I1 additional source-C HOST] Added tools/verify/verify_m8_vc02_executor.py compiling extracted ACTUAL C Voice_StartExecution and Voice_ExecuteMotorControl plus Voice_S154CancelAll with bounded mock owners. Tests opt-in boot OFF, R2-before-SPIN, physical L/R MIN NC and MAX clear, L2 -1/L1 +1, 400CCR cap, duration only after R2, partial/missing NC abort, WAIT timeout, STOP cancel, independent wheel+steer concurrent. This is simulated flags only; not CubeIDE, real encoder, motor, NC latency or electrical cutoff evidence. No motor source changes.
 
 [2026-11-04 VC02-I1 executor host test harness fix] Exact SHA 8ca3d8c first workflow failed only in newly added host harness: source extraction compiled Voice_S154CancelAll referencing a global that the mock omitted and an unsigned >=0 assertion flagged by -Werror. Firmware Core/Src/main.c, parser, HAL, NC and PWM are NOT modified in the harness fix. Add mock VoiceBuildResult_t voice_last_build_result and remove vacuous assertion, rerun CI exact SHA. No real hardware acceptance.
 
@@ -1976,7 +1978,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] PS2 input during FF soft-stop coast triggers the same emergency cut and PS2 neutral rearm; RF-loss while wheel spin brakes still triggers immediate emergency.
 [5] NC/EXTI, steer safety trip, RF-loss steering, and physical cutoff remain independent emergency mechanisms; do NOT soften these.
 [6] No changes to M6 PID/ramp tuning, PWM, speed commands, VC-02 packet grammar, S15.4 status or S15.3 tuning.
-[7] Real C HOST test `tools/verify_m8_vc02_stop_swap.py` and CI job added. Exact SHA PASS must be checked; no claims about STM32 target build or motor physical braking without evidence.
+[7] Real C HOST test `tools/verify/verify_m8_vc02_stop_swap.py` and CI job added. Exact SHA PASS must be checked; no claims about STM32 target build or motor physical braking without evidence.
 [8] OpenAI write tool previously blocked one attempted update without an explained technical reason; this distinct new branch was successfully updated via the normal GitHub API, not by resetting original refs.
 [9] Voice FF is no longer a physical emergency stop; separate hardware E-stop must remain functional.
 [10] Observe `control_stop_latched`, `ps2_cancel_hold`, `wheel_target_pwm`, `wheel_current_pwm`, measured RPM before enabling powered verification.
@@ -1999,7 +2001,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [6] START is removed from PS2_IsManualControlActive takeover and Steering_PS2ManualArmUpdate no longer uses it. The full-neutral preflight still requires START released.
 [7] USER TODO FOR FUTURE COMMIT: use PS2 START to control logging (capture/start-stop/dump details to be designed later). Existing USER-button RamLogger_ButtonUpdate remains; do not claim START logging implemented.
 [8] Voice FF soft ramp, PS2 takeover emergency, physical NC/fault hard stops, C1..C5 live speed, R2/NC spin and F0 pending-only unchanged.
-[9] Added tools/verify_m8_vc02_auto_arm.py plus workflow exact-SHA CI; no CubeIDE target build or flash/physical success claims.
+[9] Added tools/verify/verify_m8_vc02_auto_arm.py plus workflow exact-SHA CI; no CubeIDE target build or flash/physical success claims.
 [10] Keep original 386-line operator requirements and first 17 handoff sections intact. No merges/force pushes.
 
 
@@ -2020,7 +2022,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 ## 2026-11-04 — CI follow-up: exact static check formatting synchronization
 
-[0] After initial strict-order parser implementation, tools/verify_m8_vc02_i1.py static predicate compared `voice_pending_command.duration_valid=0U;` / `angle_valid=0U;` without the spaces present in actual production source.
+[0] After initial strict-order parser implementation, tools/verify/verify_m8_vc02_i1.py static predicate compared `voice_pending_command.duration_valid=0U;` / `angle_valid=0U;` without the spaces present in actual production source.
 [1] Updated only the static test predicates to match `duration_valid = 0U;` and `angle_valid = 0U;`. No motor behavior, parser semantics or safety gates changed in this follow-up.
 [2] Keep strict movement-first TIME and turn-first ANGLE semantics, missing primary parameter discarded, independent owners, F0/FF and guarded auto-ARM.
 [3] Exact SHA HOST CI still required. Do not claim target STM32 build/flash or real motion tests.
@@ -2037,7 +2039,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [6] Steering_Voice45RawBoundaryReached fails CLOSED if AS5600 reaches calibrated end before NC, no driving beyond potentially failed endstop. Ordinary 5s timeout/stall/sensor envelope and NC EXTI unchanged; no PWM/power cap increases.
 [7] Voice45 physical seek requires wheels stopped, unlike 5..40. STOP/PS2 cancellation and physical safety latch retain existing priority.
 [8] R2 still accepts own MIN only, not MAX. Ordinary 5..40 still reports failure if unexpectedly touching NC. Unexpected NC never becomes a safe arrival.
-[9] Test tools/verify_m8_vc02_45_nc.py compiles real C NC helper functions and checks actual main.c wiring; test tools/verify_m8_vc02_command_core.py and tools/verify_m8_vc02_i1.py updated. Exact SHA PASS required; HOST tests do not equal target build, flash or powered hardware.
+[9] Test tools/verify/verify_m8_vc02_45_nc.py compiles real C NC helper functions and checks actual main.c wiring; test tools/verify/verify_m8_vc02_command_core.py and tools/verify/verify_m8_vc02_i1.py updated. Exact SHA PASS required; HOST tests do not equal target build, flash or powered hardware.
 [10] Physical commissioning risk: NC may be after an outdated runtime landmark or mechanically too late to prevent coast; do not loosen limits, disable EXTI or increase drive just to force switch. Validate switch and position with motor power removed before a controlled supported bench test.
 [11] Prior C1..C5 live wheel speed, strict primary-then-parameter parser, FF soft STOP, first PS2 takeover hard STOP, guarded auto-ARM and START logging TODO remain untouched.
 
@@ -2050,7 +2052,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 
 ## 2026-11-05 — HOST test forward declaration extraction correction
-[0] Exact SHA CI test tools/verify_m8_vc02_45_nc.py initially selected the forward declaration of Steering_SafetyExpectedNcMask(), not the later C function definition; assertion therefore checked the wrong body.
+[0] Exact SHA CI test tools/verify/verify_m8_vc02_45_nc.py initially selected the forward declaration of Steering_SafetyExpectedNcMask(), not the later C function definition; assertion therefore checked the wrong body.
 [1] Fixed the test signature to include the opening brace after the full function name, reading only the real implementation. Production motor source unchanged by this follow-up. Re-run exact SHA CI.
 ## 2026-11-06 — CHUYỂN M9: active torque hold, cập nhật đầy đủ khung 0–16
 
@@ -2068,7 +2070,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 [6] **Đang dở:** H0 chưa code/test; H1/H2/H3 chưa thiết kế/thử nghiệm chi tiết. Không có kết luận driver PWM0 brake hay coast. Chưa số liệu drift, load-step, nhiệt/current; chưa tiêu chí độ cứng cuối cùng. M8 RIGHT CENTER trial tách biệt vẫn pending operator log.
 
-[7] **Tệp:** `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md`, `docs/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`, `docs/CHAT_B_START_PROMPT.md`, `README.md`, `docs/CONTEXT_RELEASE_POLICY.md` và nguyên bản đặc tả 386 dòng; `Core/Src/main.c` read-only khi lên kế hoạch. Source M8 R1 trial `docs/M8_R1_VOICE_CENTER_RIGHT_LATE_FINE_2026_11_05.md`.
+[7] **Tệp:** `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md`, `docs/milestones/m09/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md`, `docs/CHAT_B_START_PROMPT.md`, `docs/milestones/m09/reports/M9_README_HISTORY.md`, `docs/CONTEXT_RELEASE_POLICY.md` và nguyên bản đặc tả 386 dòng; `Core/Src/main.c` read-only khi lên kế hoạch. Source M8 R1 trial `docs/milestones/m08/reports/M8_R1_VOICE_CENTER_RIGHT_LATE_FINE_2026_11_05.md`.
 
 [8] **Quyết định:** User chọn phần mềm, không thêm phanh điện từ/cơ khí, không thay driver trong giai đoạn này. Chọn giải pháp servo PD + observer, không PWM cố định; lý do: có thể chống ngoại lực hai hướng và hãm bằng tốc độ, nhưng phải xác minh tính thực dụng. Driver không công bố BRAKE mode; không kết luận driver chắc chắn không thể brake.
 
@@ -2098,13 +2100,13 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 [3] **Yêu cầu người dùng:** Chỉ phát triển chương trình STM32/CCS_SHB12/AS5600, không đầu tư phanh mới. Log bằng PowerShell, tránh gán dữ liệu không có. PWM giữ trục luôn OFF ở H0.
 
-[4] **Roadmap:** H0 SOURCE-STAGED / await exact-SHA CI + CubeIDE Build/Flash/log; H1 pure/shadow PD chưa triển khai; H2 ACTIVE bounded boot OFF chưa được phép motor; H3 PS2/Voice/wheels integration chưa triển khai. Đọc docs/M9_H0_PASSIVE_DRIFT_2026_11_06.md và M9 plan.
+[4] **Roadmap:** H0 SOURCE-STAGED / await exact-SHA CI + CubeIDE Build/Flash/log; H1 pure/shadow PD chưa triển khai; H2 ACTIVE bounded boot OFF chưa được phép motor; H3 PS2/Voice/wheels integration chưa triển khai. Đọc docs/milestones/m09/reports/M9_H0_PASSIVE_DRIFT_2026_11_06.md và M9 plan.
 
-[5] **Thực hiện:** New pure-C Core/Src/m9_h0_drift.c và header; hooks StartAfterDone và IdleUpdate vào main; new M9H0_DRIFT one-row UART3 safe idle; tools/verify_m9_h0_drift.py GCC exact module, native Windows PowerShell collector + workflow syntax step; tài liệu + roadmap + handoff cập nhật cùng commit.
+[5] **Thực hiện:** New pure-C Core/Src/m9_h0_drift.c và header; hooks StartAfterDone và IdleUpdate vào main; new M9H0_DRIFT one-row UART3 safe idle; tools/verify/verify_m9_h0_drift.py GCC exact module, native Windows PowerShell collector + workflow syntax step; tài liệu + roadmap + handoff cập nhật cùng commit.
 
 [6] **Chưa làm:** Không có vòng PD, không H2 PWM, không H3 tích hợp, chưa đo drift thật, chưa Clean Build/Flash hoặc xác minh tác động jitter/độ trễ STM32. Bản H0 không đánh dấu HOLD PASS.
 
-[7] **Tài nguyên:** Core/Src/main.c, Core/Src/m9_h0_drift.c, Core/Inc/m9_h0_drift.h, tools/m9_h0_host_test.c, tools/verify_m9_h0_drift.py, tools/capture_m9_h0_drift.ps1, docs/M9_H0_PASSIVE_DRIFT_2026_11_06.md, docs/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md, .github/workflows/context-handoff-release.yml; original 386-line source unchanged.
+[7] **Tài nguyên:** Core/Src/main.c, Core/Src/m9_h0_drift.c, Core/Inc/m9_h0_drift.h, tests/host/m9_h0_host_test.c, tools/verify/verify_m9_h0_drift.py, tools/capture/capture_m9_h0_drift.ps1, docs/milestones/m09/reports/M9_H0_PASSIVE_DRIFT_2026_11_06.md, docs/milestones/m09/M9_STEERING_ACTIVE_POSITION_HOLD_PLAN_2026_11_06.md, .github/workflows/context-handoff-release.yml; original 386-line source unchanged.
 
 [8] **Quyết định:** Không gọi I2C mới ở H0; dùng dữ liệu cập nhật khi idle (50ms luân phiên ~100ms/side), không live UART khi đang chạy, chỉ một record tổng kết và không overwrite unsent; mở rộng thành time series H1 nếu cần xác định damping, nhưng không tự áp dụng PWM.
 
@@ -2120,7 +2122,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 [14] **Giá trị đo:** mode1 CENTER (goalL1886,goalR662 mặc định); Voice mode4 sử dụng mục tiêu `voice_pos_goal_l/r`. `reason=1` hết 3000ms, 2 chủ khác, 3 STOP/fault. `peakDrift{L,R}` là |AS5600 RAW from initial| có wrap 4096; `peakErr` là max |RAW-goal|, `peakVel` là RAW/s từ hai mẫu hợp lệ. Missing-sample age=4294967295, không tự coi bằng0.
 
-[15] **Chuyển sang chat tiếp:** Luôn kiểm tra branch HEAD và Actions SHA, H0 là read-only; chỉ mở H1 sau test data, không cầm nhầm M8-S15.4 USER PASS thành M9. Lệnh PowerShell collector trong docs/M9_H0_PASSIVE_DRIFT_2026_11_06.md, không gửi log private lên GitHub.
+[15] **Chuyển sang chat tiếp:** Luôn kiểm tra branch HEAD và Actions SHA, H0 là read-only; chỉ mở H1 sau test data, không cầm nhầm M8-S15.4 USER PASS thành M9. Lệnh PowerShell collector trong docs/milestones/m09/reports/M9_H0_PASSIVE_DRIFT_2026_11_06.md, không gửi log private lên GitHub.
 
 [16] **Bằng chứng/giới hạn:** local GCC pure drift tracker có PASS trước GitHub; exact-SHA GitHub CI kiểm tra riêng sau push. Chưa chứng thực CubeIDE target/flash, không có kết quả idle drift, không tăng dòng/khóa trục. Handoff original 386-line giữ nguyên; các 17 section lịch sử và footer vẫn nguyên vẹn.
 
@@ -2140,7 +2142,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 [6] Còn dở: chưa biết ảnh hưởng ngoại lực khi tải tác động/ngắt đột ngột; không có dòng motor, nhiệt, PWM0 coast/brake; không có chứng cứ độc lập CubeIDE Build/Flash hoặc test NC/STOP trong lượt H0 này.
 
-[7] Đọc docs/M9_H0_PASSIVE_DRIFT_2026_11_06.md, docs/PROJECT_MILESTONES.md, Core/Src/m9_h0_drift.c, Core/Src/main.c, tools/capture_m9_h0_drift.ps1. Log đính kèm hội thoại là private, không phải file GitHub.
+[7] Đọc docs/milestones/m09/reports/M9_H0_PASSIVE_DRIFT_2026_11_06.md, docs/PROJECT_MILESTONES.md, Core/Src/m9_h0_drift.c, Core/Src/main.c, tools/capture_m9_h0_drift.ps1. Log đính kèm hội thoại là private, không phải file GitHub.
 
 [8] Quyết định: ghi H0 DATA CAPTURE PASS giới hạn, không nâng thành H0 powered-hold PASS và không tự triển khai H2. H1 phải có đánh giá lượng tử/derivative noise trước khi cấp lực.
 
@@ -2176,7 +2178,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 
 [6] **Việc chưa hoàn thành:** CubeIDE Clean Build, Flash, UART H1 real log chưa có; chưa thử ngoại lực thực, dòng/nhiệt motor hoặc PWM0 coast/brake. H1 không kết luận độ cứng giữ góc.
 
-[7] **Tệp:** Core/Src/main.c, Core/Src/m9_h1_shadow.c, Core/Inc/m9_h1_shadow.h, tools/m9_h1_host_test.c, tools/verify_m9_h1_shadow.py, tools/capture_m9_h1_shadow.ps1, docs/M9_H1_PD_SHADOW_2026_11_06.md, .github/workflows/context-handoff-release.yml, H0 doc/plan/roadmap/handoff/original 386-line req.
+[7] **Tệp:** Core/Src/main.c, Core/Src/m9_h1_shadow.c, Core/Inc/m9_h1_shadow.h, tests/host/m9_h1_host_test.c, tools/verify/verify_m9_h1_shadow.py, tools/capture/capture_m9_h1_shadow.ps1, docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md, .github/workflows/context-handoff-release.yml, H0 doc/plan/roadmap/handoff/original 386-line req.
 
 [8] **Quyết định thiết kế:** 100ms derivative baseline, ≥2RAW net mới tạo velocity, stale>250ms loại; vị trí enter8/exit4, deadband5RAW, Q8 `Kp=256,Kd=128`, cap ±40 shadow units. Không có integral, không được dùng cap này làm duty H2. Cửa sổ thử H1 chỉ 3s theo H0 và mỗi khi DONE2.
 
@@ -2212,7 +2214,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Roadmap H0 static data PASS giới hạn, H1 HOST CI PASS, H1 on-target pending; H2 ACTIVE/H3 integration future.
 [5] Chạy C thật với GCC -Wall/-Wextra/-Werror, synthetic load-release sign reversal/damping PASS, PowerShell syntax và workflow context PASS.
 [6] CubeIDE target build/flash, H1 MCU telemetry, tốc độ thực under load/ngoại lực release, current/thermal/PWM0 coast/brake vẫn chưa có bằng chứng.
-[7] Source exact 7d8c98e, workflow run 42237917589, docs/M9_H1_PD_SHADOW_2026_11_06.md, tools/verify_m9_h1_shadow.py, tools/capture_m9_h1_shadow.ps1.
+[7] Source exact 7d8c98e, workflow run 42237917589, docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md, tools/verify/verify_m9_h1_shadow.py, tools/capture_m9_h1_shadow.ps1.
 [8] Không biến shadow units thành PWM vật lý. Giữ Kp/Kd là giả định simulation, không sử dụng qua driver.
 [9] Rủi ro lượng tử 1RAW/11ms, derivative window100ms, dynamics chưa đo, delay ACCE/DECCE, NC/STOP kiểm chứng vật lý còn thiếu.
 [10] Sensor H0 tần suất ~89Hz/trục lúc permit1, không bảo đảm fixed sampling hay safe H2 realtime.
@@ -2232,7 +2234,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] M9-H0 static 4/4 pass trước; M9-H1 static MCU 4/4 pairs capture pass; H2 bounded active/H3 integration chưa làm, H1 dynamic load response chưa test.
 [5] Số đo: all 4 reason1, 3000..3010ms, samples 294..296/side, H0 peakDrift≤1RAW, H0 peakErr≤6RAW, H1 peakVel0, peakCmd0, noise-suppressed total28, invalid/stale/jump/zeroDt/dropped=0. Voice source3 x3, source2 x1.
 [6] Chưa có H1 candidate nonzero, reversal/brake dưới tải, current/thermal, CCS_SHB12 coast/brake, explicit CubeIDE Clean Build command/log và NC/STOP under load.
-[7] Docs: docs/M9_H1_PD_SHADOW_2026_11_06.md + docs/PROJECT_MILESTONES.md + source Core/Src/m9_h1_shadow.c. Log origin private conversation, not repo.
+[7] Docs: docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md + docs/PROJECT_MILESTONES.md + source Core/Src/m9_h1_shadow.c. Log origin private conversation, not repo.
 [8] Kết luận: xác minh H1 filters 1RAW static jitter; peakCmd0 vì |e|≤6 < enter8, không nói PD giữ trục hiệu quả hoặc thiếu công suất.
 [9] Đỉnh H0 velocity100RAW/s tương thích 1RAW/10ms, H1 rejects; lượng tử và cửa sổ >=100ms có thể trì hoãn phản ứng khi load thật đột ngột, rủi ro chưa được đo.
 [10] Tốc độ mẫu ~98Hz/side lần này từ firmware safety loop hiện có, không guarantee invariant dt, H1 stale/invalid gates vẫn cần.
@@ -2252,7 +2254,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] M9 H0 static 4/4 PASS, H1 static 4/4 PASS, H1 real motion data tool SOURCE-STAGED pending CubeIDE/flash/MCU log, H2 active/H3 chưa làm.
 [5] New `m9_h1_real_trace.c/.h` RAM recorder 80 frames, sampled 80ms while M8 owner1/4 moving, DATA: t/rawL/R/errorL/R/vL/R/uL/R, measured CCR L/R, sample age, NC mask, state; BEGIN/FRAME/END UART3 safe-idle plus H0/H1 logs.
 [6] No extra AS5600 ReadRaw call, no new PWM set, DIR GPIO change, owner command or delays. UART only after physical motors/wheels stopped, prior M8/H0/H1 summaries priority. CubeIDE/Flash logs and actual M9H1_REAL records unavailable until operator runs.
-[7] files: Core/Src/main.c, Core/Src/m9_h1_real_trace.c, Core/Inc/m9_h1_real_trace.h, tools/m9_h1_real_host_test.c, tools/verify_m9_h1_real.py, tools/capture_m9_h1_real.ps1, docs/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md, workflow and original H0/H1 docs.
+[7] files: Core/Src/main.c, Core/Src/m9_h1_real_trace.c, Core/Inc/m9_h1_real_trace.h, tests/host/m9_h1_real_host_test.c, tools/verify/verify_m9_h1_real.py, tools/capture/capture_m9_h1_real.ps1, docs/milestones/m09/reports/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md, workflow and original H0/H1 docs.
 [8] H1 u not motor PWM; telemetry uses real M8 CCR but no force applied by H1. High u during moving measures hypothetical PD, not actual hold behavior.
 [9] Bounded 80 samples captures first ~6.4sec movement; overflow counter exposes longer runs. Sample timestamp/age reveals stale/cached values and I2C variability. Large serial output happens only after idle.
 [10] Run gates: STEER Axis M8 owner command1 or4, arm from already-authorized start; excludes R2/Voice45 NC, shadow monitor enable1, refuses pending overwritten. STOP/fault records result and safe-serial idle. Keep NC/STOP checked at bench.
@@ -2272,7 +2274,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] H1 source/host CI PASS, H1 MCU real-data drive trace PENDING; H0/H1 static trước đã PASS giới hạn. H2/H3 chưa triển khai.
 [5] GCC compiled real trace C, no HAL motor/I2C writes, H1 source wiring, timing and UART safe idle; workflow all required jobs success.
 [6] Chưa có CubeIDE Clean Build/Flash source mới, không có file REAL_BEGIN/FRAME/END từ người dùng.
-[7] New script tools/capture_m9_h1_real.ps1 and document docs/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md.
+[7] New script tools/capture/capture_m9_h1_real.ps1 and document docs/M9_H1_REAL_DRIVE_CAPTURE_2026_11_07.md.
 [8] Không đổi H1 gains, output +/-40 shadow units không phải PWM lực.
 [9] UART capture 80frame fixed RAM, overflows tracked, không gửi khi motor chạy. Nguồn H0/H1 static log đã có cần bảo toàn.
 [10] Source tests không chứng minh worst-case execution time mọi đường đi trên target, đọc dữ liệu RAM không làm thay đổi motor được kiểm tra code.
@@ -2313,7 +2315,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] H0/H1 static/dynamic capture PASS trong phạm vi cũ. H2-A SOURCE-STAGED pending CI/target; H2-B powered chưa implement; H3 integration pending.
 [5] New Core/Inc/m9_h2_hold_guard.h + Core/Src/m9_h2_hold_guard.c: enum OFF/MONITOR/SHADOW/ARMED/ACTIVE/FAULT/COMPLETE, runtime uses only monitor/shadow/fault/complete. M9H2_POWER_PERMITTED=0U hard close, duty=0 no GPIO/PWM calls.
 [6] main.c add M9H2_StartAfterDone only AFTER left/right PWM0 and both DONE2 no NC, R1/Voice5..40; M9H2_IdleUpdate from cached AS5600, invalid/stale, NC, safety STOP, wheel moving, owner change/mode change flags, score calculated with near-goal PD 128/32 Q8 cap±20 arbitrary. No extra I2C. UART emits one M9H2_GUARD record at complete SAFE idle.
-[7] Files: Core/Src/main.c; Core/Inc/m9_h2_hold_guard.h, Core/Src/m9_h2_hold_guard.c, tools/m9_h2_host_test.c, tools/verify_m9_h2_guard.py, tools/capture_m9_h2_guard.ps1, docs/M9_H2_GUARD_SOURCE_2026_11_07.md and updated workflow.
+[7] Files: Core/Src/main.c; Core/Inc/m9_h2_hold_guard.h, Core/Src/m9_h2_hold_guard.c, tests/host/m9_h2_host_test.c, tools/verify/verify_m9_h2_guard.py, tools/capture/capture_m9_h2_guard.ps1, docs/milestones/m09/reports/M9_H2_GUARD_SOURCE_2026_11_07.md and updated workflow.
 [8] Control rules: boot/timeout OFF, no startup hold, 3s H2A shadow observation, no active. STOP/neutral/trip, NC mask, stale/corrupt, jump >90RAW, error>32RAW, wheel activity or other steering owner cause cancel/Fault, never PWM.
 [9] Safety note: realtime H2-B motor owner arbitration not yet certified; current M8 idle path forces CCR0. Never bypass M8/NC ISR with shadow candidate. Code H2A contains no motor writes by design.
 [10] H2A logs bitset blockBits: 0 trip,1 stopLatch,2 control STOP,3 neutralReq,4 monitorDisabled,5 motionPermit off,6 wheel moving,7 NC input,8 owner/mode changed,9 debug poll; aids analysis of prior H0 seq3 reason3 without claiming cause.
@@ -2338,7 +2340,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] M9-H0/H1 known static/real-dynamic data, H2A SOURCE/HOST CI PASS, H2A MCU capture pending, H2B/H3 not built.
 [5] All CI checks success: Linux actual-C GCC supervisor NC/STOP/owner/stale/unpowered cases, Windows PowerShell 5.1 parsing, context and M8 regressions.
 [6] No target CubeIDE Clean Build/Flash, H2 UART MCU log or current/thermal/torque/loaded evidence.
-[7] Source docs/M9_H2_GUARD_SOURCE_2026_11_07.md and CI run 42370515934, script tools/capture_m9_h2_guard.ps1, pure C core.
+[7] Source docs/milestones/m09/reports/M9_H2_GUARD_SOURCE_2026_11_07.md and CI run 42370515934, script tools/capture/capture_m9_h2_guard.ps1, pure C core.
 [8] Boot no H2 actuation and M9H2_POWER_PERMITTED 0, all outputs always0; no enable by Live Expressions.
 [9] No new PWM/driver owner pathways, single safe-idle UART record only after DONE, close NC/safety gates.
 [10] Sensor stale 250ms, 32 RAW max H2 guard error, 3s shadow observation, explanatory blockBits.
@@ -2359,7 +2361,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Root from source: M9H2_StartAfterDone captures VOICE before finish clears Voice owner; Control_Arbitrate naturally sets IDLE. Strict mode equality canceled immediately.
 [5] New pure-C M9H2_ModeAllowed permits source2/3 originalVOICE to VOICE/IDLE if no new pending Voice, PS2 activity, cancel; source1 PS2 same PS2 or clean release to IDLE.
 [6] Revoke on STOP, new Voice or PS2 job, PS2 cancel, unexpected mode; original STOP/NC/wheel/owner/CCR/sensor/age gates still mandatory.
-[7] Files changed main.c, m9_h2_hold_guard.c/.h, tools/m9_h2_host_test.c, tools/verify_m9_h2_guard.py, collector warning and H2 docs/roadmap/handoff.
+[7] Files changed main.c, m9_h2_hold_guard.c/.h, tests/host/m9_h2_host_test.c, tools/verify/verify_m9_h2_guard.py, collector warning and H2 docs/roadmap/handoff.
 [8] No motor changes: M9H2_POWER_PERMITTED=0U, dutyL=dutyR=0, no new TIM/GPIO/I2C, still H2B not coded.
 [9] UART H2 new modeStart/modeNow/modeOK/voiceBusy directly diagnoses expected VOICE mode1 -> IDLE mode0.
 [10] Original second TXT one H0 line physically truncated/concatenated with M8R1_FINE; cannot assume UART sender bug; file count H2=0. Collector warns malformed H0 summary.
@@ -2379,7 +2381,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] H2A source/host CI PASS exact SHA; target MCU 3s after fix PENDING, H2B/H3 not implemented.
 [5] Linux strict actual-C C-host normal Voice->IDLE, PS2 R1->IDLE after release, STOP, new command/PS2, NC/sensor and hardzero tests PASS.
 [6] Windows native PowerShell5.1 collector parser PASS, no new GPIO/PWM/I2C activity.
-[7] See docs/M9_H2_GUARD_SOURCE_2026_11_07.md, tools/capture_m9_h2_guard.ps1.
+[7] See docs/milestones/m09/reports/M9_H2_GUARD_SOURCE_2026_11_07.md, tools/capture_m9_h2_guard.ps1.
 [8] Control mode change allowed only for original Voice/PS2 near post-DONE and no new commands/PS2 cancel; all other arbitration checks still revoke.
 [9] UART new modeStart/modeNow/modeOK/voiceBusy explains accepted handoff.
 [10] Original log 8214610 had reason3, blockBits256 after13ms and powered0. New code verified HOST but not MCU.
@@ -2427,7 +2429,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [12] H2-B1 needs motor specific current/temp/stall and real CCS_SHB12 PWM0 coast/brake, independent power cut, NC/STOP tests.
 [13] Prior H1 130 samples and prior H2A 3s healthy log not to be recollected.
 [14] Raw user UART logs remain private and should not be published to repository.
-[15] Documentation docs/M9_H2B_POWER_GATE_2026_11_08.md plus roadmap and CONTEXT_HANDOFF updated.
+[15] Documentation docs/milestones/m09/reports/M9_H2B_POWER_GATE_2026_11_08.md plus roadmap and CONTEXT_HANDOFF updated.
 [16] No physical active HOLD pass or commissioned H2-B1; original project requirements retained.
 
 ## 2026-11-08 — H2-B0 source exact CI PASS, 17 checkpoints
@@ -2460,7 +2462,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Milestones: H0/H1 prior measurement results retained; H2-A healthy MCU validation retained; H2-B0 one-run STATIC INTEGRATION/TELEMETRY PASS; H2-B1/H3 pending.
 [5] Kết quả: H2 state6/reason1, duration3003ms, updates268, freshL267/freshR268; H2-B0 bState3/bReason1.
 [6] Điểm dừng: compiled H2-B0 now observed on MCU, but bPeak0/bEligible0 means no physical nonzero candidate or disturbance validation; no powered hold.
-[7] Tài nguyên: private log filename above, docs/M9_H2B_POWER_GATE_2026_11_08.md detailed aggregate, M9 roadmap and current source at MCU SHA.
+[7] Tài nguyên: private log filename above, docs/milestones/m09/reports/M9_H2B_POWER_GATE_2026_11_08.md detailed aggregate, M9 roadmap and current source at MCU SHA.
 [8] Quyết định giữ: M9H2B_POWER_STAGE_ENABLED0, verified PWM/time0, independent H2A PERMITTED0; do not map arbitrary score to motor PWM.
 [9] Lỗi/bài học: normal VOICE1->IDLE0 accepted (modeOK1); deniedOwner0, deniedNC0, sensorErr0, blockBits0, dropped0; no new firmware defect indicated.
 [10] Rủi ro/giới hạn: quiet run does not test STOP/NC fault injection, loaded response, current/thermal/stall or PWM0 driver coast/brake; no claim of full hardware HOLD PASS.
@@ -2481,7 +2483,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Milestones: prior H2-B0 one healthy3s static MCU PASS retained; powered H2-B1 and H3 not implemented.
 [5] Kết quả USER: during CENTER LEFT0.8–1A, RIGHT≈2A; after stopping meter reads0A each; explicitly motor leads, not driver supply.
 [6] Điểm dừng: baseline available for design; PWM/on-time/thermal envelope and explicit bench activation mechanism not selected; no motor-power change.
-[7] Tài nguyên: chat report; docs/M9_H2B_POWER_GATE_2026_11_08.md contains aggregate baseline and source-based B1 bench design.
+[7] Tài nguyên: chat report; docs/milestones/m09/reports/M9_H2B_POWER_GATE_2026_11_08.md contains aggregate baseline and source-based B1 bench design.
 [8] Quyết định: no current-to-PWM assumption and no physical-current guarantee without current feedback; preserve independent H2A/H2B compile locks.
 [9] Source lesson: IDLE arbitration calls Turn_Motors_Stop, H2A owners_idle requires CCR0; B1 must have designed actuator ownership rather than attach shadow score to CCR.
 [10] Rủi ro còn thiếu dữ liệu: current display vs peak/RMS, motor thermal/stall envelope, PWM0 coast/brake, driver ACCE-DECCE/current thresholds;0A stationary does not establish brake mode.
@@ -2502,7 +2504,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Milestones: H2-B0 one healthy static MCU PASS retained; H2-B1 full software SOURCE-STAGED/local HOST PASS, physical power commissioning and MCU/load acceptance pending.
 [5] Đầu ra: m9_h2b1_hold.c/.h, commissioning header, main.inc, main hooks/UART, two actual-C tests, verifier, PowerShell receiver and CI integration.
 [6] Điểm dừng: controller and actuator route exist; power flag0 and unknown physical gains/caps0 prevent real HOLD output. No CubeIDE build/flash or physical H2-B1 log yet.
-[7] Tài nguyên: docs/M9_H2B1_FULL_HOLD_2026_11_08.md is current scope/design/evidence; older single-axis finite bench proposal is superseded as delivery scope.
+[7] Tài nguyên: docs/milestones/m09/reports/M9_H2B1_FULL_HOLD_2026_11_08.md is current scope/design/evidence; older single-axis finite bench proposal is superseded as delivery scope.
 [8] Quyết định: valid goals only after BOTH M8 DONE2 R1/VoiceCENTER or Voice5..40; no R2/Voice45 NC hold or implicit goal from manual release; no auto-resume after STOP/fault.
 [9] Lỗi xử lý: IDLE and ordinary Position/Manual/Cal zeroing retain a valid HOLD owner; pre-owner release precedes new M8 writes; explicit STOP still revokes.
 [10] An toàn: fresh sensors/geometry, raw NC plus pending EXTI plus retained NC epoch, atomic rechecks before/after DIR and between CCR writes; no new I2C or blocking UART.
@@ -2521,8 +2523,8 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [2] In Core/Src/main.c, new steer_voice_s154_enable=1U defaults to trial; 0 restores the immediately preceding independent Voice position behavior at runtime (change only when stationary). Command4 (5..40 interpolated encoder) and command5 (45 must reach both corresponding physical NC) feed old bounded M8-S00 steering normalized progress and velocity feedback. Existing AS5600 start/goal separately passed: steer_left_axis.escape_start_raw/voice_pos_goal_l, right analog.
 [3] Steering_VoiceS154Sync runs AFTER Steering_PositionAxisUpdate for both motors and BEFORE late IRQ / atomic NC / CCR write, only both coarse MOVING, both fresh <=40ms, NC-clear, nonzero PWM and valid per-axis floor; cannot create PWM where owner zero, cannot bypass safety, limit caps remain 300/100 or lower. Independent 45 NC completion, RAW safety stop before missing NC, fine correction, timeout, watchdog remain original.
 [4] Added observability: steer_voice_s154_start_l/r, progress_l/r (permille), gap_permille and peak, pwm_l/r after coordinator, l_eta_ms/r_eta_ms/common_eta_ms from real sample rates, status 0 idle/1 pace/2 disabled/3 ineligible state/4 stale or zero/5 asserted NC, done_l_ms/r_ms, arrival_skew_ms. These do not certify equal arrival.
-[5] New tools/verify_m8_s154_voice_sync.py extracts and HOST compiles production C normalized stroke progress/speed observer/sync wrapper, and static-checks real wiring, NC guards, pause-independent UART parser, range caps, and R1/R2 unaffected. Exact SHA Actions CI needed.
-[6] Detailed design and safe A/B physical acceptance in docs/M8_S154_VOICE_DUAL_SYNC_2026_11_05.md; append-only project milestones updated.
+[5] New tools/verify/verify_m8_s154_voice_sync.py extracts and HOST compiles production C normalized stroke progress/speed observer/sync wrapper, and static-checks real wiring, NC guards, pause-independent UART parser, range caps, and R1/R2 unaffected. Exact SHA Actions CI needed.
+[6] Detailed design and safe A/B physical acceptance in docs/milestones/m08/reports/M8_S154_VOICE_DUAL_SYNC_2026_11_05.md; append-only project milestones updated.
 [7] IMPORTANT: S15.4 actual powered MOTOR sync NOT hardware-tested. CubeIDE Clean Build and flash matching ELF, no-power NC preflight, supported chassis with emergency power cut, A/B enabled-vs-disabled measured phase gap and arrival skew required. Preserve fail-closed and do not tune PWM/NC thresholds simply to force skew.
 
 
@@ -2538,7 +2540,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [4] Milestone S15.4 PASS HOST baseline, physical sync report qualitative; new fine diagnostic SOURCE-staged only.
 [5] Actual RIGHT fine servo fields already count pulses/weak/good/backtrack; new timer and reverse counter are observational, not actuation.
 [6] Snapshot at Steering_PositionFinish before Voice clears; UART transmission deferred until stopped/no conflict, nonblocking IT.
-[7] Tools: Core/Src/main.c, tools/verify_m8_s154_right_fine_diag.py, tools/capture_m8_s154_right_fine.ps1, docs/M8_S154_RIGHT_FINE_PASSIVE_DIAG_2026_11_05.md.
+[7] Tools: Core/Src/main.c, tools/verify/verify_m8_s154_right_fine_diag.py, tools/capture/capture_m8_s154_right_fine.ps1, docs/M8_S154_RIGHT_FINE_PASSIVE_DIAG_2026_11_05.md.
 [8] No tuning performed. R1/LEFT manual, NC Voice45, all motor PWM envelopes and STOP/PS2 unaffected.
 [9] Older R1 fine settings RIGHT PWM85, pulse12ms, entry15 RAW and quiet wait are known code, not established Voice fault cause.
 [10] UART log itself cannot prove actual motor supply cutoff, current or coast; maintain independent hardware cut and safe rig.
@@ -2553,7 +2555,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [0-16] CI at initial diagnostic SHA 00c63930a762834a70975a80c07d990739188129 failed ONLY new static/C HOST fixture because verifier used a literal backslash-n rather than a newline anchor for the existing M8S11 definition. All prior S15.4 actual C and STOP/NC regression steps had passed. Corrected verifier anchor and C UART suffix from literal escaped CRLF to on-wire CRLF. No changes to motor actuation, STOP, NC, RIGHT fine timing/PWM or diagnostic data field semantics. Re-run full exact-SHA Actions before operator build/flash; neither the failed run nor correction is target/hardware PASS.
 
 ## 2026-11-05 — User-reported PowerShell parser failure repaired (S15.4 capture only)
-[0] Operator ran native tools/capture_m8_s154_right_fine.ps1 and got ParserError at log display line 48: the variable expansion "$MaxEvents:" is an invalid PowerShell variable reference because colon follows it. This occurs before COM open and before ANY log capture; not a firmware/AS5600 issue.
+[0] Operator ran native tools/capture/capture_m8_s154_right_fine.ps1 and got ParserError at log display line 48: the variable expansion "$MaxEvents:" is an invalid PowerShell variable reference because colon follows it. This occurs before COM open and before ANY log capture; not a firmware/AS5600 issue.
 [1] Fix only PowerShell interpolation to "${MaxEvents}:" without changing serial protocol, log fields, firmware flags or motor control. Add the new script to Windows PowerShell 5.1 Parser.ParseFile CI matrix, which previously only parsed S15.2 and stamping scripts; that gap permitted error.
 [2] No CubeIDE clean/build/flash required for this host-only correction; user needs git pull on unchanged trial branch. New exact SHA CI must succeed and captured results carry flashed MCU SHA, which may legitimately be prior good firmware SHA.
 [3] HOST/CI syntax success does not verify actual ST-LINK VCP, COM selection, UART or safe motor functionality. Await operator's physical log before speed/fine actuation changes.
@@ -2574,12 +2576,12 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [11] User next: clean worktree, fetch/switch new branch, inspect SHA, CubeIDE Clean Build/Flash matched ELF, NC/STOP preflight power disconnected, protected rig, same six Voice tests, use existing PowerShell capture, send one TXT privately. No manual var writes.
 [12] Missing new branch target/physical acceptance; no user claim of faster speed yet. Stop on oscillation/NC faults and rebuild baseline SHA a47d7e7 if needed, rather than overriding PWM/safety.
 [13] Logs are single-robot observations, not repeated statistics; six commands enough to target cautious one-variable experiment, not proof of speed improvement.
-[14] Evidence file external/private, code docs/M8_S154_RIGHT_LATE_FINE_2026_11_05.md plus tools/verify_m8_s154_right_late_fine.py; exact commit and CI must be checked.
+[14] Evidence file external/private, code docs/milestones/m08/reports/M8_S154_RIGHT_LATE_FINE_2026_11_05.md plus tools/verify/verify_m8_s154_right_late_fine.py; exact commit and CI must be checked.
 [15] Next assistant MUST read new branch HEAD, 17-section handoff and roadmap; preserve original 386-line spec, no public log upload.
 [16] State layers: SOURCE-STAGED pending, HOST CI pending until workflow confirms, CubeIDE BUILD pending, FLASH pending, HARDWARE PASS pending. Release optional.
 
 ## 2026-11-05 — S15.4F exact-source extracted HOST harness update
-[0] First new trial SHA ad15c89371c2629f9ba6ad3256c65fb64edf6bd8 failed at existing tools/verify_m8_s154_voice_sync.py: its isolated C fixture must explicitly declare the newly added read-only steer_voice_s154_run_sync_frames, just as it declares prior global counters. Core source code compiles in its normal translation unit, but extracted HOST test failed from missing fixture declaration.
+[0] First new trial SHA ad15c89371c2629f9ba6ad3256c65fb64edf6bd8 failed at existing tools/verify/verify_m8_s154_voice_sync.py: its isolated C fixture must explicitly declare the newly added read-only steer_voice_s154_run_sync_frames, just as it declares prior global counters. Core source code compiles in its normal translation unit, but extracted HOST test failed from missing fixture declaration.
 [1] Add only fixture declaration (zero initialized) to S15.4 actual C extracted test. No motor algorithm, PWM timing, LEFT, Voice45 NC, STOP/PS2 or new right-late-fine change; preserve original 386-line handoff and run whole exact-SHA CI before operator build/flash.
 [2] DO NOT call previous run PASS. Wait for new exact-SHA full SUCCESS. The physical log remains prior baseline SHA a47d7e7 and private.
 [3] CubeIDE target build/flash and new physical right fine experiment still pending.
@@ -2607,7 +2609,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [11] Operator next: locally protect edits, fetch/switch new branch SHA, CubeIDE Clean Build/Flash and verify MCU stamp, preflight power-off NC/STOP/AS5600, secured rig, first SMALL angle then gradual tests. Stop if pacing causes unexpected movement.
 [12] One private TXT with six runs is sufficient if safe; compare syncFrames and new rejection counters, completion times, terminal errors. If syncFrames remains0, diagnose which gate without changing PWM.
 [13] No manual enable writes or faked sync. Default1 avoids extra user effort but doesn't bypass motion permit or safe test setup.
-[14] Source docs/M8_S154_SYNC_SAMPLE_CLOCK_2026_11_05.md and tools/verify_m8_s154_sync_sample_clock.py. Original 386-line requirement file unchanged.
+[14] Source docs/milestones/m08/reports/M8_S154_SYNC_SAMPLE_CLOCK_2026_11_05.md and tools/verify_m8_s154_sync_sample_clock.py. Original 386-line requirement file unchanged.
 [15] Future chat read new branch HEAD+full handoff, commit SHA+Actions and operator logs privately, not just historical line counts.
 [16] Stages remain SOURCE-STAGED -> HOST PASS -> CubeIDE BUILD -> FLASH -> HARDWARE PASS, all independent.
 
@@ -2630,7 +2632,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [11] Operator future: clean worktree switch feature branch, CubeIDE Clean Build and matched flash, physical NC/STOP preflight, fixed rig, independent motor cut, Voice15 LEFT first then six Voice 15/30/40 both directions if safe, send private TXT.
 [12] Performance improvement is hypothesis only; may degrade near endpoint or increase skew at30 LEFT, stop on overshoot/error.
 [13] No physical acceptance for new branch until test and log.
-[14] docs/M8_S154_RIGHT_FALL_10RAW_2026_11_05.md and tools/verify_m8_s154_right_late_fine.py, legacy required docs unchanged.
+[14] docs/milestones/m08/reports/M8_S154_RIGHT_FALL_10RAW_2026_11_05.md and tools/verify/verify_m8_s154_right_late_fine.py, legacy required docs unchanged.
 [15] Rollback source SHA c2c2d09eb56e3b3e5be7474853655c6cdfb25395.
 [16] SOURCE-STAGED / HOST CI / CubeIDE BUILD / FLASH / HARDWARE PASS independent.
 
@@ -2643,7 +2645,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [5] Keep all required flags boot=1 and do not demand manual Live Expressions. New S15.5 flag boot1 but is not motor/auto-ARM permission.
 [6] Auto M8S154_FINE line appends peakLeader (1L/2R), peakAtMs and earlyTaperFrames. Record per-run with original fields, UART safe idle, Windows PowerShell collector unchanged, no public private logs.
 [7] New isolated branch feature/m8-s155-voice15-left-early-taper from tested 9cd6067c; baseline and earlier branches preserved.
-[8] New tools/verify_m8_s155_voice15_left_taper.py compiles real C helper, checks gating, bit-exact fallback thousands of samples, never below floor and effective trial at gap100. CI step added plus old exhaustive safety suites.
+[8] New tools/verify/verify_m8_s155_voice15_left_taper.py compiles real C helper, checks gating, bit-exact fallback thousands of samples, never below floor and effective trial at gap100. CI step added plus old exhaustive safety suites.
 [9] Real vehicle >90% improvement NOT established. No claim that changing normalized taper guarantees <100 peak; may increase total time/timeout or terminal skew. Only after exact SHA full Actions success, CubeIDE Clean Build/Flash and protected rig test.
 [10] Operator next tests 15 LEFT FIRST, stops if unsafe, then safe 6 Voice 15/30/40 both directions, sends ONE private TXT. Compare all peakGap <100, earlyTaperFrames >0 at 15LEFT, peakLeader/AtMs, no faults, pulse/reverse, right error, syncFrames, timing. If not >90, use new peak diagnostic to choose next controller fix.
 [11] Roll back to exact known physically-good 9cd6067cf9e7a9885ee4c36121e3912e80956860, clean build/flash.
@@ -2675,7 +2677,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [12] Operator does not manually edit flags; all required new and old trials boot1. Sender is passive and deferred to safe UART idle; capture script defaults 6 rows.
 [13] No confirmation >90 until user returns exact-SHA physical TXT. Do not claim real-world pass from HOST CI.
 [14] Physically tested reliable fallback source SHA 9cd6067cf9e7a9885ee4c36121e3912e80956860. S15.5 SHA 2f3b3a2 also physically ran five distinct commands, but not RIGHT40 in newest log.
-[15] Read docs/M8_S156_VOICE15_LEFT_START_CAP_2026_11_05.md for rationale, uncertainty and acceptance. Preserve original 386-line spec, historical 17-section handoff and roadmap.
+[15] Read docs/milestones/m08/reports/M8_S156_VOICE15_LEFT_START_CAP_2026_11_05.md for rationale, uncertainty and acceptance. Preserve original 386-line spec, historical 17-section handoff and roadmap.
 [16] Explicit stages: SOURCE COMMITTED -> HOST CI -> CubeIDE BUILD -> FLASH -> physical PASS; only assert stage with actual evidence.
 
 ## 2026-11-05 — R1/CENTER RIGHT hunting improvement experiment after S15.4 PASS
@@ -2684,12 +2686,12 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 [2] Source original mode1 RIGHT minimum coarse->fine cutoff15 RAW, fine85CCR/12ms, bounded 8 pulses, ±5 tolerance, wait 200/100/120ms. Other successful Voice4 RIGHT10 cut and coast6..8 suggests test later handoff RIGHT R1 only; not proven identical coast at center.
 [3] Isolated feature/m8-r1-voice-center-right-late-fine-10raw forks exact tested 9db12228..., default ON new steer_r1_right_late_fine_enable=1U. Eligibility: RIGHT only, mode1 (both PS2 R1 and Voice B0), valid RIGHT runtime calibration, RIGHT center >=30RAW from BOTH NC ends. Then entry10; otherwise fallback old15.
 [4] RIGHT Voice4 two-way10RAW is explicitly unchanged, LEFT R1 and all R2/Voice45 physical NC unchanged, safety/STOP/PS2/owner, cap300/100, fine85/12ms, max8, ±5 and timeouts unchanged.
-[5] Passive new mode1 R1 snapshot M8R1_FINE auto logs BOTH origins source1 PS2/source2 VoiceB0 on safe idle UART3 using existing nonblocking sender. Entry limit latched at first RIGHT fine; includes progress times, pulses/reversals, short-pulse evidence and final outcomes. Prior automatic M8S154_FINE unchanged. Script tools/capture_m8_r1_center.ps1 max8, no command injection/Live Expressions.
+[5] Passive new mode1 R1 snapshot M8R1_FINE auto logs BOTH origins source1 PS2/source2 VoiceB0 on safe idle UART3 using existing nonblocking sender. Entry limit latched at first RIGHT fine; includes progress times, pulses/reversals, short-pulse evidence and final outcomes. Prior automatic M8S154_FINE unchanged. Script tools/capture/capture_m8_r1_center.ps1 max8, no command injection/Live Expressions.
 [6] Existing source R1 right error fields are not sufficient to prove cause; no physical pass for NEW branch until user tests with protected rig and sends new private log. New HOST helper tests actual C, route exclusions, geometry and UART guards; WindowsPowerShell parser CI must pass exact SHA.
 [7] User next: local worktree protect; git fetch/switch trial; CubeIDE Clean Build, Flash matching SHA; NC/STOP unpowered preflight; secured motor test with independent supply cut; PS2 R1 from moderate offset first, then Voice CENTER, then return from MIN/MAX in each direction if safe; max8 serial lines. STOP immediately on unsafe jitter/NC/overshoot.
 [8] Desired success: resultL=resultR=finish2, RIGHT error±5, significant reduction in pulses/reversals vs real R1 prior; no lengthening or new fault/NC event. If no historical R1 counts, compare physical response and repeated trials before claiming improvement.
 [9] Baseline rollback exact physical 9db12228f38c1589bc6229409e3e210f598561ed preserved. Do not modify tested branch.
-[10] New doc docs/M8_R1_VOICE_CENTER_RIGHT_LATE_FINE_2026_11_05.md, actual-C tool tools/verify_m8_r1_right_center_late_fine.py.
+[10] New doc docs/milestones/m08/reports/M8_R1_VOICE_CENTER_RIGHT_LATE_FINE_2026_11_05.md, actual-C tool tools/verify_m8_r1_right_center_late_fine.py.
 [11] 386-line original requirements unchanged, append history under original 17-section handoff.
 [12] SOURCE COMMITTED / HOST CI PASS / CubeIDE BUILD / FLASH / HARDWARE PASS are separate.
 [13] No manual debug flags; new boot flag ON but does not grant motor power or bypass NC.
@@ -2717,7 +2719,7 @@ M8-S15 has exclusive control ownership on fresh D-pad LEFT Level2 pilot. The S14
 - Chưa có CubeIDE target build, flash hoặc xác nhận chuyển động trên xe của bản sửa.
   GitHub CI của SHA mới phải được kiểm tra riêng; không tự ghi PASS trước khi run xong.
 - Bước tiếp theo: switch nhánh M8 và ff-only, Clean Build/flash/Resume từ thư mục
-  Windows chính; chạy `tools/capture_m8_vc02_rotate.ps1`, thử LEFT5/RIGHT5/LEFT10/RIGHT10.
+  Windows chính; chạy `tools/capture/capture_m8_vc02_rotate.ps1`, thử LEFT5/RIGHT5/LEFT10/RIGHT10.
   Không yêu cầu bật Live Expressions. Nếu còn dừng ngắn, đọc result/started/NC trong
   chính log MCU mới, không tăng lực hoặc bỏ NC theo giả thuyết.
 
@@ -2792,7 +2794,7 @@ Raw operator log is not committed; only the scoped result summary is recorded.
 [4] Milestones: H2-B1 powered tuning source and actual-C HOST tests ready; target build/flash and powered MCU/current/thermal/mechanical acceptance still pending.
 [5] Kết quả: power_mode LOCKED0/TUNING1/COMMISSIONED2; production mode1 permits bounded power while POWER_COMMISSIONED0 honestly records unaccepted physical envelope.
 [6] Điểm dừng: publish/verify exact-SHA Actions, then user CubeIDE Clean Build/flash/Resume and one true two-axis HOLD disturbance/release/STOP capture; cannot call it executed on physical car here.
-[7] Tài nguyên: docs/M9_H2B1_POWERED_TUNING_2026_11_09.md is current parameters/protocol; full-HOLD08 report retained as source/history.
+[7] Tài nguyên: docs/milestones/m09/reports/M9_H2B1_POWERED_TUNING_2026_11_09.md is current parameters/protocol; full-HOLD08 report retained as source/history.
 [8] Quyết định: initial caps30/10CCR=3%/1% of1000counts; Kp2/0.75,Kd0.125/0.046875,rise60/20CCR/s,zero200ms. These are engineering test defaults, not motor/datasheet/current ratings.
 [9] Chẩn đoán: reason11 NO_PROGRESS if acknowledged output persists without2RAW error improvement in1000ms; reason12 EFFORT_BUDGET. First fault-axis bit retained; cuts both/no auto-resume.
 [10] An toàn: STOP/NC/owner/EXTI/epoch/age/jump/range/atomic guards retained. Test budget1500ms nonzero per axis replenishes only during zero at1500/8500; no fixed-window boundary reset. Not amp/I2t/thermal protection or independent hardware cutoff.
@@ -2840,6 +2842,6 @@ chỉ tính từ lúc wheel API nhận lệnh. M9 nhường HOLD ngay khi Rotate
 đang chờ arbitration, cắt lease/deadline cũ trước khi R2 ghi PWM đầu tiên.
 Giữ candidate M9 LEFT300CCR/<=200ms, RIGHT85CCR/<=12ms và PD30/10 như3df43ed;
 chưa có log hardware xác nhận candidate HOLD này. Rotate PASS của b382354e
-không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
+không tự chuyển thành hardware PASS của bản M9 tích hợp. Xem [báo cáo tích hợp](docs/milestones/m09/reports/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md).
 
 END OF CONTEXT HANDOFF

@@ -2,7 +2,7 @@
 """Verify the M9 requirement: continuous disturbance rejection, not timed recovery."""
 from pathlib import Path
 import subprocess,tempfile,shutil
-R=Path(__file__).resolve().parents[1];cc=shutil.which('gcc')
+R=Path(__file__).resolve().parents[2];cc=shutil.which('gcc')
 if not cc:raise SystemExit('GCC required')
 cfg=(R/'Core/Inc/m9_h2b1_commissioning.h').read_text()
 assert '#define M9H2B1_POWER_MODE        4U' in cfg
@@ -16,14 +16,14 @@ with tempfile.TemporaryDirectory() as temp:
   assert p.returncode and b'#error' in p.stderr
  for extra,name in [([], 'plain'),(['-fsanitize=undefined','-fno-sanitize-recover=all'],'ubsan')]:
   exe=d/name
-  subprocess.run([cc,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I'+str(R/'Core/Inc'),str(R/'Core/Src/m9_h2b1_hold.c'),str(R/'tools/m9_servo_host_test.c'),'-lm','-o',str(exe)]+extra,check=True)
+  subprocess.run([cc,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I'+str(R/'Core/Inc'),str(R/'Core/Src/m9_h2b1_hold.c'),str(R/'tests/host/m9_servo_host_test.c'),'-lm','-o',str(exe)]+extra,check=True)
   subprocess.run([str(exe)],check=True)
 with tempfile.TemporaryDirectory() as temp:
  for flags,name in [([], 'servo'),(['-DM9B1_TEST_RECOVERY_BASELINE'],'published_recovery'),
                     (['-fsanitize=undefined','-fno-sanitize-recover=all'],'servo_ubsan')]:
   exe=Path(temp)/name
   subprocess.run([cc,'-std=c11','-O2','-Wall','-Wextra','-Werror',
-      '-I'+str(R/'Core/Inc'),'-I'+str(R/'tools'),str(R/'Core/Src/m9_h2b1_hold.c'),
-      str(R/'tools/m9_servo_release_host_test.c'),'-lm','-o',str(exe)]+flags,check=True)
+      '-I'+str(R/'Core/Inc'),'-I'+str(R/'tests/host'),str(R/'Core/Src/m9_h2b1_hold.c'),
+      str(R/'tests/host/m9_servo_release_host_test.c'),'-lm','-o',str(exe)]+flags,check=True)
   subprocess.run([str(exe)],check=True)
 print('PASS continuous load compensation, configuration guards and UBSan; physical torque/thermal capacity UNMEASURED')

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """M8 source invariants: simultaneous normal wheel drive + PS2 steering.
 
-Usage: python tools/verify_m8_concurrent_drive_steer.py
+Usage: python tools/verify/verify_m8_concurrent_drive_steer.py
 Static inspection only; NOT a CubeIDE build or physical motion test.
 """
 from pathlib import Path
 import re
 
-main = (Path(__file__).resolve().parents[1] / "Core/Src/main.c").read_text(encoding="utf-8")
+main = (Path(__file__).resolve().parents[2] / "Core/Src/main.c").read_text(encoding="utf-8")
 
 
 def function(name):

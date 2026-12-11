@@ -4,10 +4,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 cc=shutil.which('gcc')
 if not cc: raise SystemExit('GCC required')
-cfg=(R/'tools/m9_h2b1_recovery_profile.h').read_text()
+cfg=(R/'tests/host/m9_h2b1_recovery_profile.h').read_text()
 main=(R/'Core/Src/main.c').read_text()
 assert 'steer_pos_left_pwm_min = 175U;' in main and 'steer_pos_left_pwm_max = 300U;' in main
 assert 'steer_pos_right_pwm_min = 50U;' in main and 'steer_pos_right_pwm_max = 100U;' in main
@@ -27,6 +27,6 @@ with tempfile.TemporaryDirectory() as temp:
  for extra,name in [([], 'normal'),(['-fsanitize=undefined','-fno-sanitize-recover=all'],'ubsan')]:
   exe=d/name
   subprocess.run([cc,'-std=c11','-O2','-Wall','-Wextra','-Werror','-I'+str(R/'Core/Inc'),
-      str(R/'Core/Src/m9_h2b1_hold.c'),str(R/'tools/m9_final_host_test.c'),'-lm','-o',str(exe)]+extra,check=True)
+      str(R/'Core/Src/m9_h2b1_hold.c'),str(R/'tests/host/m9_final_host_test.c'),'-lm','-o',str(exe)]+extra,check=True)
   subprocess.run([str(exe)],check=True)
 print('PASS final profile compile rejection, actual C synthetic plants and undefined-behavior sanitizer; physical result UNVERIFIED')

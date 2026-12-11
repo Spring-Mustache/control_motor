@@ -5,8 +5,8 @@ STATIC and firmware protocol checks, not a Windows COM/hardware test.
 """
 from pathlib import Path
 import re
-ROOT=Path(__file__).resolve().parents[1]
-PS=(ROOT/'tools/capture_m8_s152.ps1').read_text(encoding='utf-8')
+ROOT=Path(__file__).resolve().parents[2]
+PS=(ROOT/'tools/capture/capture_m8_s152.ps1').read_text(encoding='utf-8')
 MAIN=(ROOT/'Core/Src/main.c').read_text(encoding='utf-8')
 RAM=(ROOT/'Services/Src/ram_logger.c').read_text(encoding='utf-8')
 S152=(ROOT/'Core/Inc/steer_s152_manual_relation.h').read_text(encoding='utf-8')

@@ -7,7 +7,7 @@ nor motor speed/arrival precision can be validated without the target.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess,shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 SRC=(R/"Core/Src/main.c").read_text(encoding="utf-8")
 
 def function(signature):

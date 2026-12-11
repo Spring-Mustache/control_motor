@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import shutil,subprocess,tempfile
-r=Path(__file__).resolve().parents[1]
+r=Path(__file__).resolve().parents[2]
 s=(r/'Core/Src/main.c').read_text()
 h=(r/'Core/Inc/steer_s151_trace.h').read_text()
 c={
@@ -16,7 +16,7 @@ if not all(c.values()):raise SystemExit(1)
 cc=shutil.which('gcc') or shutil.which('clang')
 if not cc:raise SystemExit('no host compiler')
 with tempfile.TemporaryDirectory() as d:
- p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror','-I',str(r/'Core/Inc'),str(r/'tools/test_m8_s151_trace.c'),'-o',str(Path(d)/'run')],capture_output=True,text=True)
+ p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror','-I',str(r/'Core/Inc'),str(r/'tests/host/test_m8_s151_trace.c'),'-o',str(Path(d)/'run')],capture_output=True,text=True)
  if p.returncode:raise SystemExit(p.stderr)
  p=subprocess.run([str(Path(d)/'run')],capture_output=True,text=True)
  if p.returncode:raise SystemExit(p.stdout+p.stderr)

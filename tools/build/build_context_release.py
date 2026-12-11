@@ -79,7 +79,7 @@ def main() -> None:
 4. `docs/PROJECT_MILESTONES.md` (roadmap tích lũy; ưu tiên mục ghi ngày mới nhất, bảng mở đầu có thể cũ).
 5. `docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md` (bản gốc nguyên văn 386 dòng, không thay chữ; yêu cầu cho TỪNG lần bàn giao).
 6. `docs/CONTEXT_RELEASE_POLICY.md` (nguyên tắc cập nhật trạng thái và phát hành tự động).
-7. Tài liệu kỹ thuật `docs/M8_*.md`, `docs/M7_*.md` và mã nguồn tại SHA này khi quyết định cách sửa.
+7. Đọc mục lục `docs/milestones/`, tài liệu của milestone và mã nguồn tại SHA này khi quyết định cách sửa.
 8. Log CSV/TXT chỉ khi đã commit công khai có chủ ý hoặc người dùng cung cấp lại; **không mặc định** có log thử xe trong gói.
 
 ## Trình tự tiếp quản
@@ -99,16 +99,15 @@ def main() -> None:
         "docs/PROJECT_MILESTONES.md",
         "docs/CONTEXT_RELEASE_POLICY.md",
         "docs/CHAT_B_START_PROMPT.md",
-        "tools/verify_context_handoff_contract.py",
-        "tools/build_context_release.py",
+        "tools/verify/verify_context_handoff_contract.py",
+        "tools/build/build_context_release.py",
         ".github/workflows/context-handoff-release.yml",
     }
     optional = sorted(
         p for p in tracked
-        if (p.startswith("docs/M7_") and p.endswith(".md"))
-        or (p.startswith("docs/M8_") and p.endswith(".md"))
-        or (p.startswith("tools/verify_m8_") and p.endswith(".py"))
-        or (p.startswith("tools/test_m8_s") and p.endswith(".c"))
+        if p.startswith(("docs/milestones/", "docs/results/"))
+        or (p.startswith("tools/verify/verify_m8_") and p.endswith(".py"))
+        or p.startswith("tests/host/test_m8_s")
     )
     missing = required - tracked
     if missing:

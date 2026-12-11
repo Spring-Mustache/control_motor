@@ -12,11 +12,11 @@ import subprocess
 import ast
 import re
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/'Core/Src/main.c').read_text(encoding='utf-8')
 PORT=(ROOT/'Core/Src/m9_h2b1_main.inc').read_text(encoding='utf-8')
 CORE=(ROOT/'Core/Src/m9_h2b1_hold.c').read_text(encoding='utf-8')
-CFG=(ROOT/'tools/m9_h2b1_legacy_profile.h').read_text(encoding='utf-8')
+CFG=(ROOT/'tests/host/m9_h2b1_legacy_profile.h').read_text(encoding='utf-8')
 FINAL_CFG=(ROOT/'Core/Inc/m9_h2b1_commissioning.h').read_text(encoding='utf-8')
 assert '#define M9H2B1_POWER_MODE        4U' in FINAL_CFG
 IT=(ROOT/'Core/Src/stm32f7xx_it.c').read_text(encoding='utf-8')
@@ -68,7 +68,7 @@ assert '(unsigned)M9H2B1_POWER_COMMISSIONED' in MAIN
 assert 'peakErrL=%u,peakErrR=%u' in MAIN
 assert 'appliedLms=%lu,appliedRms=%lu' in MAIN
 assert 'M9B1_COOLDOWN' in CORE and 'retryCount=%lu' in MAIN
-assert 'python tools/verify_m9_h2b1_hold.py' in WORKFLOW
+assert 'python tools/verify/verify_m9_h2b1_hold.py' in WORKFLOW
 packet_start=MAIN.index('"M9H2B1_HOLD,sha=')
 packet_end=MAIN.index('FW_BUILD_GIT_SHA',packet_start)
 format_string=''.join(ast.literal_eval(s) for s in re.findall(r'"(?:[^"\\]|\\.)*"',MAIN[packet_start:packet_end]))
@@ -105,10 +105,10 @@ with TemporaryDirectory() as temp:
         (d/'bad.c').write_text('#include "bad_commissioning.h"\nint main(void){return 0;}\n',encoding='utf-8')
         rejected=subprocess.run([cc,'-std=c11','-I'+str(ROOT/'Core/Inc'),'-c',str(d/'bad.c'),'-o',str(d/'bad.o')],capture_output=True,text=True)
         assert rejected.returncode!=0 and message in rejected.stderr,rejected.stderr
-    fixture=(ROOT/'tools/m9_h2b1_main_host_test.c').read_text(encoding='utf-8')
+    fixture=(ROOT/'tests/host/m9_h2b1_main_host_test.c').read_text(encoding='utf-8')
     assert '/* PRODUCTION_FUNCTIONS */' in fixture
     (d/'integration.c').write_text(fixture.replace('/* PRODUCTION_FUNCTIONS */','\n'.join(functions)),encoding='utf-8')
-    for source,name,extra in [(ROOT/'tools/m9_h2b1_host_test.c','controller',[]),
+    for source,name,extra in [(ROOT/'tests/host/m9_h2b1_host_test.c','controller',[]),
                               (d/'integration.c','main_hooks',[]),
                               (d/'integration.c','low_output_hooks',['-DM9B1_USE_TUNING_PROFILE']),
                               (d/'integration.c','legacy_assist_hooks',['-DM9B1_USE_ASSIST_PROFILE']),
@@ -116,7 +116,7 @@ with TemporaryDirectory() as temp:
                               (d/'integration.c','continuous_servo_hooks',['-DM9B1_USE_SERVO_PROFILE'])]:
         executable=d/name
         cmd=[cc,'-std=c11','-O2','-Wall','-Wextra','-Werror','-Wno-unused-function',
-             '-I'+str(ROOT/'Core/Inc'),'-I'+str(ROOT/'Core/Src'),'-I'+str(ROOT/'tools'),
+             '-I'+str(ROOT/'Core/Inc'),'-I'+str(ROOT/'Core/Src'),'-I'+str(ROOT/'tests/host'),
              str(ROOT/'Core/Src/m9_h2b1_hold.c'),str(source),'-o',str(executable)]
         subprocess.run(cmd+extra,check=True)
         subprocess.run([str(executable)],check=True)

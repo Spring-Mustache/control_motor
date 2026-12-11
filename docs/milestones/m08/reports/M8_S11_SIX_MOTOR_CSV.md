@@ -8,7 +8,7 @@
 - USER short press sequence: START, STOP, UART3 CSV DUMP after motor stop.
 - A completed capture can survive warm reset while SRAM remains powered,
   but not board power loss. Native PC helper in tool_archive/ground_log_capture.py.
-- M8-S00 exports and tools/capture_m8_s00.ps1 remain available.
+- M8-S00 exports and tools/capture/capture_m8_s00.ps1 remain available.
 
 This branch adds a SEPARATE opt-in USART3 live serial stream. It stores
 CSV rows directly to the PC drive, not into a new MCU Flash partition or
@@ -43,7 +43,7 @@ before continuing. Open only one program on the ST-LINK VCP COM port.
 
 From the M8-S11 worktree:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s11.ps1 -Port COM5 -TimeoutSeconds 240 -OutputDirectory .\logs
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s11.ps1 -Port COM5 -TimeoutSeconds 240 -OutputDirectory .\logs
 
 Replace COM5 with the correct port. Start the script BEFORE the following
 Live Expressions writes, while all motors are stopped:
@@ -109,7 +109,7 @@ From CENTER left 1873 and right 662:
 
 ## Source preflight
 
-    python tools/verify_m8_s11_csv.py
+    python tools/verify/verify_m8_s11_csv.py
 
 This is a STATIC protocol/safety check. It cannot certify MCU compilation
 or physical safety. Testing initially at 100 ms reduces serial TX load;

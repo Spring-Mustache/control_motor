@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """S15.3 mode B source isolation, no hardware claim."""
 from pathlib import Path
-s=(Path(__file__).resolve().parents[1]/"Core/Src/main.c").read_text()
+s=(Path(__file__).resolve().parents[2]/"Core/Src/main.c").read_text()
 a=s.index("    else if(steer_s153_trim_only_latched!=0U)")
 b=s.index("    else if (steer_s142_latched != 0U)",a)
 x=s[a:b]

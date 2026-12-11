@@ -1,4 +1,4 @@
-**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
+**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](../M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
 
 # M9 — Giảm hunting sau khi thả ngoại lực
 
@@ -20,7 +20,7 @@ Bản nháp PI+D cũng cần sửa trước bàn giao: kiểm tra cũ chỉ nhì
 
 ## Kiểm tra có tiêu chí quá độ
 
-`tools/m9_servo_release_host_test.c` chạy216 tình huống:3 gain mô hình ×3 quán tính ×3 độ trễ actuator (0/60/120ms) ×2 ma sát ×2 kịch bản ×2 chiều. Các tham số **không phải thông số đã đo của motor/driver**.
+`tests/host/m9_servo_release_host_test.c` chạy216 tình huống:3 gain mô hình ×3 quán tính ×3 độ trễ actuator (0/60/120ms) ×2 ma sát ×2 kịch bản ×2 chiều. Các tham số **không phải thông số đã đo của motor/driver**.
 
 - Kịch bản1: ghì lệch60RAW rồi thả.
 - Kịch bản2: ngoại lực kéo dài đã được bộ điều khiển bù, sau đó bỏ tải.

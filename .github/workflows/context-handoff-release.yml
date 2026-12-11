@@ -44,150 +44,144 @@ jobs:
         env:
           HANDOFF_BEFORE: ${{ github.event.before }}
         run: |
-          python3 tools/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
+          python3 tools/verify/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
 
       - name: Test handoff workflow invariants and no-Release resume
-        run: python3 tools/test_context_handoff_process.py
+        run: python3 tests/test_context_handoff_process.py
 
       - name: Verify M10 CubeMX-safe USER CODE and linker layout
-        run: python3 tools/verify_m10_cubemx_safe.py
+        run: python3 tools/verify/verify_m10_cubemx_safe.py
 
       - name: M10 raw Ethernet ARP, ICMP and UDP echo host regression
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O1 \
             -I Services/Inc \
-            Services/Src/m10_eth_protocol.c tools/test_m10_eth_protocol.c \
+            Services/Src/m10_eth_protocol.c tests/host/test_m10_eth_protocol.c \
             -o /tmp/m10_eth_protocol_test
           /tmp/m10_eth_protocol_test
 
       - name: Check S14.3 guard verifier and pure C host regression
-        run: |
-          if [ -f tools/verify_m8_s143_faststart.py ]; then
-            python3 tools/verify_m8_s143_faststart.py
-          fi
+        run: python3 tools/verify/verify_m8_s143_faststart.py
 
       - name: Check S14.2 and S14.5 capped steering tests (GCC)
-        run: |
-          if [ -f tools/verify_m8_s142_speed.py ]; then
-            python3 tools/verify_m8_s142_speed.py
-          fi
+        run: python3 tools/verify/verify_m8_s142_speed.py
 
       - name: Test opt-in S14.7 two-axis AS5600 velocity PI
-        run: python3 tools/verify_m8_s147_velocity_pi.py
+        run: python3 tools/verify/verify_m8_s147_velocity_pi.py
 
       - name: Test M8-S14.8 Level2 default and non-additive PI/P+D hybrid
-        run: python3 tools/verify_m8_s148_level2_hybrid.py
+        run: python3 tools/verify/verify_m8_s148_level2_hybrid.py
 
       - name: Test M8-S14.9 bounded terminal anticipation and no-motor host guards
-        run: python3 tools/verify_m8_s149_terminal_lead.py
+        run: python3 tools/verify/verify_m8_s149_terminal_lead.py
 
       - name: Test M8-S14.10 read-only terminal velocity shadow regression
-        run: python3 tools/verify_m8_s1410_right_terminal_shadow.py
+        run: python3 tools/verify/verify_m8_s1410_right_terminal_shadow.py
 
       - name: Test M8-S15 dual independent targets one common clock
-        run: python3 tools/verify_m8_s15_common_time.py
+        run: python3 tools/verify/verify_m8_s15_common_time.py
 
       - name: Test M8-S15.1 passive stroke telemetry and inactive RIGHT ceiling
-        run: python3 tools/verify_m8_s151_trace.py
+        run: python3 tools/verify/verify_m8_s151_trace.py
 
       - name: Verify S15.2 passive manual angular-relation shadow
-        run: python3 tools/verify_m8_s152_manual_relation.py
+        run: python3 tools/verify/verify_m8_s152_manual_relation.py
 
       - name: Verify RIGHT R_MIN 195 and SOFT 245 geometry/config guard
-        run: python3 tools/verify_m8_right_min_geometry.py
+        run: python3 tools/verify/verify_m8_right_min_geometry.py
 
       - name: Verify D-pad/RX NC outward held-command HOST regression
-        run: python3 tools/verify_m8_manual_nc_escape.py
+        run: python3 tools/verify/verify_m8_manual_nc_escape.py
 
       - name: Verify PS2 16-key layout and passive 32-bit packet mirrors (actual C HOST)
-        run: python3 tools/verify_ps2_button_layout.py
+        run: python3 tools/verify/verify_ps2_button_layout.py
 
       - name: Verify VC-02 I1 UART decoder and independent SOFT/NC route kernels (actual C HOST)
-        run: python3 tools/verify_m8_vc02_i1.py
+        run: python3 tools/verify/verify_m8_vc02_i1.py
 
       - name: Verify VC-02 I1 compiled main.c command builder (actual C HOST)
-        run: python3 tools/verify_m8_vc02_command_core.py
+        run: python3 tools/verify/verify_m8_vc02_command_core.py
 
       - name: Verify Voice 45 reaches both expected physical NC, not RAW-only (actual C HOST)
-        run: python3 tools/verify_m8_vc02_45_nc.py
+        run: python3 tools/verify/verify_m8_vc02_45_nc.py
 
       - name: Verify S15.4 Voice dual AS5600 progress and speed coordinator (actual C HOST)
-        run: python3 tools/verify_m8_s154_voice_sync.py
+        run: python3 tools/verify/verify_m8_s154_voice_sync.py
 
       - name: Verify S15.4 passive Voice RIGHT fine snapshot and safe UART
-        run: python3 tools/verify_m8_s154_right_fine_diag.py
+        run: python3 tools/verify/verify_m8_s154_right_fine_diag.py
 
       - name: Verify actual C RIGHT Voice RAW-rise late fine handoff and unchanged safety
-        run: python3 tools/verify_m8_s154_right_late_fine.py
+        run: python3 tools/verify/verify_m8_s154_right_late_fine.py
 
       - name: Verify guarded PS2 R1/Voice CENTER RIGHT 10RAW fine entry and passive diagnostic
-        run: python3 tools/verify_m8_r1_right_center_late_fine.py
+        run: python3 tools/verify/verify_m8_r1_right_center_late_fine.py
 
       - name: Verify M9-H0 passive drift actual-C HOST tracker and no motor output
-        run: python3 tools/verify_m9_h0_drift.py
+        run: python3 tools/verify/verify_m9_h0_drift.py
 
       - name: Verify M9-H1 PD SHADOW only, filtered velocity, release-load simulation
-        run: python3 tools/verify_m9_h1_shadow.py
+        run: python3 tools/verify/verify_m9_h1_shadow.py
 
       - name: Verify M9-H1 REAL drive cached-AS5600 flight recorder with GCC
-        run: python3 tools/verify_m9_h1_real.py
+        run: python3 tools/verify/verify_m9_h1_real.py
 
       - name: Verify M9-H2A HOLD guard and HARD-CLOSED motor output
-        run: python3 tools/verify_m9_h2_guard.py
+        run: python3 tools/verify/verify_m9_h2_guard.py
 
       - name: Verify M9-H2B0 candidate C and HARD LOCKED output
-        run: python3 tools/verify_m9_h2b_policy.py
+        run: python3 tools/verify/verify_m9_h2b_policy.py
 
       - name: Verify full persistent H2-B1 two-axis controller and main actuator ownership
-        run: python tools/verify_m9_h2b1_hold.py
+        run: python tools/verify/verify_m9_h2b1_hold.py
 
       - name: Verify final M9 closed-loop recovery and compiler interlocks
-        run: python3 tools/verify_m9_final.py
+        run: python3 tools/verify/verify_m9_final.py
 
       - name: Verify continuous M9 load rejection and retained torque at target
-        run: python3 tools/verify_m9_servo.py
+        run: python3 tools/verify/verify_m9_servo.py
 
       - name: Verify S15.4 fresh post-I2C sample tick and skip telemetry
-        run: python3 tools/verify_m8_s154_sync_sample_clock.py
+        run: python3 tools/verify/verify_m8_s154_sync_sample_clock.py
 
       - name: Verify S15.5 Voice15 LEFT bounded early taper (actual C HOST)
-        run: python3 tools/verify_m8_s155_voice15_left_taper.py
+        run: python3 tools/verify/verify_m8_s155_voice15_left_taper.py
 
       - name: Verify S15.6 RIGHT nonzero startup cap (actual C HOST)
-        run: python3 tools/verify_m8_s156_start_cap.py
+        run: python3 tools/verify/verify_m8_s156_start_cap.py
 
       - name: Verify VC-02 I1 real C wheel/steering executor safety state machine
-        run: python3 tools/verify_m8_vc02_executor.py
+        run: python3 tools/verify/verify_m8_vc02_executor.py
 
       - name: Verify Voice Rotate with actual wheel spin admission and arbiter C
-        run: python3 tools/verify_m8_vc02_rotate_integration.py
+        run: python3 tools/verify/verify_m8_vc02_rotate_integration.py
 
       - name: Verify FF soft brake and PS2 emergency takeover with actual C HOST
-        run: python3 tools/verify_m8_vc02_stop_swap.py
+        run: python3 tools/verify/verify_m8_vc02_stop_swap.py
 
       - name: Verify guarded automatic ARM and sensor recovery without START (actual C HOST)
-        run: python3 tools/verify_m8_vc02_auto_arm.py
+        run: python3 tools/verify/verify_m8_vc02_auto_arm.py
 
       - name: Verify S15.3 far-zone candidate actual C HOST and baseline guards
-        run: python3 tools/verify_m8_s153_far_trim.py
+        run: python3 tools/verify/verify_m8_s153_far_trim.py
 
       - name: Verify S15.3 RIGHT trim isolation source and STOP guards
-        run: python3 tools/verify_m8_s153_trim_ab.py
+        run: python3 tools/verify/verify_m8_s153_trim_ab.py
 
       - name: Verify passive S15.3D STALL/STOP5 snapshot and portable C regression
-        run: python3 tools/verify_m8_s153_stall_diag.py
+        run: python3 tools/verify/verify_m8_s153_stall_diag.py
 
       - name: Verify S15.3 RIGHT-only opt-in bounded owner and C HOST regression
-        run: python3 tools/verify_m8_s153_right_only.py
+        run: python3 tools/verify/verify_m8_s153_right_only.py
 
       - name: Verify embedded firmware Git identity and fail-closed UART capture
-        run: python3 tools/verify_firmware_build_identity.py
+        run: python3 tools/verify/verify_firmware_build_identity.py
 
       - name: Verify S15.2 four-run PowerShell-only UART capture
-        run: python3 tools/verify_m8_s152_capture.py
+        run: python3 tools/verify/verify_m8_s152_capture.py
 
       - name: Validate passive RIGHT low-PWM A/B analyzer
-        run: python3 tools/analyze_m8_right_low_pwm.py --self-test
+        run: python3 tools/analysis/analyze_m8_right_low_pwm.py --self-test
 
   build-stm32-firmware:
     name: Compile and link complete STM32F767ZI firmware
@@ -202,7 +196,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y gcc-arm-none-eabi libnewlib-arm-none-eabi
       - name: Build exact committed firmware
-        run: python3 tools/build_firmware_ci.py
+        run: python3 tools/build/build_firmware_ci.py
       - name: Package exact committed M10 source into ZIP
         shell: bash
         run: |
@@ -245,16 +239,16 @@ jobs:
         run: |
           $tokens = $null
           $errors = $null
-          foreach ($path in @(".\\tools\\capture_m8_s152.ps1",
-                               ".\\tools\\capture_m8_s154_right_fine.ps1",
-                               ".\\tools\\capture_m8_r1_center.ps1",
-                               ".\\tools\\capture_m8_vc02_rotate.ps1",
-                               ".\\tools\\capture_m9_h0_drift.ps1",
-                               ".\\tools\\capture_m9_h1_shadow.ps1",
-                               ".\\tools\\capture_m9_h1_real.ps1",
-                               ".\\tools\\capture_m9_h2_guard.ps1",
-                               ".\\tools\\capture_m9_h2b1_hold.ps1",
-                               ".\\tools\\m10_udp_echo_test.ps1",
+          foreach ($path in @(".\\tools\\capture\\capture_m8_s152.ps1",
+                               ".\\tools\\capture\\capture_m8_s154_right_fine.ps1",
+                               ".\\tools\\capture\\capture_m8_r1_center.ps1",
+                               ".\\tools\\capture\\capture_m8_vc02_rotate.ps1",
+                               ".\\tools\\capture\\capture_m9_h0_drift.ps1",
+                               ".\\tools\\capture\\capture_m9_h1_shadow.ps1",
+                               ".\\tools\\capture\\capture_m9_h1_real.ps1",
+                               ".\\tools\\capture\\capture_m9_h2_guard.ps1",
+                               ".\\tools\\capture\\capture_m9_h2b1_hold.ps1",
+                               ".\\tools\\capture\\m10_udp_echo_test.ps1",
                                ".\\tools\\stamp_firmware_build.ps1")) {
             $tokens = $null
             $errors = $null
@@ -307,7 +301,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Build optional SHA-grounded context bundle
-        run: python3 tools/build_context_release.py --output dist/context-release
+        run: python3 tools/build/build_context_release.py --output dist/context-release
 
       - name: Publish SHA-bound prerelease (idempotent)
         env:

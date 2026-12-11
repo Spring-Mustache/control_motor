@@ -73,13 +73,13 @@ though they use the same S14 metric. M8-S11 raw/CCR CSV is unchanged.
 
 Host/static preflight:
 ```powershell
-python tools/verify_m8_s14_sync.py
-python tools/verify_m8_concurrent_drive_steer.py
-python tools/verify_m8_r1_center_concurrent.py
-python tools/verify_m8_s11_csv.py
-python tools/verify_m8_s00_capture.py
+python tools/verify/verify_m8_s14_sync.py
+python tools/verify/verify_m8_concurrent_drive_steer.py
+python tools/verify/verify_m8_r1_center_concurrent.py
+python tools/verify/verify_m8_s11_csv.py
+python tools/verify/verify_m8_s00_capture.py
 ```
-The S14 verifier compiles and runs `tools/test_m8_s14_math.c` against
+The S14 verifier compiles and runs `tests/host/test_m8_s14_math.c` against
 the **same** `Core/Inc/steer_s14_math.h` used by the firmware when a
 host C compiler is available. Compiler missing = SKIP, not PASS.
 CubeIDE clean Debug Build is still required.

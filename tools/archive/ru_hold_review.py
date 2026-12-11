@@ -2,8 +2,8 @@
 """Evaluate FIXED +/-40 RPM wheel HOLD capture and RU hold-settle trim.
 
 Usage (PowerShell):
-    python .\tool_archive\ru_hold_review.py analog_bench_20.csv
-    python .\tool_archive\ru_hold_review.py analog_bench_19_again2.csv analog_bench_20.csv
+    python .\tools\archive\ru_hold_review.py analog_bench_20.csv
+    python .\tools\archive\ru_hold_review.py analog_bench_19_again2.csv analog_bench_20.csv
 
 Outputs one CSV per input and a compact console summary. Requires pandas, numpy.
 """

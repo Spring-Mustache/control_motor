@@ -2,7 +2,7 @@
 """M8 R2 physical-NC arrival / L1-L2 in-place spin geometry static checks.
 
 Run at repo root:
-  python tools/verify_m8_r2_min_nc_spin.py
+  python tools/verify/verify_m8_r2_min_nc_spin.py
 
 Static source inspection only: NOT an STM32 build, NC electrical test, or
 proof that the wheels can pivot under load. Verify hardware on a secure
@@ -11,7 +11,7 @@ suspended stand with independent motor-power cutoff.
 from pathlib import Path
 import re
 
-src = (Path(__file__).resolve().parents[1] / "Core/Src/main.c").read_text(encoding="utf-8")
+src = (Path(__file__).resolve().parents[2] / "Core/Src/main.c").read_text(encoding="utf-8")
 
 
 def body(name):

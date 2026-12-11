@@ -12,7 +12,7 @@ Người vận hành đã cho phép sửa mã nguồn M10. Bản vá chỉ thu�
 4. Di chuyển bốn tệp M10 do người dùng viết `m10_eth_{bringup,protocol}.c/.h` từ `Core` sang `Services/Src` và `Services/Inc`, vốn đã được CubeIDE `.cproject` và build CI bao gồm. Nội dung các tệp giữ nguyên. Thay đổi đường dẫn host regression trong workflow.
 5. Trên `control_motor.ioc` **chỉ nhánh M10**, `KeepUserCode=true`, `BackupPrevious=true`, `DeletePrevious=false`, `LastFirmware=false` và `FirmwarePackage=STM32Cube FW_F7 V1.17.4`. Các chân RMII không đổi.
 6. Linker Flash `STM32F767ZITX_FLASH.ld` giữ nguyên và có một bản chuẩn độc lập `config/M10_FLASH_LINKER_BASELINE.ld`. STM32F767ZI SRAM2 là 16 KiB từ `0x2007C000`; kiểu `ETH_DMADescTypeDef` trong HAL đang dùng gồm 10 DWORD = 40 bytes, 4 RX descriptor chiếm 160 bytes nên bảng TX được bố trí tại `0x2007C0A0` đúng ảnh CubeMX. DMA descriptors và RX/TX payload trong `ETHRAM`.
-7. Thêm cổng kiểm tra **chỉ đọc** `python tools/verify_m10_cubemx_safe.py` trong GitHub Actions. Cổng kiểm tra vị trí USER CODE, MAC trước HAL, MPU trước ETH, M9 park trước PWM, modules Services, `.ioc`, `.cproject` và linker khớp bản chuẩn. Cổng không tự khôi phục hay ghi đè nội dung.
+7. Thêm cổng kiểm tra **chỉ đọc** `python tools/verify/verify_m10_cubemx_safe.py` trong GitHub Actions. Cổng kiểm tra vị trí USER CODE, MAC trước HAL, MPU trước ETH, M9 park trước PWM, modules Services, `.ioc`, `.cproject` và linker khớp bản chuẩn. Cổng không tự khôi phục hay ghi đè nội dung.
 
 ## Giới hạn kiểm chứng và các bước sau
 
@@ -23,4 +23,4 @@ Người vận hành đã cho phép sửa mã nguồn M10. Bản vá chỉ thu�
 
 ## Tham chiếu
 
-M10 `docs/M10_ETHERNET_PLAN_2026_11_13.md` mục 17 (9 bước CubeMX đã xong), `docs/M10_SESSION_HANDOFF_2026_11_13.md`, nguồn M9 đóng băng và GitHub Actions exact SHA.
+M10 `docs/milestones/m10/M10_ETHERNET_PLAN_2026_11_13.md` mục 17 (9 bước CubeMX đã xong), `docs/milestones/m10/M10_SESSION_HANDOFF_2026_11_13.md`, nguồn M9 đóng băng và GitHub Actions exact SHA.

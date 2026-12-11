@@ -27,7 +27,7 @@ Nếu `complete=0`, các RAW `*_CONTACT` chỉ là **kết quả quan sát**, kh
 1. Đặt xe trên giá treo chắc chắn, motor bánh không chạm mặt đất; có công tắc **cắt nguồn động lực độc lập** đã được kiểm tra. Kiểm tra NC của cả hai trục khi **ngắt nguồn động lực** trước khi chạy SELECT.
 2. Build/flash commit mới; không Generate Code từ `.ioc` đang khác cấu hình I2C main.c. Mở PS2 analog, các nút về neutral. Hold START ~1,5 s để ARM, thả hoàn toàn.
 3. Hold SELECT khoảng 0,6 s rồi thả. **Không giữ thêm các nút khác hoặc lái LY/D-pad**. Quan sát SELECT tuần tự tìm MIN, rời MIN, tìm MAX, rời MAX và đưa về CENTER. Nếu motor chạy sai hướng, không ngắt được, vượt phạm vi cơ khí, NC không chuyển trạng thái hoặc có dấu hiệu kẹt: cắt nguồn động lực.
-4. Sau khi dừng hoàn toàn, disarm bằng START mới, không reset MCU; chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s00.ps1` trong PowerShell rồi nhấn USER ngắn. Gửi nguyên file TXT.
+4. Sau khi dừng hoàn toàn, disarm bằng START mới, không reset MCU; chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s00.ps1` trong PowerShell rồi nhấn USER ngắn. Gửi nguyên file TXT.
 5. Nếu SELECT báo lỗi do giới hạn thăm dò 64 RAW, **không tăng trực tiếp giới hạn này** trước khi đánh giá khoảng quay cơ khí an toàn và giá trị tại công tắc từ log.
 
 Trạng thái: mã xuất báo cáo đã commit, nhưng **chưa Build/flash/test phần cứng**. Mục tiêu cuối cùng `SELECT → 4 NC thật → 4 RAW runtime → CENTER` chưa được xác minh hoàn tất trên xe.

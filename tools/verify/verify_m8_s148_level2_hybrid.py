@@ -2,7 +2,7 @@
 """M8-S14.8 static routing + GCC production helper regression."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(root/'Core/Inc/steer_s148_level2_hybrid.h').read_text(encoding='utf-8')
 c=(root/'Core/Inc/steer_s142_speed.h').read_text(encoding='utf-8')
@@ -40,7 +40,7 @@ if cc is None:raise SystemExit('FAIL: C compiler required')
 with tempfile.TemporaryDirectory() as d:
     exe=Path(d)/('s148.exe' if os.name=='nt' else 's148')
     p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror',
-      '-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s148_level2_hybrid.c'),
+      '-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s148_level2_hybrid.c'),
       '-o',str(exe)],capture_output=True,text=True)
     if p.returncode:raise SystemExit(p.stderr)
     p=subprocess.run([str(exe)],capture_output=True,text=True)

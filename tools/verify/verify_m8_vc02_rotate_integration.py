@@ -7,7 +7,7 @@ This catches the old one-refusal cancellation that an always-accept mock missed.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import ast, shutil, subprocess, re
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/'Core/Src/main.c').read_text()
 WHEEL=(ROOT/'Core/Src/wheel_control.c').read_text()
 def extract(src, name):
@@ -21,7 +21,7 @@ def extract(src, name):
             if depth==0:return src[i:j+1]
     raise ValueError(name)
 # Reuse inert platform/type declarations, never execute the other test.
-test=ROOT/'tools/verify_m8_vc02_executor.py'
+test=ROOT/'tools/verify/verify_m8_vc02_executor.py'
 parsed=ast.parse(test.read_text())
 before=next(ast.literal_eval(n.value) for n in parsed.body
             if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='before' for t in n.targets))

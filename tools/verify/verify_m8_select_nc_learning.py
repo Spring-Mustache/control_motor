@@ -3,12 +3,12 @@
 
 Source-only checks: do NOT certify mechanics, NC wiring, cross-build, or
 endstop travel safety. This does not bypass the bounded old-RAW guard.
-Run from anywhere: python tools/verify_m8_select_nc_learning.py
+Run from anywhere: python tools/verify/verify_m8_select_nc_learning.py
 """
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 src = (root / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
 tests = []
 

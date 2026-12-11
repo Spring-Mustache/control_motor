@@ -96,16 +96,16 @@ Người dùng đang muốn chuyển ngữ cảnh sang chat thông thường đ�
 |---|---|---|
 | https://github.com/Spring-Mustache/control_motor | Mã và hồ sơ chính | Kiểm tra đúng nhánh M9 và SHA, đọc trực tiếp |
 | CONTEXT_HANDOFF.md | Hồ sơ tích luỹ 17 mục và lịch sử trước hai chat | Có trong repository, cập nhật ngày 11/11 đặt trước lịch sử |
-| docs/M9_SESSION_HANDOFF_2026_11_11.md | Bản tiếp quản hai phiên, nội dung báo cáo | File hiện tại |
+| docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md | Bản tiếp quản hai phiên, nội dung báo cáo | File hiện tại |
 | docs/PROJECT_MILESTONES.md | Roadmap đầy đủ | Có snapshot lịch sử và các cập nhật mới, đọc theo ngày |
 | docs/CHAT_B_START_PROMPT.md | Điểm bắt đầu tiếp quản | Cập nhật 11/11 có ưu tiên hơn chỉ dẫn cũ |
 | docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md | Yêu cầu bàn giao nguyên văn | 386 dòng, SHA-256 13d8976ec0d74057af94bf84c8445bddbb48715b308964e22eb6684711f708a4 |
-| docs/M9_CONTINUOUS_HOLD_CORRECTION_2026_11_10.md | Thuật toán profile 4 và thông số | Source ở b1c1e9c4, có cập nhật quan sát 11/11 |
-| docs/M9_RELEASE_SETTLING_2026_11_10.md | Sửa hunting và kiểm tra quá độ | Source ở b1c1e9c4, số liệu mô hình |
-| docs/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md | Ghép nền Rotate vào M9 | Hồ sơ tích hợp a944da4f |
-| docs/M9_FINAL_DELIVERY_2026_11_09.md | Bàn giao profile 3 ban đầu | Các khối lịch sử phải đọc cùng phần cập nhật profile 4 và ngày 11/11 |
-| tools/capture_m9_h2b1_hold.ps1 | Thu UART HOLD | Script nghe thụ động |
-| tools/capture_m8_vc02_rotate.ps1 | Thu UART Rotate | Script nghe thụ động |
+| docs/milestones/m09/reports/M9_CONTINUOUS_HOLD_CORRECTION_2026_11_10.md | Thuật toán profile 4 và thông số | Source ở b1c1e9c4, có cập nhật quan sát 11/11 |
+| docs/milestones/m09/reports/M9_RELEASE_SETTLING_2026_11_10.md | Sửa hunting và kiểm tra quá độ | Source ở b1c1e9c4, số liệu mô hình |
+| docs/milestones/m09/reports/M9_ROTATE_BASE_INTEGRATION_2026_11_09.md | Ghép nền Rotate vào M9 | Hồ sơ tích hợp a944da4f |
+| docs/milestones/m09/reports/M9_FINAL_DELIVERY_2026_11_09.md | Bàn giao profile 3 ban đầu | Các khối lịch sử phải đọc cùng phần cập nhật profile 4 và ngày 11/11 |
+| tools/capture/capture_m9_h2b1_hold.ps1 | Thu UART HOLD | Script nghe thụ động |
+| tools/capture/capture_m8_vc02_rotate.ps1 | Thu UART Rotate | Script nghe thụ động |
 | D:\STM32 task\control_motor | Project CubeIDE trên máy người dùng | Chat mới có thể không truy cập máy này |
 | Ban_giao_du_an_M9_2026-11-11.md | Bản ngắn tạo trước đó | Bản hiện tại mở rộng nội dung và cập nhật GitHub |
 | Bộ tài liệu phần cứng | Pin STM32F767ZI, UM1727, UM1974, CC_SHBR12, Mobile_robot.zip, hình cấu hình chân, bài aerospace | Có trong nguồn dự án, mở bản hiện hành nếu làm phần liên quan |
@@ -267,7 +267,7 @@ Khi firmware đổi, CubeIDE Refresh → Clean Project → Build → Flash/Debug
 Thu log khi cần dữ liệu mới bằng script hiện có.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
 ```
 
 Collector chỉ nghe UART, dừng collector không dừng motor. Lệnh vận hành STOP vẫn kết thúc điều khiển.

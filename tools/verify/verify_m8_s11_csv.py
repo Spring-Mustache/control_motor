@@ -3,11 +3,11 @@
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MAIN = (ROOT / "Core/Src/main.c").read_text(encoding="utf-8")
 IT = (ROOT / "Core/Src/stm32f7xx_it.c").read_text(encoding="utf-8")
 ITH = (ROOT / "Core/Inc/stm32f7xx_it.h").read_text(encoding="utf-8")
-PS = (ROOT / "tools/capture_m8_s11.ps1").read_text(encoding="utf-8")
+PS = (ROOT / "tools/capture/capture_m8_s11.ps1").read_text(encoding="utf-8")
 WHEEL_H = (ROOT / "Core/Inc/wheel_control.h").read_text(encoding="utf-8")
 WHEEL_C = (ROOT / "Core/Src/wheel_control.c").read_text(encoding="utf-8")
 

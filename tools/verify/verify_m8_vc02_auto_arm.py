@@ -6,7 +6,7 @@ sensor/NC gating, RF disarm and latched fault isolation. Not hardware proof.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess,shutil
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 SRC=(ROOT/"Core/Src/main.c").read_text(encoding="utf-8")
 def extract(signature):
  i=SRC.index(signature); p=SRC.index("{",i); d=0

@@ -6,10 +6,10 @@ Static/CI only: does not prove CubeIDE ran the prebuild step or flashed ELF.
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 main=(R/'Core/Src/main.c').read_text(encoding='utf-8')
 ps=(R/'tools/stamp_firmware_build.ps1').read_text(encoding='utf-8')
-cap=(R/'tools/capture_m8_s152.ps1').read_text(encoding='utf-8')
+cap=(R/'tools/capture/capture_m8_s152.ps1').read_text(encoding='utf-8')
 ignore=(R/'.gitignore').read_text(encoding='utf-8')
 conf=ET.parse(R/'.cproject').getroot()
 config=[e for e in conf.iter() if e.tag=='configuration' and

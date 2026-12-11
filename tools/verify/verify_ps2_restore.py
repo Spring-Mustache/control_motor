@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Static safety and preservation checks for M7-S15 PS2 routing.
 
-Use: python tools/verify_ps2_restore.py
+Use: python tools/verify/verify_ps2_restore.py
 This is NOT a CubeIDE cross-build or a powered functional acceptance test.
 """
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 src = (root / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
 
 must_have = {

@@ -6,10 +6,10 @@ No mechanical coasting, CubeIDE target compilation or physical NC evidence.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess,shutil
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 C=(root/"Core/Src/main.c").read_text(encoding="utf-8")
 W=(root/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-PS=(root/"tools/capture_m8_r1_center.ps1").read_text(encoding="utf-8")
+PS=(root/"tools/capture/capture_m8_r1_center.ps1").read_text(encoding="utf-8")
 def extract(signature):
  a=C.index(signature);b=C.index("{",a);depth=0
  for i in range(b,len(C)):

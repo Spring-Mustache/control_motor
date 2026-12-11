@@ -2,10 +2,10 @@
 """Static guard and compiled actual-C capture helper, no target or hardware PASS."""
 from pathlib import Path
 import tempfile, subprocess, shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 s=(R/"Core/Src/main.c").read_text(encoding="utf-8")
 ci=(R/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-ps=(R/"tools/capture_m8_s154_right_fine.ps1").read_text(encoding="utf-8")
+ps=(R/"tools/capture/capture_m8_s154_right_fine.ps1").read_text(encoding="utf-8")
 def fn(signature):
     start=s.index(signature)
     b=s.index("{",start)

@@ -37,7 +37,7 @@
 
 ## HOST và CI
 
-- `python3 tools/verify_m9_h0_drift.py` kiểm tra điểm nối vào `main.c`, trình tự zero CCR trước observer, điều kiện DONE2 và loại NC/FAULT, không motor-write/I2C trong functions H0, safe UART gate; **biên dịch và chạy C thật** `Core/Src/m9_h0_drift.c` với `tools/m9_h0_host_test.c` (GCC `-Wall -Wextra -Werror`).
+- `python3 tools/verify/verify_m9_h0_drift.py` kiểm tra điểm nối vào `main.c`, trình tự zero CCR trước observer, điều kiện DONE2 và loại NC/FAULT, không motor-write/I2C trong functions H0, safe UART gate; **biên dịch và chạy C thật** `Core/Src/m9_h0_drift.c` với `tests/host/m9_h0_host_test.c` (GCC `-Wall -Wextra -Werror`).
 - GitHub Actions `verify-handoff` phải PASS ở **exact HEAD**, ngoài đó workflow Windows kiểm tra cú pháp `capture_m9_h0_drift.ps1`. Điều này **không** là CubeIDE target build/Flash.
 - Quy tắc cập nhật hồ sơ: source code + `CONTEXT_HANDOFF.md` 17 mục + `docs/PROJECT_MILESTONES.md` cùng commit; original 386-line SHA bất biến.
 
@@ -52,7 +52,7 @@ git fetch origin
 git switch feature/m9-steering-active-position-hold
 git pull --ff-only
 git rev-parse HEAD
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m9_h0_drift.ps1 -TimeoutSeconds 600 -MaxEvents 4 -OutputDirectory .\logs
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m9_h0_drift.ps1 -TimeoutSeconds 600 -MaxEvents 4 -OutputDirectory .\logs
 ```
 
 Trước khi flash và chạy: kiểm tra HEAD/dirty, CubeIDE **Clean Build đúng SHA**, Flash board, đọc `sha=` MCU để đối chiếu. Preflight NC/STOP với nguồn motor chưa cấp, đặt xe cố định, chuẩn bị **ngắt nguồn động lực độc lập**, giữ người tránh bộ phận quay. Collector **chỉ lắng nghe**, không phát lệnh; người vận hành mới chủ động chạy R1 CENTER hoặc Voice5–40 đã được thử an toàn trên gá, để 3s sau DONE, đợi wheel/motor idle và lấy record. Bắt đầu một lượt từ sai lệch vừa phải; không cần tạo ngoại lực lớn. Nếu có bất thường motor, STOP/cắt nguồn ngay theo quy trình hiện hành.
@@ -70,4 +70,4 @@ Nếu `git status --short` cho thấy sửa đổi local, **dừng thao tác chu
 
 ## 2026-11-06 — Lưu ý chuyển H1
 
-H0 đã có 4/4 static data capture PASS giới hạn ở firmware 8c2b3fe7; giữ nguyên tiêu chí này. Firmware M9-H1 mới có thêm `M9H1_SHADOW` theo cùng cửa sổ H0, **không thêm PWM giữ**. Nếu chạy firmware H1, dùng `tools/capture_m9_h1_shadow.ps1` để thu đồng thời H0+H1. H1 không tự xác lập PASS cho H0 dưới tải. Đọc `docs/M9_H1_PD_SHADOW_2026_11_06.md`.
+H0 đã có 4/4 static data capture PASS giới hạn ở firmware 8c2b3fe7; giữ nguyên tiêu chí này. Firmware M9-H1 mới có thêm `M9H1_SHADOW` theo cùng cửa sổ H0, **không thêm PWM giữ**. Nếu chạy firmware H1, dùng `tools/capture/capture_m9_h1_shadow.ps1` để thu đồng thời H0+H1. H1 không tự xác lập PASS cho H0 dưới tải. Đọc `docs/milestones/m09/reports/M9_H1_PD_SHADOW_2026_11_06.md`.

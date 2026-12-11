@@ -9,13 +9,13 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import shutil
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 MAIN=(ROOT/"Core/Src/main.c").read_text(encoding="utf-8")
 HDR=(ROOT/"Core/Inc/m9_h2b_hold_policy.h").read_text(encoding="utf-8")
 SRC=(ROOT/"Core/Src/m9_h2b_hold_policy.c").read_text(encoding="utf-8")
 GUARD=(ROOT/"Core/Inc/m9_h2_hold_guard.h").read_text(encoding="utf-8")
 W=(ROOT/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-DOC=(ROOT/"docs/M9_H2B_POWER_GATE_2026_11_08.md").read_text(encoding="utf-8")
+DOC=(ROOT/"docs/milestones/m09/reports/M9_H2B_POWER_GATE_2026_11_08.md").read_text(encoding="utf-8")
 def method(signature):
   i=MAIN.index(signature)
   start=MAIN.index("{",i)
@@ -74,7 +74,7 @@ with TemporaryDirectory() as tmp:
   subprocess.run([gcc,"-std=c11","-Wall","-Wextra","-Werror",
     "-I"+str(ROOT/"Core/Inc"),
     str(ROOT/"Core/Src/m9_h2b_hold_policy.c"),
-    str(ROOT/"tools/m9_h2b_policy_host_test.c"),
+    str(ROOT/"tests/host/m9_h2b_policy_host_test.c"),
     "-o",exe],check=True)
   subprocess.run([exe],check=True)
 print("PASS M9-H2B0 guarded candidate C and hard motor-output lock")

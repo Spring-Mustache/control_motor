@@ -2,7 +2,7 @@
 """Source-only S14.2 manual ceiling routing regression guard."""
 from pathlib import Path
 import os, shutil, subprocess, tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(root/'Core/Inc/steer_s142_speed.h').read_text(encoding='utf-8')
 sh=(root/'Core/Inc/steer_s142_sync.h').read_text(encoding='utf-8')
@@ -57,20 +57,20 @@ if cc is None:print('SKIP C host tests: no compiler')
 else:
   with tempfile.TemporaryDirectory() as tmp:
     exe=Path(tmp)/('test_s142.exe' if os.name=='nt' else 'test_s142')
-    p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror','-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s142_speed.c'),'-o',str(exe)],capture_output=True,text=True)
+    p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror','-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s142_speed.c'),'-o',str(exe)],capture_output=True,text=True)
     if p.returncode:raise SystemExit(p.stderr)
     q=subprocess.run([str(exe)],capture_output=True,text=True)
     if q.returncode:raise SystemExit(q.stderr)
     print(q.stdout)
     ps=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror',
-       '-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s142_sync.c'),
+       '-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s142_sync.c'),
        '-o',str(exe)],capture_output=True,text=True)
     if ps.returncode:raise SystemExit(ps.stderr)
     qs=subprocess.run([str(exe)],capture_output=True,text=True)
     if qs.returncode:raise SystemExit(qs.stderr)
     print(qs.stdout)
     p144=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror',
-       '-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s144_catchup.c'),
+       '-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s144_catchup.c'),
        '-o',str(exe)],capture_output=True,text=True)
     if p144.returncode:raise SystemExit(p144.stderr)
     q144=subprocess.run([str(exe)],capture_output=True,text=True)

@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 src = (root / "Core/Src/main.c").read_text(encoding="utf-8")
 math = (root / "Core/Inc/steer_s14_math.h").read_text(encoding="utf-8")
 checks = {
@@ -73,7 +73,7 @@ else:
         exe = Path(tmp) / ("test_s14.exe" if __import__("os").name == "nt" else "test_s14")
         build = subprocess.run([cc, "-std=c11", "-Wall", "-Wextra",
                                 "-Werror", "-I", str(root / "Core/Inc"),
-                                str(root / "tools/test_m8_s14_math.c"),
+                                str(root / "tests/host/test_m8_s14_math.c"),
                                 "-o", str(exe)], capture_output=True, text=True)
         if build.returncode:
             print(build.stdout + build.stderr)

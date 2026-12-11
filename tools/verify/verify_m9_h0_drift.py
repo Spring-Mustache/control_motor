@@ -8,12 +8,12 @@ from tempfile import TemporaryDirectory
 import shutil
 import subprocess
 
-R = Path(__file__).resolve().parents[1]
+R = Path(__file__).resolve().parents[2]
 main = (R / "Core/Src/main.c").read_text(encoding="utf-8")
 impl = (R / "Core/Src/m9_h0_drift.c").read_text(encoding="utf-8")
 header = (R / "Core/Inc/m9_h0_drift.h").read_text(encoding="utf-8")
 workflow = (R / ".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-ps = (R / "tools/capture_m9_h0_drift.ps1").read_text(encoding="utf-8")
+ps = (R / "tools/capture/capture_m9_h0_drift.ps1").read_text(encoding="utf-8")
 
 def function(signature):
     start = main.index(signature)
@@ -78,7 +78,7 @@ assert "Steering_PositionWheelsStopped() != 0U" in stream
 assert "M8S11_SendLine(n)" in stream
 assert "M9H0_DRIFT," in ps
 assert "m9_h0_drift.c" in header or "M9H0_AbsDelta" in header
-assert "python3 tools/verify_m9_h0_drift.py" in workflow
+assert "python3 tools/verify/verify_m9_h0_drift.py" in workflow
 assert 'capture_m9_h0_drift.ps1' in workflow
 
 gcc = shutil.which("gcc")
@@ -88,7 +88,7 @@ with TemporaryDirectory() as tmp:
     subprocess.run([gcc, "-std=c11", "-Wall", "-Wextra", "-Werror",
                     "-I"+str(R/"Core/Inc"),
                     str(R/"Core/Src/m9_h0_drift.c"),
-                    str(R/"tools/m9_h0_host_test.c"),
+                    str(R/"tests/host/m9_h0_host_test.c"),
                     "-o", out], check=True)
     subprocess.run([out], check=True)
 print("PASS M9-H0 source routing, passive constraints and GCC C HOST; NOT target/hardware PASS")

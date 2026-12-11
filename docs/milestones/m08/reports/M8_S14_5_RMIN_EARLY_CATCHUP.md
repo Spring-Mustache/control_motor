@@ -20,7 +20,7 @@ Introduce boot-OFF experiment `steer_s144_rmin_catchup_enable=0`. **Only** S14.2
 
 ## Tests / safeguards
 
-`tools/test_m8_s144_catchup.c` exercises the exact helper and original S14.2 planner using host GCC; `tools/verify_m8_s142_speed.py` runs it alongside prior S14.2 tests, and GitHub Actions runs the verifier before issuing the context release. Target CubeIDE Clean Build and Flash are still pending; C host tests alone cannot validate motion or current/clearance.
+`tests/host/test_m8_s144_catchup.c` exercises the exact helper and original S14.2 planner using host GCC; `tools/verify/verify_m8_s142_speed.py` runs it alongside prior S14.2 tests, and GitHub Actions runs the verifier before issuing the context release. Target CubeIDE Clean Build and Flash are still pending; C host tests alone cannot validate motion or current/clearance.
 
 Commission with **independent motor supply cutoff** and NC/STOP tested before powering on, robot on a rigid suspended stand, mechanical clearance confirmed:
 1. On the new firmware keep Level1/FastStart at boot and `steer_s144_rmin_catchup_enable=0`. Record 5+ full D-pad LEFT strokes toward R_MIN *only if existing stopping clearance is verified*, alternating with known safe R1 or opposite return. Keep center-to-mid-range short tests first. Record 50ms M8-S11 + M8-S00.

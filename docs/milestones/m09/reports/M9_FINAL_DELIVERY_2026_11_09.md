@@ -1,4 +1,4 @@
-**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
+**CẬP NHẬT 11/11/2026 — NGƯỜI VẬN HÀNH XÁC NHẬN KẾT QUẢ TRÊN XE.** Trong bối cảnh bản bàn giao `b1c1e9c4`/profile4, người dùng xác nhận bánh tạo phản lực khi bị tác động và không còn quay qua lại nhiều lần để dò góc trong lần thử. Đây là **USER-REPORTED định tính**, chưa kèm log SHA MCU, lực/góc/thời gian/dòng/nhiệt hoặc phạm vi từng trục/tải. CI firmware run42759998485 có ba job kiểm tra/build thành công. Động học tổng thể chưa tích hợp, SELECT tạm hoãn. Bản bàn giao hai phiên và nội dung báo cáo mới nằm tại [hồ sơ 11/11](../M9_SESSION_HANDOFF_2026_11_11.md). Các khối có ngày cũ bên dưới giữ trạng thái tại thời điểm đã ghi.
 
 # M9 — Bản bàn giao phần mềm cuối: giữ góc và tự phục hồi hai đĩa lái
 
@@ -75,10 +75,10 @@ Bằng chứng phần cứng trước đây thuộc `b382354e`: Rotate RIGHT yê
 
 ## 6. Kiểm chứng có thể tái lập
 
-- `python tools/verify_m9_h2b1_hold.py`: mã controller và adapter HAL/main thật, fixture lịch sử tách riêng; profile3 thực kiểm quiet60s, PWM300/100, cắt ngay khi về goal, poll10ms/50ms, lease50ms, stale80ms, STOP/NC/owner/link/range, wrap và chuyển sang Rotate.
-- `python tools/verify_m9_final.py`: compiler từ chối cấu hình sai;162 kịch bản vòng kín giả lập (3 mức ma sát ×3 tốc độ ×3 quán tính ×2 hướng ×3 độ lệch),60s/kịch bản; kiểm giữ yên, nghỉ/tự phục hồi, hai trục độc lập, đảo chiều, wrap; chạy lại với undefined-behavior sanitizer.
+- `python tools/verify/verify_m9_h2b1_hold.py`: mã controller và adapter HAL/main thật, fixture lịch sử tách riêng; profile3 thực kiểm quiet60s, PWM300/100, cắt ngay khi về goal, poll10ms/50ms, lease50ms, stale80ms, STOP/NC/owner/link/range, wrap và chuyển sang Rotate.
+- `python tools/verify/verify_m9_final.py`: compiler từ chối cấu hình sai;162 kịch bản vòng kín giả lập (3 mức ma sát ×3 tốc độ ×3 quán tính ×2 hướng ×3 độ lệch),60s/kịch bản; kiểm giữ yên, nghỉ/tự phục hồi, hai trục độc lập, đảo chiều, wrap; chạy lại với undefined-behavior sanitizer.
 - Toàn bộ40 lệnh hồi quy local M8/M9 PASS; gồm parser/executor/Rotate API thật, STOP và quyền điều khiển.
-- `python tools/build_firmware_ci.py`: biên dịch các C/assembly của Core, Services, HAL; link với script FLASH thật cho Cortex-M7 hard-float, đóng dấu SHA đầy đủ. ELF/HEX/BIN/map và `BUILD_MANIFEST.json` nằm trong artifact Actions `M9-final-<full SHA>` sau job thành công.
+- `python tools/build/build_firmware_ci.py`: biên dịch các C/assembly của Core, Services, HAL; link với script FLASH thật cho Cortex-M7 hard-float, đóng dấu SHA đầy đủ. ELF/HEX/BIN/map và `BUILD_MANIFEST.json` nằm trong artifact Actions `M9-final-<full SHA>` sau job thành công.
 - CI kiểm thêm PowerShell5.1 trên Windows, yêu cầu386 dòng gốc và bàn giao17 mục.
 
 Mô hình giả lập không dùng thông số motor đã đo. PASS mô phỏng không xác định sai số/thời gian đáp ứng trên xe. Build ARM từ CI cũng không phải xác nhận CubeIDE Windows hoặc flash phần cứng.
@@ -103,7 +103,7 @@ Sau khi Actions đúng SHA thành công: CubeIDE **Refresh → Clean Project →
 Lệnh ghi log thụ động sẵn có để lưu dữ liệu vận hành nếu cần, không phải một vòng thử mẫu bắt buộc trước khi nhận final:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
+powershell -ExecutionPolicy Bypass -File .\tools\capture\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
 ```
 
 Collector chỉ nghe. Kết thúc collector không dừng motor; STOP vận hành vẫn là đường kết thúc điều khiển.

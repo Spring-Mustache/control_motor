@@ -102,4 +102,4 @@ The 14:57:37 M8S11 logged RIGHT taking longer near R_MIN than LEFT: near RIGHT d
 
 ## M8-S14.5 experimental anticipatory RIGHT R_MIN steering (2026-10-31)
 
-See `docs/M8_S14_5_RMIN_EARLY_CATCHUP.md`. New opt-in boot-OFF `steer_s144_rmin_catchup_enable` changes the S14.2 *target tracking gap* by at most +2.0° in Level1 D-pad LEFT only, when both axes have >320 RAW to SOFT and RIGHT is not >2.5° ahead. This aims to make RIGHT advance earlier before it enters the much slower 100-RAW coast taper. It changes no physical PWM cap, late SOFT taper, STOP/NC or Level1/FastStart boot defaults. SOURCE-STAGED; real-world clearance and timing unverified.
+See `docs/milestones/m08/reports/M8_S14_5_RMIN_EARLY_CATCHUP.md`. New opt-in boot-OFF `steer_s144_rmin_catchup_enable` changes the S14.2 *target tracking gap* by at most +2.0° in Level1 D-pad LEFT only, when both axes have >320 RAW to SOFT and RIGHT is not >2.5° ahead. This aims to make RIGHT advance earlier before it enters the much slower 100-RAW coast taper. It changes no physical PWM cap, late SOFT taper, STOP/NC or Level1/FastStart boot defaults. SOURCE-STAGED; real-world clearance and timing unverified.

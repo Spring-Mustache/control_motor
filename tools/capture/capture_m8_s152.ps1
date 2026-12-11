@@ -2,7 +2,7 @@
 # Built-in Windows PowerShell 5.1+ System.IO.Ports only. NO terminal app,
 # Python, Live Expressions, external packages, serial apps or MCU PWM changes.
 #
-# powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s152.ps1 -Port COM5
+# powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s152.ps1 -Port COM5
 # Port is optional if exactly one ST-LINK VCP is automatically detected.
 # Read commit from STM32 M8S00_FW; do NOT query Git or reject dirty=1.
 # Optional VersionLabel is an unverified, manually typed label.

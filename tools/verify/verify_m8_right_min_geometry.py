@@ -6,7 +6,7 @@ Static HOST gate only: no STM32 CubeIDE build, flash or physical acceptance.
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 source = (root / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
 
 def one(pattern, name):

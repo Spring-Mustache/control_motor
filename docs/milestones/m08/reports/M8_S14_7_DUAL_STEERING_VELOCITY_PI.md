@@ -37,9 +37,9 @@ git status --short
 git fetch origin
 git merge --ff-only origin/feature/m7-s15-ps2-controls-restoration-staged
 git rev-parse HEAD
-python tools/verify_m8_s142_speed.py
-python tools/verify_m8_s147_velocity_pi.py
-python tools/verify_m8_s143_faststart.py
+python tools/verify/verify_m8_s142_speed.py
+python tools/verify/verify_m8_s147_velocity_pi.py
+python tools/verify/verify_m8_s143_faststart.py
 ```
 
 So HEAD với SHA của commit triển khai được báo riêng. STM32CubeIDE **Clean Project → Build → Flash** chính HEAD mới; GitHub Actions host PASS không phải cross-build/Flash PASS. Trên gá treo an toàn, có nguồn cắt động lực độc lập và NC/STOP hoạt động thực tế, **khi motor dừng hoàn toàn**:
@@ -53,16 +53,16 @@ So HEAD với SHA của commit triển khai được báo riêng. STM32CubeIDE *
 | `m8_s11_stream_period_ms` | 50 | 50 |
 | `m8_s11_stream_enable` | 0 → 1 → 0 khi capture | 0 → 1 → 0 khi capture |
 
-Lệnh bật **chỉ có hiệu lực với một D-pad LEFT mới sau trung tính**, không áp dụng nếu đang giữ phím từ trước khi bật. Để quan sát UART: chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s11.ps1 -Port COM4 -Baud 115200` trước; khi PowerShell báo Listening mới đặt `m8_s11_stream_enable=1`; sau khi nhả D-pad và bảo đảm dừng, đặt về `0` để đóng CSV; chỉ lúc đó xuất M8-S00.
+Lệnh bật **chỉ có hiệu lực với một D-pad LEFT mới sau trung tính**, không áp dụng nếu đang giữ phím từ trước khi bật. Để quan sát UART: chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s11.ps1 -Port COM4 -Baud 115200` trước; khi PowerShell báo Listening mới đặt `m8_s11_stream_enable=1`; sau khi nhả D-pad và bảo đảm dừng, đặt về `0` để đóng CSV; chỉ lúc đó xuất M8-S00.
 
 **Thứ tự:** OFF baseline nếu cần → ON, chỉ các xung ngắn ở vùng giữa hành trình trước → quan sát lực/tiếng/cơ cấu/độ trôi và NC/STOP, không chạy hết hành trình khi chưa biết khoảng hở và dòng → nếu an toàn được kiểm chứng mới so 5 lượt MAX→MIN cùng điều kiện. Nếu bất kỳ phản ứng lạ, cắt nguồn động lực, dừng thử và trả `steer_s147_velocity_pi_enable=0` khi trục đã dừng; không tự tăng Level2 hoặc PWM near SOFT. R1/R2/SELECT và tốc độ bánh phải hồi quy sau mỗi thay đổi firmware có thử trên xe.
 
 ## Kiểm thử phần mềm và điều kiện đóng
 
-`tools/test_m8_s147_velocity_pi.c` dùng đúng production helper kiểm tra target, 2 PI, I chỉ cập nhật trên AS5600 fresh, antiwindup, +12/owner cap, không tăng ở <=180RAW, PWM0 không bật lại, invalid dt. `tools/verify_m8_s147_velocity_pi.py` kiểm tra kết nối vào owner, chế độ latch, các rào an toàn và chạy GCC/clang/cc host; Actions CI chạy cùng S14.2/S14.3 và handoff 17 mục. Chỉ ghi **HOST PASS** khi thấy kết quả CI thật; **không được đánh dấu CubeIDE PASS/Flash PASS/Hardware PASS cho tới khi có bằng chứng tương ứng**.
+`tests/host/test_m8_s147_velocity_pi.c` dùng đúng production helper kiểm tra target, 2 PI, I chỉ cập nhật trên AS5600 fresh, antiwindup, +12/owner cap, không tăng ở <=180RAW, PWM0 không bật lại, invalid dt. `tools/verify/verify_m8_s147_velocity_pi.py` kiểm tra kết nối vào owner, chế độ latch, các rào an toàn và chạy GCC/clang/cc host; Actions CI chạy cùng S14.2/S14.3 và handoff 17 mục. Chỉ ghi **HOST PASS** khi thấy kết quả CI thật; **không được đánh dấu CubeIDE PASS/Flash PASS/Hardware PASS cho tới khi có bằng chứng tương ứng**.
 
 **Điều kiện nghiệm thu:** RIGHT nhanh hơn baseline có ý nghĩa và ổn định ở n lượt, quãng vượt SOFT không xấu đi, NC/STOP, nhiệt/dòng và motor wheels đồng thời đều ổn. Nếu không có khoảng hở cơ khí và current, không tự bật profile có thể gây tăng tốc toàn hành trình. Kết quả firmware đã commit = thử nghiệm chờ nghiệm thu, không phải hoàn tất M8.
 
 ## Bản thay thế route M8-S14.8 (2026-10-31)
 
-Tất cả mô tả S14.7 Level1-only và PI thay thế P+D ở trên là **lịch sử**. SOURCE M8-S14.8 đã chuyển Level2 mặc định và nhánh PI opt-in Level1/Level2 lấy MAX positive boost giữa PI/P+D, không cộng boost hay trim làm chậm LEFT. Dừng/NC và bằng chứng hardware vẫn chưa nghiệm thu. Xem `docs/M8_S14_8_LEVEL2_PI_PD_HYBRID.md`.
+Tất cả mô tả S14.7 Level1-only và PI thay thế P+D ở trên là **lịch sử**. SOURCE M8-S14.8 đã chuyển Level2 mặc định và nhánh PI opt-in Level1/Level2 lấy MAX positive boost giữa PI/P+D, không cộng boost hay trim làm chậm LEFT. Dừng/NC và bằng chứng hardware vẫn chưa nghiệm thu. Xem `docs/milestones/m08/reports/M8_S14_8_LEVEL2_PI_PD_HYBRID.md`.

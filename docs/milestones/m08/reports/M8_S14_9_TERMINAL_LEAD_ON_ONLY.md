@@ -18,7 +18,7 @@
 
 ## Trạng thái và kiểm chứng
 
-- C host test exact production helper `tools/test_m8_s149_terminal_lead.c`, verifier `tools/verify_m8_s149_terminal_lead.py`, CI đồng thời chạy tất cả hồi quy M8-S14.2/3/5/7/8 và bảo toàn hồ sơ 17 mục + nguyên văn 386 dòng. Chỉ xác nhận HOST PASS sau khi xem GitHub Actions tại exact SHA.
+- C host test exact production helper `tests/host/test_m8_s149_terminal_lead.c`, verifier `tools/verify/verify_m8_s149_terminal_lead.py`, CI đồng thời chạy tất cả hồi quy M8-S14.2/3/5/7/8 và bảo toàn hồ sơ 17 mục + nguyên văn 386 dòng. Chỉ xác nhận HOST PASS sau khi xem GitHub Actions tại exact SHA.
 - **CHƯA** CubeIDE Clean Build, Flash, đo dòng/current, coast, NC clearance, independent motor power cut hoặc HARDWARE PASS. Lead sớm có thể làm tăng năng lượng/coast dù vẫn dưới 200CCR, nên cần gate điện-cơ trước khi vận hành.
 - Người dùng chỉ muốn thử **controller ON**, không lặp OFF. Khi và chỉ khi đảm bảo ngắt nguồn động lực độc lập, NC/STOP, coast/clearance/current và flashed đúng SHA: kiểm arm + STOP, xung ngắn giữa hành trình, rồi D-pad LEFT ON-only trên giá treo; thu M8S11 complete/M8S00, so với mốc ON cũ. Ưu tiên RIGHT/LEFT absolute SOFT arrival, last180/100RAW, actual CCR, NC/trip/current/coast, không chỉ skew.
 - Nếu requests cao nhưng wins hoặc appliedR không tăng, xem headroom/slew/safety; không tự nâng limit. Nếu trễ chủ yếu xuất hiện <=180RAW, phải xem xét profile coast riêng khi đã có đo an toàn, không dùng tăng PI gain để xử lý vùng bị khóa.
@@ -32,4 +32,4 @@ User's ON-only test showed full UART capture 845/845 rows, 5 MAX→SOFT D-pad LE
 
 ## Successor S14.10 — never confuse shadow with new motor control
 
-See `docs/M8_S14_10_RIGHT_TERMINAL_SHADOW.md`: Speed-based candidate in 180 RAW last is only read-only diagnosis from existing AS5600/CCR, **NOT** a new PWM setting. S149 actuation untouched; no grounds to increase near-SOFT energy without physical coast, current and NC clearance evidence. Only ON-only data collection, not OFF.
+See `docs/milestones/m08/reports/M8_S14_10_RIGHT_TERMINAL_SHADOW.md`: Speed-based candidate in 180 RAW last is only read-only diagnosis from existing AS5600/CCR, **NOT** a new PWM setting. S149 actuation untouched; no grounds to increase near-SOFT energy without physical coast, current and NC clearance evidence. Only ON-only data collection, not OFF.

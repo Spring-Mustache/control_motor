@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify post-reassembly S16 AS5600 geometry and strict hard-stop envelope.
 
-Usage: python tools/test_s16_reassembly_geometry.py
+Usage: python tests/host/test_s16_reassembly_geometry.py
 Checks the six firmware defaults and, if a host cc/gcc/clang is available,
 compiles/runs the EXACT C geometry + hard-envelope helpers extracted from
 Core/Src/main.c. No motor PWM, no hardware or target build.
@@ -12,7 +12,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-src = (Path(__file__).resolve().parents[1] / "Core/Src/main.c").read_text(
+src = (Path(__file__).resolve().parents[2] / "Core/Src/main.c").read_text(
     encoding="utf-8"
 )
 

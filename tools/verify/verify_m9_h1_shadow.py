@@ -9,12 +9,12 @@ from tempfile import TemporaryDirectory
 import subprocess
 import shutil
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SRC = (ROOT / "Core/Src/main.c").read_text(encoding="utf-8")
 H1 = (ROOT / "Core/Src/m9_h1_shadow.c").read_text(encoding="utf-8")
 HDR = (ROOT / "Core/Inc/m9_h1_shadow.h").read_text(encoding="utf-8")
 CI = (ROOT / ".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
-PS = (ROOT / "tools/capture_m9_h1_shadow.ps1").read_text(encoding="utf-8")
+PS = (ROOT / "tools/capture/capture_m9_h1_shadow.ps1").read_text(encoding="utf-8")
 
 def func(signature):
     a = SRC.index(signature)
@@ -84,7 +84,7 @@ with TemporaryDirectory() as temp:
     subprocess.run([gcc, "-std=c11", "-Wall", "-Wextra", "-Werror",
                     "-I"+str(ROOT/"Core/Inc"),
                     str(ROOT/"Core/Src/m9_h1_shadow.c"),
-                    str(ROOT/"tools/m9_h1_host_test.c"),
+                    str(ROOT/"tests/host/m9_h1_host_test.c"),
                     "-o", exe], check=True)
     subprocess.run([exe], check=True)
 print("PASS M9-H1 strict PD shadow C HOST + motor-output exclusions; NOT STM32 HOLD PASS")

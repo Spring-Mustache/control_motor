@@ -62,7 +62,7 @@ git rev-parse HEAD
 Không reset/clean hoặc ghi đè .settings/startup đang sửa. CubeIDE Refresh ->Clean Build ->Debug/Flash ->Resume F8. Không kích biến Live Expressions.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
 ```
 
 Trên giá đang dùng,không phát lệnh chạy bánh ở lượt đầu,mở collector trước CENTER. Chờ motor yên,tác động nhẹ ở phần lốp tiếp cận được rồi thả; quan sát lực kéo về,rung/giật hoặc quay sai chiều. Không ghì cơ cấu để ép thử. Kết thúc bằng STOP hiện có; gửi TXT và quan sát. Không yêu cầu phép thử ngắt nguồn đã bị loại,không chặn thử source mới bằng việc hỏi lại số đo chưa có. Nếu phản ứng bất thường thì STOP,không tăng PWM hoặc kéo dài burst bằng debugger.

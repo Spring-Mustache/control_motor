@@ -54,7 +54,7 @@ than S14 on some frames; does not prove the actual motor slowed
 or alignment improved. All counters are since boot.
 The original 60-column M8-S11 CSV is unchanged.
 
-Run 'python tools/verify_m8_s14_sync.py', CubeIDE Clean Build,
+Run 'python tools/verify/verify_m8_s14_sync.py', CubeIDE Clean Build,
 Flash chosen SHA, then a suspended-chassis A/B with power-cutoff
 already independently verified. Recommend >=5 matched repeats
 D-pad LEFT and RX LEFT, plus D-pad RIGHT/RX RIGHT regression.

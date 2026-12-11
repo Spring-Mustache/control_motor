@@ -26,13 +26,13 @@
 - Core/Src/main.c: gọi H2B_Begin sau H2A_Begin và H2B_Step sau H2A_Step. Không thêm đọc I2C, không tạo owner motor, không ghi TIM CCR/DIR. Nguồn M8, H0, H1 và H2-A tiếp tục không đổi.
 - M9H2B_POWER_STAGE_ENABLED=0, M9H2B_VERIFIED_MOTOR_PWM_LIMIT=0, M9H2B_VERIFIED_ON_TIME_MS=0, kèm tiền xử lý compile #error khi định mở khóa trong khi thiết kế chưa có bảo vệ thật. H2-A vẫn độc lập với M9H2_POWER_PERMITTED=0. Không thể bật PWM HOLD bằng Live Expressions hay script.
 - Tận dụng M9H2_GUARD UART3 (safe idle), thêm bState/bReason/bPeakL/bPeakR/bEligibleL/bEligibleR/bVetoL/bVetoR/bBlocked/bCcrL/bCcrR, vẫn giữ dutyL/R=0, powered=0.
-- tools/m9_h2b_policy_host_test.c và tools/verify_m9_h2b_policy.py kiểm tra C thật, khi guard revoked, NC/STOP/owner, score ngược dấu, policy hết 3s, các đầu ra motor luôn 0.
+- tests/host/m9_h2b_policy_host_test.c và tools/verify/verify_m9_h2b_policy.py kiểm tra C thật, khi guard revoked, NC/STOP/owner, score ngược dấu, policy hết 3s, các đầu ra motor luôn 0.
 
 ## Test SOURCE/HOST và MCU
 
 CI chỉ xác minh build GCC/thử logic, không phải kiểm tra motor. Sau khi CI PASS và bảo vệ các thay đổi local, cập nhật project CubeIDE hiện có; Clean Build, Debug/Flash và Resume. Trên giá an toàn, kiểm tra NC/STOP rồi chạy một Voice CENTER đã được chứng minh an toàn, thu M9H2_GUARD (không làm lại 130 frame H1):
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2_guard.ps1" -TimeoutSeconds 300 -MaxEvents 1 -OutputDirectory ".\logs"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2_guard.ps1" -TimeoutSeconds 300 -MaxEvents 1 -OutputDirectory ".\logs"
 
 Yêu cầu firmware SHA mới; bState=3 (COMPLETE), bReason=1, bCcrL=0,bCcrR=0, dutyL=0,dutyR=0,powered=0. Với góc đứng yên gần đích, bPeakL/R=0 có thể đúng; không thể coi đây là đã thử lực ngoại tác.
 

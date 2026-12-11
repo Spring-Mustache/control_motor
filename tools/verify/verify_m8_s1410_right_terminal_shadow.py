@@ -2,7 +2,7 @@
 """M8-S14.10: production pure C helper and source-only no-actuation guard."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(root/'Core/Inc/steer_s1410_right_terminal_shadow.h').read_text(encoding='utf-8')
 start='/* M8-S14.10 passive, RIGHT terminal observation. DO NOT write CCR.'
@@ -48,7 +48,7 @@ if not compiler:raise SystemExit('FAIL: no C compiler')
 with tempfile.TemporaryDirectory() as tmp:
   exe=Path(tmp)/('m8s1410.exe' if os.name=='nt' else 'm8s1410')
   r=subprocess.run([compiler,'-std=c11','-Wall','-Wextra','-Werror',
-   '-I',str(root/'Core/Inc'),str(root/'tools/test_m8_s1410_right_terminal_shadow.c'),
+   '-I',str(root/'Core/Inc'),str(root/'tests/host/test_m8_s1410_right_terminal_shadow.c'),
    '-o',str(exe)],capture_output=True,text=True)
   if r.returncode:raise SystemExit(r.stderr)
   r=subprocess.run([str(exe)],capture_output=True,text=True)

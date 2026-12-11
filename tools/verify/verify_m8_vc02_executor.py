@@ -5,7 +5,7 @@ R2 and NC are simulated booleans. DOES NOT verify powered hardware.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil,subprocess
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 SRC=(ROOT/"Core/Src/main.c").read_text(encoding="utf-8")
 def extract(name):
  i=SRC.index(name);p=SRC.index("{",i);d=0

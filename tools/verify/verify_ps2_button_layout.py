@@ -5,7 +5,7 @@ SOURCE/HOST-only. Not an STM32 CubeIDE build, flashed ABI or physical-input proo
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess,shutil
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 ps=(root/"Core/Src/ps2.c").read_text(encoding="utf-8")
 main=(root/"Core/Src/main.c").read_text(encoding="utf-8")
 head=(root/"Core/Inc/ps2.h").read_text(encoding="utf-8")

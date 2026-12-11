@@ -28,7 +28,7 @@ The identity tells you which Git **source HEAD was used by the compiler**, subje
 3. On a supported chassis with verified NC/STOP/independent motor-power cutoff, run one PowerShell COM capture command (COM4 example): 
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s152.ps1 -Port COM4 -Baud 115200 -ExpectedRuns 1 -TimeoutSeconds 180 -OutputDirectory .\logs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s152.ps1 -Port COM4 -Baud 115200 -ExpectedRuns 1 -TimeoutSeconds 180 -OutputDirectory .\logs
 ```
 
 The script obtains **expected SHA** from local Git HEAD automatically, checks **actual SHA in each MCU frame** and checks dirty=0. You can override explicitly with `-ExpectedCommit <full-40-hex-SHA>` when intentionally testing a different checked-out/previous commit. If the file has missing/malformed firmware identity, if SHA mismatches or dirty=1, the script **keeps the TXT and exits with an error**, never claims verified firmware data.

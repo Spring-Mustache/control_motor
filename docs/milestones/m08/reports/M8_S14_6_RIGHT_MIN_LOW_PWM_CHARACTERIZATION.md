@@ -45,10 +45,10 @@ Các log có LEFT MIN RAW ~1429–1430 so SOFT1454, RIGHT MIN ~211 so SOFT216, R
 Chạy từ `D:\\STM32 task\\control_motor` khi giữ hai CSV và metadata trong `logs`:
 
 ```powershell
-python tools/analyze_m8_right_low_pwm.py --off .\\logs\\M8S11_six_motor_20261031_153229.csv --on .\\logs\\M8S11_six_motor_20261031_154708.csv --output-json .\\logs\\M8S14_6_right_low_pwm_AB.json
+python tools/analysis/analyze_m8_right_low_pwm.py --off .\\logs\\M8S11_six_motor_20261031_153229.csv --on .\\logs\\M8S11_six_motor_20261031_154708.csv --output-json .\\logs\\M8S14_6_right_low_pwm_AB.json
 ```
 
-Script kiểm tra `complete=True`, `captured_rows`, `invalid_lines=0`, `sequence_missing=0`, `missed=0` và `tx_errors=0`; tính cụ thể từng lượt và gộp theo vùng. JSON viết chỉ vào máy người vận hành, không tự commit/đăng dữ liệu. Dùng `python tools/analyze_m8_right_low_pwm.py --self-test` để thử bảng giả lập hoàn tất/nhả trước/mốc SOFT. GitHub Actions gọi self-test sau mỗi push.
+Script kiểm tra `complete=True`, `captured_rows`, `invalid_lines=0`, `sequence_missing=0`, `missed=0` và `tx_errors=0`; tính cụ thể từng lượt và gộp theo vùng. JSON viết chỉ vào máy người vận hành, không tự commit/đăng dữ liệu. Dùng `python tools/analysis/analyze_m8_right_low_pwm.py --self-test` để thử bảng giả lập hoàn tất/nhả trước/mốc SOFT. GitHub Actions gọi self-test sau mỗi push.
 
 ## Cổng kiểm chứng trước khi chỉnh profile RIGHT
 

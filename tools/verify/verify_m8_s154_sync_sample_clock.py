@@ -6,7 +6,7 @@ No STM32 target / hardware sync or motor safety PASS.
 """
 from pathlib import Path
 import tempfile,subprocess,shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 C=(R/"Core/Src/main.c").read_text(encoding="utf-8")
 W=(R/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
 def function(sig):

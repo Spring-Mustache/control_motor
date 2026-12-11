@@ -14,7 +14,7 @@ New branch `feature/m8-s154-fresh-tick-sync-telemetry` forks verified trial SHA 
 
 Add resettable **read-only** per-Voice-run skip counters recorded in the existing automatic `M8S154_FINE` row: `syncDisabled` (enable flag not 1), `syncPhase` (axes not jointly moving coarse), `syncStale` (zero duty/future/stale timestamp/floor), `syncNc` (physical NC asserted), `syncWaypoint` (waypoint geometry or eligible sample rejected). `syncFrames` counts successfully paced frames per run; only when >0 may operator say coordinator actually ran. `peakGap=0` with `syncFrames=0` is not evidence of perfect synchronization.
 
-All existing test flags boot 1: `steer_voice_s154_enable`, `steer_angle_wp_enable`, `steer_voice_s154_right_fine_diag_enable`, `steer_voice_s154_right_late_fine_enable`. No manual debugger edits; no new motor enable or baud/protocol change. Existing native PowerShell `tools/capture_m8_s154_right_fine.ps1` still captures rows automatically.
+All existing test flags boot 1: `steer_voice_s154_enable`, `steer_angle_wp_enable`, `steer_voice_s154_right_fine_diag_enable`, `steer_voice_s154_right_late_fine_enable`. No manual debugger edits; no new motor enable or baud/protocol change. Existing native PowerShell `tools/capture/capture_m8_s154_right_fine.ps1` still captures rows automatically.
 
 ## Test/acceptance
 

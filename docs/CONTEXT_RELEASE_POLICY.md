@@ -42,8 +42,8 @@ Luôn tách `SOURCE-STAGED`, `HOST TEST PASS`, `CUBEIDE BUILD PASS`, `FLASHED`, 
 Tệp `.github/workflows/context-handoff-release.yml` được giữ nguyên đường dẫn để không làm hỏng bookmark. Mỗi push tới nhánh mang workflow sẽ chạy **job `verify-handoff`** với quyền `contents: read`; mỗi `workflow_dispatch` cũng kiểm tra. Trình tự:
 
 1. Checkout đúng `github.sha`, đối chiếu `git rev-parse HEAD`, dùng `fetch-depth: 0`.
-2. `tools/verify_context_handoff_contract.py` bảo vệ nguyên văn SHA-256/386 dòng, đủ 0–16/footer, và kiểm tra file code/tools/workflow đổi thì cả handoff và roadmap đều đổi trong diff. Trên push dùng `github.event.before`, trên dispatch không có before dùng parent của SHA; không âm thầm bỏ bước update-gate.
-3. `tools/test_context_handoff_process.py` tự thử kịch bản commit chỉ đổi code bị chặn, commit code+docs được nhận, spec bị thay bị chặn, và khôi phục tài liệu chỉ từ commit không có Release.
+2. `tools/verify/verify_context_handoff_contract.py` bảo vệ nguyên văn SHA-256/386 dòng, đủ 0–16/footer, và kiểm tra file code/tools/workflow đổi thì cả handoff và roadmap đều đổi trong diff. Trên push dùng `github.event.before`, trên dispatch không có before dùng parent của SHA; không âm thầm bỏ bước update-gate.
+3. `tests/test_context_handoff_process.py` tự thử kịch bản commit chỉ đổi code bị chặn, commit code+docs được nhận, spec bị thay bị chặn, và khôi phục tài liệu chỉ từ commit không có Release.
 4. Chạy S14.3 và S14.2/S14.5 verifier + C/GCC unit tests, giữ cơ chế bảo vệ cũ. Bất kỳ bước FAIL nào là CI FAIL. Tài liệu không được nhận tự động là đúng về mặt ngữ nghĩa; người/assistant vẫn phải rà soát nội dung.
 
 Workflow không tự chặn `git push` nếu branch không bắt buộc status checks; CI FAIL là tín hiệu cần sửa. Chỉ yêu cầu branch protection có **quyết định và cấu hình GitHub riêng**, không mặc định đã bật. Manual Release phải chờ `verify-handoff` PASS rồi mới mở quyền `contents: write` ở job phát hành. Thiếu quyền chỉ làm job phát hành lỗi, không thay đổi kết quả kiểm tra code/hồ sơ.
@@ -60,7 +60,7 @@ Workflow chỉ publish khi kiểm tra PASS. Package đọc dữ liệu từ Git 
 
 ## Cách tiếp quản trực tiếp từ repository (không cần Release)
 
-1. Từ `README.md` và `docs/CHAT_B_START_PROMPT.md`, dùng nhánh M8-S15 đang làm hoặc nhánh người dùng chỉ định mới và xác minh **HEAD SHA thật bằng API/Git**; **KHÔNG** lấy HEAD của `main`, nhánh M7-S15 cũ hoặc một SHA đã ghi trong snapshot làm HEAD M8-S15.
+1. Từ `docs/milestones/m09/reports/M9_README_HISTORY.md` và `docs/CHAT_B_START_PROMPT.md`, dùng nhánh M8-S15 đang làm hoặc nhánh người dùng chỉ định mới và xác minh **HEAD SHA thật bằng API/Git**; **KHÔNG** lấy HEAD của `main`, nhánh M7-S15 cũ hoặc một SHA đã ghi trong snapshot làm HEAD M8-S15.
 2. Mọi file đọc theo **cùng SHA cố định**, trước tiên mục 1 `CONTEXT_HANDOFF.md` để định hướng, rồi đọc **toàn bộ mục 0–16 và cập nhật/phụ lục**, `docs/PROJECT_MILESTONES.md` (đầu và cuối), `docs/CONTEXT_RELEASE_POLICY.md`, bản gốc 386 dòng, tài liệu M7/M8 và code liên quan. Xem `git log -n 20`, commit diff mới nhất; xác minh CI PASS trên SHA đó.
 3. Tổng hợp quyết định hiện hành, các phương án đã loại, sự kiện và nguồn; tách USER/REPO/LOG/HOST, hành động và tiêu chí hoàn tất, điểm thiếu và mức kiểm chứng. Nếu hồ sơ cũ mâu thuẫn với mã/log mới, đối chiếu thời điểm; không tùy tiện sửa sự thật cũ.
 4. **Release tùy chọn:** nếu có `context-<FULL_SHA>`, kiểm tra tag/target SHA và đọc `RELEASE_STATUS.md` hoặc ZIP để tiện; nếu không có, **tiếp tục bình thường bằng repository**. Không dùng Release của SHA cũ thay cho HEAD mới.

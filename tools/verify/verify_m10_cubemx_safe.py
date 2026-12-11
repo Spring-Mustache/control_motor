@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-R = Path(__file__).resolve().parents[1]
+R = Path(__file__).resolve().parents[2]
 
 
 def check(test, message):

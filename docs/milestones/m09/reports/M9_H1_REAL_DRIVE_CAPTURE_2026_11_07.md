@@ -21,13 +21,13 @@
 3. Chạy PowerShell trong project hiện hành:
    ```powershell
    cd "D:\STM32 task\control_motor"
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h1_real.ps1" -TimeoutSeconds 600 -MaxRuns 4 -OutputDirectory ".\logs"
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h1_real.ps1" -TimeoutSeconds 600 -MaxRuns 4 -OutputDirectory ".\logs"
    ```
 4. Khi PowerShell báo `M9-H1 REAL: listening COM...`, sử dụng **4 lệnh Voice/PS2 đã từng thử an toàn trên chính giá**. Gợi ý phủ hai chiều: Voice 15° hướng trái, Voice 15° hướng phải, Voice 30° hướng trái/phải đã kiểm chứng, cuối cùng Voice CENTER. Dùng đúng cú pháp Voice sẵn có của xe, không gán lệnh giả; không yêu cầu nhất thiết phải đúng một thứ tự.
 5. **Sau mỗi lệnh**, chờ DONE, ≥3s cửa sổ H0/H1, và thông báo `REAL_END 1/4`, `2/4`,... trước khi bắt đầu lệnh tiếp. Không thử 45°/NC/kháng lực. Nếu STOP/NC/trip, dừng test, giữ file TXT để chẩn đoán an toàn; không tìm cách vượt bảo vệ.
 6. Sau `REAL_END 4/4`, gửi **file `M9H1_REAL_yyyymmdd_hhmmss.txt` riêng trong hội thoại**, không commit vào repo public. User không cần chụp Live Expressions. Đừng xóa log gốc, không cần chạy lại 4 static H0/H1 lượt cũ riêng.
 
-**Nếu PowerShell báo không tìm thấy file:** working tree local đang ở commit trước, cập nhật source an toàn rồi kiểm tra `Test-Path .\tools\capture_m9_h1_real.ps1` phải True. Đừng ghi đè file startup local. Không copy một PowerShell script mới để sử dụng với firmware cũ vì nó không phát `M9H1_REAL_*`.
+**Nếu PowerShell báo không tìm thấy file:** working tree local đang ở commit trước, cập nhật source an toàn rồi kiểm tra `Test-Path .\tools\capture\capture_m9_h1_real.ps1` phải True. Đừng ghi đè file startup local. Không copy một PowerShell script mới để sử dụng với firmware cũ vì nó không phát `M9H1_REAL_*`.
 
 ## Khi nhận log: phân tích để cải tiến
 

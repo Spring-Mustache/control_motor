@@ -25,7 +25,7 @@ Các lượt A/B riêng tư S14.7 Level1 PI ON/OFF cho thấy giảm chênh lệ
 
 ## Kiểm chứng source
 
-`tools/verify_m8_s148_level2_hybrid.py` và `tools/test_m8_s148_level2_hybrid.c` kiểm tra helper C sản xuất: caps Level1/Level2, lựa chọn MAX không cộng, không trim, không bật motor CCR=0, giới hạn extra +12, arming/NC/STOP/180RAW và telemetries. CI cũng chạy S14.2/S14.3/S14.5/S14.7, handoff 17 mục/đặc tả nguyên văn 386 dòng. Chỉ ghi HOST PASS khi GitHub Actions đúng SHA PASS.
+`tools/verify/verify_m8_s148_level2_hybrid.py` và `tests/host/test_m8_s148_level2_hybrid.c` kiểm tra helper C sản xuất: caps Level1/Level2, lựa chọn MAX không cộng, không trim, không bật motor CCR=0, giới hạn extra +12, arming/NC/STOP/180RAW và telemetries. CI cũng chạy S14.2/S14.3/S14.5/S14.7, handoff 17 mục/đặc tả nguyên văn 386 dòng. Chỉ ghi HOST PASS khi GitHub Actions đúng SHA PASS.
 
 ## Cổng an toàn trước khi Flash/cấp động lực
 
@@ -36,4 +36,4 @@ Level2 450/200 đã được mã hóa nhưng chưa có clearance/coast/current/t
 
 ## Bản mới M8-S14.9 (2026-10-31)
 
-Đây là tài liệu lịch sử S14.8. Khi có M8-S14.9, giữ Level2 boot default và PI/P+D MAX, thêm pilot RIGHT forecast terminal opt-in riêng, cắt ở 180RAW và telemetry bốn bin. User yêu cầu chỉ thử controller ON. Xem `docs/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`; chưa build/flash/hardware PASS.
+Đây là tài liệu lịch sử S14.8. Khi có M8-S14.9, giữ Level2 boot default và PI/P+D MAX, thêm pilot RIGHT forecast terminal opt-in riêng, cắt ở 180RAW và telemetry bốn bin. User yêu cầu chỉ thử controller ON. Xem `docs/milestones/m08/reports/M8_S14_9_TERMINAL_LEAD_ON_ONLY.md`; chưa build/flash/hardware PASS.

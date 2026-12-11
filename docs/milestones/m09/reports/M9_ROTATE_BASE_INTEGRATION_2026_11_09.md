@@ -84,14 +84,14 @@ Continue the existing HOLD observation on the same test setup: open the collecto
 issue CENTER, let it complete, displace lightly then release, and end with STOP.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
+powershell -ExecutionPolicy Bypass -File .\tools\capture\capture_m9_h2b1_hold.ps1 -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped
 ```
 
 The collector ending does not stop motors. For a later separate Rotate check,
 close the HOLD receiver before opening the Rotate receiver on the same COM port:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\capture_m8_vc02_rotate.ps1 -MaxEvents 2
+powershell -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_vc02_rotate.ps1 -MaxEvents 2
 ```
 
 Use LEFT5s/RIGHT5s from the normal permitted setup. Keep the log's MCU SHA with the

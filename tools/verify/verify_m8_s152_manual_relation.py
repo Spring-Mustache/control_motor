@@ -2,7 +2,7 @@
 """Static source safety/route checks + production C helper HOST test."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 s=(root/'Core/Src/main.c').read_text(encoding='utf-8')
 h=(root/'Core/Inc/steer_s152_manual_relation.h').read_text(encoding='utf-8')
 a=s.index('static void M8S152_Record(uint8_t force)')
@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as d:
  exe=Path(d)/('s152.exe' if os.name=='nt' else 's152')
  p=subprocess.run([cc,'-std=c11','-Wall','-Wextra','-Werror','-I',
                    str(root/'Core/Inc'),
-                   str(root/'tools/test_m8_s152_manual_relation.c'),'-o',str(exe)],
+                   str(root/'tests/host/test_m8_s152_manual_relation.c'),'-o',str(exe)],
                   text=True,capture_output=True)
  if p.returncode:raise SystemExit(p.stdout+p.stderr)
  p=subprocess.run([str(exe)],text=True,capture_output=True)

@@ -110,7 +110,7 @@ on that branch. Preserve local edits; do not force/reset/clean/stash. In CubeIDE
 Refresh -> Project Clean -> Build -> Flash/Debug -> F8. No Live Expressions.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\capture_m8_vc02_rotate.ps1 -MaxEvents 2
+powershell -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_vc02_rotate.ps1 -MaxEvents 2
 ```
 
 First record Rotate LEFT5s and RIGHT5s, with a full stop between commands. A

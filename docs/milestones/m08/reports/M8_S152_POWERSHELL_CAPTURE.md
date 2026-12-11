@@ -6,13 +6,13 @@
 
 Existing S15.2 firmware (at least commit 762534d) already records every manual stroke into a last-stroke 96-row RAM ring-like bounded array and can export it via the existing **M8S00 USART3 / ST-LINK Virtual COM Port** UART protocol on a **short NUCLEO USER press**, but only after STOP, PS2 disarm and other safe conditions. There is no need to enable M8S11 or modify a steering PWM/owner. A native PowerShell COM reader receives the UART bytes and writes a single .txt file with **four individually framed M8S00 exports**.
 
-Source reference: \`tools/capture_m8_s00.ps1\` (prior single-export PowerShell reader), \`tools/capture_m8_s11.ps1\` (S11 native PowerShell stream transport); this milestone adds \`tools/capture_m8_s152.ps1\` for four consecutive exports in one run.
+Source reference: \`tools/capture/capture_m8_s00.ps1\` (prior single-export PowerShell reader), \`tools/capture/capture_m8_s11.ps1\` (S11 native PowerShell stream transport); this milestone adds \`tools/capture/capture_m8_s152.ps1\` for four consecutive exports in one run.
 
 ## One PowerShell command
 
 After updating/preserving local edits and flashing the correct S15.2 firmware, with ST-LINK USB connected, open **only PowerShell**, from repository root:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s152.ps1 -Port COM5 -TimeoutSeconds 1200 -OutputDirectory .\logs
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s152.ps1 -Port COM5 -TimeoutSeconds 1200 -OutputDirectory .\logs
 
 Replace COM5 with the actual **ST-LINK VCP** COM port if necessary. If only one VCP can be identified, omit \`-Port\` and the script autodetects it. No other program may hold the same COM port. USART3 configuration: 115200, 8 data, no parity, one stop bit (already set by the script).
 
@@ -47,7 +47,7 @@ If \`No COM port\`: check ST-LINK USB/driver; specify \`-Port COMx\` if multiple
 
 ## Firmware identity added to each M8S00 capture (2026-11-02)
 
-New CubeIDE Debug/Release `prebuildStep` generates `firmware_build_id_generated.h` from Git HEAD using only native PowerShell; `M8S00_FW,proto=1,sha=<full40>,dirty=<0|1>,branch=...,builtUtc=...,target=STM32F767ZI` is written **by MCU** at the beginning of every safe post-disarm M8S00 frame. Updated `capture_m8_s152.ps1` automatically expects local git HEAD or `-ExpectedCommit <full 40-hex SHA>` and rejects missing/different/dirty stamped firmware without discarding TXT. Historical logs before this commit have unknown SHA. Read `docs/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md`; Clean Build + flash identity physically needed; no new motor enable, Live Expressions or serial apps.
+New CubeIDE Debug/Release `prebuildStep` generates `firmware_build_id_generated.h` from Git HEAD using only native PowerShell; `M8S00_FW,proto=1,sha=<full40>,dirty=<0|1>,branch=...,builtUtc=...,target=STM32F767ZI` is written **by MCU** at the beginning of every safe post-disarm M8S00 frame. Updated `capture_m8_s152.ps1` automatically expects local git HEAD or `-ExpectedCommit <full 40-hex SHA>` and rejects missing/different/dirty stamped firmware without discarding TXT. Historical logs before this commit have unknown SHA. Read `docs/milestones/m08/reports/M8_FIRMWARE_LOG_IDENTITY_2026_11_02.md`; Clean Build + flash identity physically needed; no new motor enable, Live Expressions or serial apps.
 
 ## 2026-11-02 — Capture policy correction after operator's four-run log
 

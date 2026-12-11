@@ -1,7 +1,7 @@
 # M8-S11: six-motor LIVE CSV capture, USART3/ST-LINK VCP to PC disk.
 # Built-in Windows PowerShell 5.1+, no Python/packages.
 # Firmware streaming is opt-in; no onboard Flash writing or sample history.
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s11.ps1 -Port COM5
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s11.ps1 -Port COM5
 [CmdletBinding()]
 param(
     [string]$Port = "",

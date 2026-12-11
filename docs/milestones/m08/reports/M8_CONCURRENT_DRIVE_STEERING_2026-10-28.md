@@ -30,10 +30,10 @@ Normal PS2 driving requires the 4 traction motors and 2 steering actuators to be
 ## Static checks (run in PowerShell at repository root)
 
 ```powershell
-python tools/verify_m8_concurrent_drive_steer.py
-python tools/verify_m8_s00_capture.py
-python tools/verify_ps2_restore.py
-python tools/test_s16_reassembly_geometry.py
+python tools/verify/verify_m8_concurrent_drive_steer.py
+python tools/verify/verify_m8_s00_capture.py
+python tools/verify/verify_ps2_restore.py
+python tests/host/test_s16_reassembly_geometry.py
 ```
 
 Next run CubeIDE **Debug Build**; do not regenerate from the currently divergent .ioc file. Build success verifies only compilation, not physical safety.
@@ -44,7 +44,7 @@ Next run CubeIDE **Debug Build**; do not regenerate from the currently divergent
 2. Secure the chassis on a rated stand with all wheels clear of the ground and no person within actuator sweep. Start each test with neutral inputs and no motor motion. Hold START 1.5 s then release, return to neutral and let the steering neutral rearm settle.
 3. Test separately: low LY wheel drive alone; low-angle D-pad/RX steering alone. Observe correct direction, limits, stops and no uncontrolled motion. Then test low LY **while** D-pad or RX is held briefly, return steering input to neutral **while keeping LY**, then release LY. Expected: traction continues after steering releases; steering can move while traction is commanded. Repeat with one controlled direction reversal only after neutral. Do **not** test L1/L2 or SELECT concurrently.
 4. Only after manual combo is verified, check R1/R2 with a low LY input, under the same suspended conditions, away from endpoints. Observe both axes' AS5600 position, PWM and timeout/limit behavior; do not run into physical NC on an unvalidated coast distance.
-5. Disarm with a fresh START press, release all inputs, wait for all motion to stop. Collect one M8-S00 TXT via `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture_m8_s00.ps1` then a **short USER press**, without resetting MCU first. Send entire file.
+5. Disarm with a fresh START press, release all inputs, wait for all motion to stop. Collect one M8-S00 TXT via `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\capture_m8_s00.ps1` then a **short USER press**, without resetting MCU first. Send entire file.
 6. Ground-load validation is a separate stage after stand tests, with a clear test zone, proven independent motor cutoff and restrained low-speed operation; no full-speed racing or uncontrolled turn in this phase.
 
 M8-S00 and concurrent control remain **UNVERIFIED** until the rebuilt image and staged actual motor tests pass.

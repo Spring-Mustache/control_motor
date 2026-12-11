@@ -53,7 +53,7 @@ Nếu Git báo xung đột hoặc sẽ ghi đè file, giữ nguyên và xử lý
 1. Cố định xe trên giá đang dùng, để bánh dẫn động không chạm đất; giữ PS2 kết nối và thao tác STOP hiện có trong tầm sử dụng. Không phát lệnh chạy bánh ở lượt hiệu chỉnh đầu. **Không yêu cầu thử tắt nguồn motor.**
 2. Mở bộ thu trước khi phát lệnh:
 
-        powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
 
 3. Cho xe thực hiện Voice CENTER đã kiểm chứng. Chờ tới khi báo H2B1 profile1/state3/active1 và motor đã yên. Trong vùng yên PWM0/everApplied0 là bình thường; chưa có bằng chứng cấp lực giữ.
 4. Tạo nhiễu nhẹ, từ từ ở phần lốp có thể tiếp cận trên giá để có độ lệch góc rồi nhả. Tránh thanh liên kết, bánh răng và vùng kẹp; không nắm trục motor hoặc cố ghì cơ cấu không nhúc nhích. Cả hai vòng HOLD luôn hoạt động; có thể quan sát phản ứng từng bên trong cùng một phiên. Nếu cơ cấu không cho dịch chuyển nhẹ, không tăng lực để ép.

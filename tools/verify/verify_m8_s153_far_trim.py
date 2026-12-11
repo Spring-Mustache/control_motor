@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 src=(root/"Core/Src/main.c").read_text(encoding="utf8")
 head=(root/"Core/Inc/steer_s153_far_trim.h").read_text(encoding="utf8")
 b=src.index("    else if(steer_s153_trim_only_latched!=0U)")

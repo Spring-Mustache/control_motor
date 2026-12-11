@@ -6,7 +6,7 @@ NOT proof that physical peakGap will be <= 100permille.
 """
 from pathlib import Path
 import tempfile,subprocess,shutil
-R=Path(__file__).resolve().parents[1]
+R=Path(__file__).resolve().parents[2]
 source=(R/"Core/Src/main.c").read_text(encoding="utf-8")
 workflow=(R/".github/workflows/context-handoff-release.yml").read_text(encoding="utf-8")
 def extract(sig):

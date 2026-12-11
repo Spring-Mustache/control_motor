@@ -41,7 +41,7 @@ git rev-parse HEAD
 Không reset/clean hoặc ghi đè .settings/startup đang sửa. CubeIDE Refresh → Clean Build → Debug/Flash → Resume F8. Không kích biến Live Expressions.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
 ```
 
 Trên giá đang dùng, mở collector trước CENTER; tác động nhẹ rồi thả trong hành trình, quan sát phản ứng, kết thúc bằng STOP. Không cần lặp H1/H2-B0 hoặc phép thử ngắt nguồn đã bị loại. Log source mới không được FAULT5 chỉ vì sai số vượt32RAW khi hình học/cảm biến vẫn hợp lệ. State6/active1 vẫn là nghỉ có giữ goal;retryCount tăng sau hồi đủ ngân sách. STOP vẫn hủy phiên hoàn toàn.

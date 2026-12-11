@@ -103,7 +103,7 @@ M10 chỉ được đọc dữ liệu trạng thái khi đã định nghĩa ngu�
 
 **Tiếp theo:** audit code/linker/cache/PHY, chốt sơ đồ test Ethernet-only, lập bản thay đổi M10-S01 riêng. Chỉ tiến hành bước flash/đấu nối sau khi phần cứng và điều kiện an toàn đã xác định.
 
-**Nguồn tham khảo:** `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md`, `docs/M9_SESSION_HANDOFF_2026_11_11.md`, `control_motor.ioc`, `Core/Src/main.c`, UM1974.
+**Nguồn tham khảo:** `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md`, `docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md`, `control_motor.ioc`, `Core/Src/main.c`, UM1974.
 
 ## 9. Xác nhận phần cứng của người vận hành — 13/11/2026
 
@@ -162,12 +162,12 @@ Thành phần dự kiến cùng một commit:
 - \`Core/Inc/m10_eth_bringup.h\`, \`Core/Src/m10_eth_bringup.c\`: driver dùng HAL ETH polling; đọc link PHY0/LAN8742A, cấu hình MAC tốc độ/duplex theo PHY, không phát lệnh motor. Xử lý tối đa 1 frame mỗi lượt, không dùng heap; MDIO timeout ngắn 2ms, TX timeout 2ms và khóa reuse TX buffer khi lỗi timeout.
 - \`STM32F767ZITX_FLASH.ld\`: tách SRAM2 16 KiB \`0x2007C000\` làm \`ETHRAM\`, descriptors/rx/tx đặt ở đó; hạ vùng RAM chung từ 512K xuống 496K. \`M10_ETH_ConfigMPU\` đánh dấu SRAM2 noncacheable trước \`MX_ETH_Init\`, chống incoherence ETH DMA trên Cortex-M7.
 - \`Core/Src/main.c\`: chỉ thêm MPU before ETH, init/poll dịch vụ M10, MAC mới; không sửa control motor/owner/STOP/NC/PWM.
-- \`tools/test_m10_eth_protocol.c\`: native C tests ARP, ping, UDP echo, checksum, wrong-port/wrong-IP/malformed; chạy ở GitHub Actions.
-- \`tools/m10_udp_echo_test.ps1\`: phép thử UDP Windows PS5.1 (read-only, không chỉnh network adapter).
+- \`tests/host/test_m10_eth_protocol.c\`: native C tests ARP, ping, UDP echo, checksum, wrong-port/wrong-IP/malformed; chạy ở GitHub Actions.
+- \`tools/capture/m10_udp_echo_test.ps1\`: phép thử UDP Windows PS5.1 (read-only, không chỉnh network adapter).
 
 **Điều kiện kỹ thuật:** HOST test và ARM compile/link ở exact SHA CI sau commit. STM32 **chưa flashed**, Windows ping/UDP echo **chưa thử** cho đến khi người vận hành lưu lại firmware M9, cấp nguồn Nucleo riêng, ngắt nguồn motor/actuator và theo hướng dẫn đã duyệt. Đặc biệt link Up/100 Mbps mới là trạng thái ở Windows và chưa chứng minh ETH DMA/PHY STM32 đang hoạt động.
 
-**Windows sau khi flash M10 và bảo đảm an toàn:** \`ping.exe -n 4 192.168.10.20\`, kiểm ARP \`Get-NetNeighbor -InterfaceAlias 'Ethernet 2' -AddressFamily IPv4\`, và \`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\m10_udp_echo_test.ps1\` ở root repo. Cả ping và UDP phải PASS mới coi M10-S01 trao đổi gói tin thành công. Nếu ping fail phân biệt PHY, MAC/DMA/MPU, ARP và ICMP; không tăng PWM.
+**Windows sau khi flash M10 và bảo đảm an toàn:** \`ping.exe -n 4 192.168.10.20\`, kiểm ARP \`Get-NetNeighbor -InterfaceAlias 'Ethernet 2' -AddressFamily IPv4\`, và \`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\capture\m10_udp_echo_test.ps1\` ở root repo. Cả ping và UDP phải PASS mới coi M10-S01 trao đổi gói tin thành công. Nếu ping fail phân biệt PHY, MAC/DMA/MPU, ARP và ICMP; không tăng PWM.
 
 ## 14. Review PHY MDIO và CI firmware M10
 
@@ -221,4 +221,4 @@ Source ZIP chứa mã được Git theo dõi tại exact SHA, gồm `Core/`, `Dr
 
 ## 18. M10 CUBEMX-SAFE PATCH — SOURCE ONLY (13/11/2026)
 
-Sau 9 bước cấu hình CubeMX ở mục 17, người vận hành đã cho phép sửa **source M10**. MPU/MAC và lời gọi M9 ngoài USER CODE đã chuyển vào USER CODE; Ethernet application files được chuyển sang Services; `.ioc` M10 có backup ON/delete OFF/latest FW OFF, giữ STM32Cube FW_F7 V1.17.4; linker được lưu bản riêng và CI có guard kiểm tra. Chi tiết [M10 CubeMX-safe patch](M10_CUBEMX_SAFE_PATCH_2026_11_13.md). **Chưa Generate Code/flash/hardware PASS**. Chỉ công bố HOST/ARM sau exact-SHA CI.
+Sau 9 bước cấu hình CubeMX ở mục 17, người vận hành đã cho phép sửa **source M10**. MPU/MAC và lời gọi M9 ngoài USER CODE đã chuyển vào USER CODE; Ethernet application files được chuyển sang Services; `.ioc` M10 có backup ON/delete OFF/latest FW OFF, giữ STM32Cube FW_F7 V1.17.4; linker được lưu bản riêng và CI có guard kiểm tra. Chi tiết [M10 CubeMX-safe patch](reports/M10_CUBEMX_SAFE_PATCH_2026_11_13.md). **Chưa Generate Code/flash/hardware PASS**. Chỉ công bố HOST/ARM sau exact-SHA CI.

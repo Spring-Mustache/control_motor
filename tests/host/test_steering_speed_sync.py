@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Host test the EXACT Steering_SyncApply C function extracted from main.c.
 
-Usage: python tools/test_steering_speed_sync.py
+Usage: python tests/host/test_steering_speed_sync.py
 Needs a host C99 compiler (cc/gcc/clang). Does not test HAL, interrupts,
 AS5600 I2C communication, motor driver, safety circuit or STM32 flash.
 """
@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import shutil
 import subprocess
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 source = (root / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
 start = source.index("static void Steering_SyncApply(uint32_t now")
 end = source.index("static void Steering_ManualUpdate(void)", start)

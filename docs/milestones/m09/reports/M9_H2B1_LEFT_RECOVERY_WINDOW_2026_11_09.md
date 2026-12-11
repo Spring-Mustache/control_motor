@@ -41,7 +41,7 @@ git rev-parse HEAD
 Giữ .settings/startup và log đang có;không reset/clean. CubeIDE Refresh ->Clean Build ->Flash ->Resume F8. Không kích Live Expressions hoặc đổi biến trở driver.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\capture\capture_m9_h2b1_hold.ps1" -TimeoutSeconds 300 -MaxEvents 100 -UntilStopped -OutputDirectory ".\logs"
 ```
 
 Trên giá đang dùng,mở collector trước CENTER,không phát lệnh chạy bánh. Đẩy nhẹ LEFT rồi thả,quan sát motor có kéo đĩa về và có rung/giật/đảo chiều bất thường không;dùng STOP kết thúc. Không ghì cơ cấu hoặc halt/step CPU lúc cấp lực. Không yêu cầu phép thử ngắt nguồn đã bị USER loại. Gửi TXT và quan sát;không cần đo dòng để báo kết quả lượt này,nhưng nghiệm thu dòng/nhiệt vẫn chưa có.

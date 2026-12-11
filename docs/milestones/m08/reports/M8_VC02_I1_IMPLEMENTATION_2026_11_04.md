@@ -24,8 +24,8 @@ Các biến trên chỉ được cân nhắc thay đổi khi đã có CubeIDE Bu
 
 ## Xác minh & cổng nghiệm thu
 
-- tools/verify_m8_vc02_i1.py: biên dịch thật Core/Src/vc02.c với stub HAL, kiểm tra A4/A7, tốc độ, B0/B9, D0 XX hợp lệ/sai, F0, FF, plus pure-C voice_s154_route.h và các chốt source.
-- tools/verify_m8_vc02_command_core.py: trích xuất/biên dịch **hàm C thực** Voice_ResetPendingCommand, Voice_SetMovement/Turn/Angle/Straight, Voice_S154StageSteerAngle, Voice_FinalizeCommand, VC02_M2_ProcessEvent trong môi trường HOST stub. Kiểm thử forward+TIME, B0 CENTER, turn+30/45 không TIME, overlap wheel READY+steer, C5 speed độc lập, A4/A7, STOP, CLEAR, duplicate/conflict/invalid.
+- tools/verify/verify_m8_vc02_i1.py: biên dịch thật Core/Src/vc02.c với stub HAL, kiểm tra A4/A7, tốc độ, B0/B9, D0 XX hợp lệ/sai, F0, FF, plus pure-C voice_s154_route.h và các chốt source.
+- tools/verify/verify_m8_vc02_command_core.py: trích xuất/biên dịch **hàm C thực** Voice_ResetPendingCommand, Voice_SetMovement/Turn/Angle/Straight, Voice_S154StageSteerAngle, Voice_FinalizeCommand, VC02_M2_ProcessEvent trong môi trường HOST stub. Kiểm thử forward+TIME, B0 CENTER, turn+30/45 không TIME, overlap wheel READY+steer, C5 speed độc lập, A4/A7, STOP, CLEAR, duplicate/conflict/invalid.
 - GitHub Actions chạy cả hai test cùng verifiers M8 cũ. Chưa chứng minh full STM32 MCU build/flash, ISR timing, actual GPIO/CCR, NC thời gian thực, hay khoảng trôi vật lý.
 - Người dùng thử với **nguồn động lực 6 motor bị ngắt**, nạp firmware STM32 sau Build, kiểm tra VC02 raw UART LastEvent và lệnh nguồn. Khi đã có cắt nguồn độc lập, NC và giới hạn điện/cơ được kiểm tra, mới mở từng tính năng có giám sát và làm A/B.
 - M8-S15.4 **chưa thực hiện bộ điều khiển chung T cho hai target**: đó là milestone SAU khi lệnh/route độc lập được xác nhận hoạt động. S15.3 manual f2137556 giữ nguyên, không đưa LEFT pacing trở lại. S15.5 Ackermann thực vẫn hoãn.
