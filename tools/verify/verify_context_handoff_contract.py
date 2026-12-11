@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 SPEC = REPO / "docs" / "CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md"
 HANDOFF = REPO / "CONTEXT_HANDOFF.md"
 ROADMAP = REPO / "docs" / "PROJECT_MILESTONES.md"
@@ -37,7 +37,7 @@ def updated_code(path: str) -> bool:
         return True
     if p.suffix.lower() in {".ioc", ".ld"}:
         return True
-    if path.startswith("tools/") and p.suffix.lower() in {".py", ".c", ".h"}:
+    if path.startswith(("tools/", "tests/")) and p.suffix.lower() in {".py", ".c", ".h"}:
         return p.name not in {"build_context_release.py", "verify_context_handoff_contract.py"}
     return False
 
@@ -63,7 +63,7 @@ def check_structure() -> list[str]:
             errors.append("missing required END OF CONTEXT HANDOFF footer")
         for i in range(17):
             m = re.search(
-                r"^##\s+" + str(i) + r"\.\s+.*$\n(.*?)(?=^##\s+\d+\.|\Z)",
+                r"^##[ \t]+" + str(i) + r"\.[ \t]+[^\n]*\n(.*?)(?=^##[ \t]+\d+\.|\Z)",
                 content, re.MULTILINE | re.DOTALL,
             )
             if m is None or not m.group(1).strip():

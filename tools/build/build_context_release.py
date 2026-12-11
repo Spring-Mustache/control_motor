@@ -71,12 +71,12 @@ def main() -> None:
 ## Tài liệu để B kiểm tra theo thứ tự
 
 1. File này: `RELEASE_STATUS.md` (SHA hiện hành và các thay đổi gần nhất).
-2. `CONTEXT_HANDOFF.md` (hồ sơ lịch sử A→B, **không tự cập nhật từ chat**).
-3. `docs/CHAT_B_START_PROMPT.md` (lời nhắn khởi đầu cho hội thoại mới).
-4. `docs/PROJECT_MILESTONES.md` (roadmap tích lũy; ưu tiên mục ghi ngày mới nhất, bảng mở đầu có thể cũ).
-5. `docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md` (bản gốc nguyên văn 386 dòng, không thay chữ; yêu cầu cho TỪNG lần bàn giao).
-6. `docs/CONTEXT_RELEASE_POLICY.md` (nguyên tắc cập nhật trạng thái và phát hành tự động).
-7. Tài liệu kỹ thuật `docs/M8_*.md`, `docs/M7_*.md` và mã nguồn tại SHA này khi quyết định cách sửa.
+2. Khi kết nối GitHub, đối chiếu `docs/PROJECT_CURRENT.md` và `docs/HARDWARE_CURRENT.md` tại HEAD thực tế của main.
+3. `docs/CHAT_B_START_PROMPT.md` và `CONTEXT_HANDOFF.md` đủ 17 mục.
+4. `docs/PROJECT_MILESTONES.md` và hồ sơ từng mốc trong `docs/milestones/`.
+5. `docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md`, đặc tả bàn giao nguyên văn 386 dòng.
+6. `docs/CONTEXT_RELEASE_POLICY.md`, chính sách cập nhật và phát hành tùy chọn.
+7. Source, IOC và bằng chứng tại SHA của milestone đang làm.
 8. Log CSV/TXT chỉ khi đã commit công khai có chủ ý hoặc người dùng cung cấp lại; **không mặc định** có log thử xe trong gói.
 
 ## Trình tự tiếp quản
@@ -89,27 +89,33 @@ def main() -> None:
     status_file = output / "RELEASE_STATUS.md"
     status_file.write_text(status, encoding="utf-8")
     zip_file = output / f"context-handoff-{sha[:12]}.zip"
-    include = [handoff, original_spec, root / "docs" / "PROJECT_MILESTONES.md", root / "docs" / "CONTEXT_RELEASE_POLICY.md", root / "docs" / "CHAT_B_START_PROMPT.md", root / "tools" / "verify_context_handoff_contract.py"]
-    include += sorted((root / "docs").glob("M7_*.md"))
-    include += sorted((root / "docs").glob("M8_*.md"))
-    include += sorted((root / "tools").glob("verify_m8_*.py"))
-    include += sorted((root / "tools").glob("test_m8_s*.c"))
-    seen: set[str] = set()
+    tracked = set(git("ls-tree", "-r", "--name-only", sha).splitlines())
+    required = {
+        "README.md",
+        "CONTEXT_HANDOFF.md",
+        "docs/PROJECT_CURRENT.md",
+        "docs/HARDWARE_CURRENT.md",
+        "docs/PROJECT_MILESTONES.md",
+        "docs/CHAT_B_START_PROMPT.md",
+        "docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md",
+        "docs/CONTEXT_RELEASE_POLICY.md",
+        "tools/verify/verify_context_handoff_contract.py",
+    }
+    missing = required - tracked
+    if missing:
+        raise SystemExit(f"Missing committed handoff inputs: {sorted(missing)}")
+    milestone_docs = {path for path in tracked if path.startswith("docs/milestones/")}
+    include = sorted(required | milestone_docs)
     with zipfile.ZipFile(zip_file, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         archive.writestr("RELEASE_STATUS.md", status)
-        for path in include:
-            if not path.is_file():
-                continue
-            rel = path.relative_to(root).as_posix()
-            if rel in seen:
-                continue
-            seen.add(rel)
-            archive.write(path, rel)
+        for rel in include:
+            blob = subprocess.check_output(["git", "show", f"{sha}:{rel}"])
+            archive.writestr(rel, blob)
     print(f"COMMIT={sha}")
     print(f"BRANCH={branch}")
     print(f"STATUS={status_file}")
     print(f"ASSET={zip_file}")
-    print(f"FILES={len(seen) + 1}")
+    print(f"FILES={len(include) + 1}")
 
 
 if __name__ == "__main__":

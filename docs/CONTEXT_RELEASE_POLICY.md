@@ -30,7 +30,7 @@ Chuyển giao dự án `Spring-Mustache/control_motor` giữa nhiều hội tho�
 
 **Mỗi khi có phiên bản code mới:** phải áp dụng NGUYÊN VĂN đặc tả gốc để rà soát các nguồn còn truy cập được, tạo/cập nhật hồ sơ `CONTEXT_HANDOFF.md` **đủ 17 mục 0–16, không bỏ hoặc viết gọn thông tin có giá trị để tiếp tục**, cập nhật `docs/PROJECT_MILESTONES.md`, rồi mới commit/push cùng code. Phân biệt thông tin mới từ chat, nguồn thực sự đọc được và phần chưa kiểm chứng. Khi lịch sử chat bị rút gọn, ghi rõ thay vì tự dựng.
 
-GitHub Actions thực thi `tools/verify_context_handoff_contract.py` trước khi tạo Release:
+GitHub Actions thực thi `tools/verify/verify_context_handoff_contract.py` trước khi tạo Release:
 - Kiểm tra văn bản gốc còn **đúng từng byte** và hồ sơ có các mục 0–16 cùng dòng kết thúc bắt buộc.
 - Nếu lần push có thay đổi mã firmware/source/scripts, **bắt buộc** có cả `CONTEXT_HANDOFF.md` và `docs/PROJECT_MILESTONES.md` thay đổi trong lần push; nếu thiếu thì job **FAIL, không phát hành Release**. Đây là kiểm soát tự động để tránh bàn giao file cũ như file mới.
 - Kiểm tra máy không thể tự chứng minh tất cả 17 mục đã đủ ý nghĩa/đúng sự thật. Người cập nhật/AI có quyền truy cập nguồn phải thực sự làm đủ theo văn bản nguyên gốc; GitHub Actions **không thể tự đọc hội thoại ChatGPT, hồi phục lịch sử đã mất hoặc tự viết trung thực nội dung chỉ có trong chat**.

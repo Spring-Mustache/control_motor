@@ -3,7 +3,7 @@
 import base64
 import unittest
 
-from verify_project_current import (
+from tools.verify.verify_project_current import (
     GuardError, check_bootstrap, parse_status, verify_status,
 )
 
@@ -29,6 +29,7 @@ def fake_api(endpoint):
     if endpoint.startswith("compare/"):
         return {"status": "ahead", "behind_by": 0}
     if endpoint.startswith("contents/"):
+        assert endpoint == f"contents/docs/M9_SESSION_HANDOFF_2026_11_11.md?ref={M9}"
         return {
             "encoding": "base64",
             "content": base64.b64encode(
@@ -87,14 +88,15 @@ class ProjectCurrentTest(unittest.TestCase):
         with self.assertRaisesRegex(GuardError, "obsolete M7 branch"):
             check_bootstrap(
                 "Read docs/PROJECT_CURRENT.md "
+                "and docs/HARDWARE_CURRENT.md "
                 "feature/m7-s15-ps2-controls-restoration-staged",
                 "Read docs/PROJECT_CURRENT.md",
             )
 
     def test_new_main_bootstrap_passes(self):
         check_bootstrap(
-            "Read docs/PROJECT_CURRENT.md before determining milestone",
-            "Read docs/PROJECT_CURRENT.md and verify the active branch HEAD",
+            "Read docs/PROJECT_CURRENT.md and docs/HARDWARE_CURRENT.md first",
+            "Read docs/PROJECT_CURRENT.md and docs/HARDWARE_CURRENT.md on main",
         )
 
 

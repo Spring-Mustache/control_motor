@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class GuardError(Exception):
@@ -91,6 +91,8 @@ def check_bootstrap(readme: str, prompt: str) -> None:
     for name, content in (("README.md", readme), ("CHAT_B_START_PROMPT.md", prompt)):
         if "docs/PROJECT_CURRENT.md" not in content:
             raise GuardError(f"{name} does not link to canonical status")
+        if "docs/HARDWARE_CURRENT.md" not in content:
+            raise GuardError(f"{name} does not link to canonical hardware")
         if stale in content:
             raise GuardError(f"{name} still pins obsolete M7 branch")
 
@@ -114,8 +116,7 @@ def verify_status(content: str, get_json) -> dict[str, str]:
         raise GuardError("Firmware baseline comparison reports divergence")
 
     path = urllib.parse.quote(status["handoff"], safe="/")
-    query = urllib.parse.quote(branch, safe="")
-    payload = get_json(f"contents/{path}?ref={query}")
+    payload = get_json(f"contents/{path}?ref={head}")
     if payload.get("encoding") != "base64" or not payload.get("content"):
         raise GuardError("Cannot read designated handoff from active branch")
     try:

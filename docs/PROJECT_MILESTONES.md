@@ -1,5 +1,18 @@
 # Milestones — Xe tăng cướp bóng (STM32F767ZI)
 
+## Hồ sơ theo milestone
+
+| Mốc | Điểm vào |
+|---|---|
+| M0–M4' | Nền tảng bo, tay cầm và nhận lệnh giọng nói. [Bảng lịch sử](https://github.com/Spring-Mustache/control_motor/blob/19dbe564329e8a8badb18cf46c9ea07c3751624f/docs/PROJECT_MILESTONES.md#trạng-thái-các-milestone) |
+| M6 | [Điều khiển tốc độ bánh và RAM log](milestones/m06/README.md) |
+| M7 | [Giới hạn hành trình, phản hồi góc và PS2](milestones/m07/README.md) |
+| M8 | [Phối hợp truyền động, đánh lái và Voice Rotate](milestones/m08/README.md) |
+| M9 | [Profile 4, lịch sử lỗi, kết quả và việc còn mở](milestones/m09/README.md) |
+| M10 | [Hồ sơ Ethernet trên nhánh M10](https://github.com/Spring-Mustache/control_motor/tree/feature/m10-ethernet-windows-ubuntu/docs/milestones/m10) · [HEAD và điểm dừng trên main](PROJECT_CURRENT.md) |
+
+Đọc [phần cứng dùng chung](HARDWARE_CURRENT.md) khi tiếp quản bất kỳ milestone nào. Các mục dưới đây ghi lịch sử và kết quả theo từng thời điểm.
+
 > **TRẠNG THÁI HIỆN HÀNH 13/11/2026 (ưu tiên hơn nội dung lịch sử bên dưới).** File canonical trên nhánh main là [docs/PROJECT_CURRENT.md](PROJECT_CURRENT.md). Mốc được chỉ định khi rà soát: **M9 — Steering Active Position Hold**, nhánh feature/m9-steering-active-position-hold, HEAD kiểm tra 7fd8ab82552efb59de12d12e6960eaeda8149d16, firmware Profile 4 b1c1e9c4d8f7d191b21123a328ee1dea550595da. Kết quả chống ngoại lực và giảm hunting ngày 11/11 là USER-REPORTED, chưa có dữ liệu lực/dòng/nhiệt định lượng. Không lấy SHA hoặc milestone 31/10 trong bản snapshot main làm hiện hành. Mỗi phiên mới xác minh lại GitHub và đọc hồ sơ tại HEAD nhánh được chỉ định; không mặc định M9 mãi mãi.
 
 **Cập nhật lịch sử (không phải trạng thái hiện hành):** 2026-10-17  

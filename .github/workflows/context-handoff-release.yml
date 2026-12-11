@@ -38,7 +38,7 @@ jobs:
         env:
           HANDOFF_BEFORE: ${{ github.event.before }}
         run: |
-          python3 tools/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
+          python3 tools/verify/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
 
   publish-optional:
     name: Publish only on explicit manual request
@@ -56,7 +56,7 @@ jobs:
           persist-credentials: false
 
       - name: Build source-grounded context bundle
-        run: python3 tools/build_context_release.py --output dist/context-release
+        run: python3 tools/build/build_context_release.py --output dist/context-release
 
       - name: Publish SHA-matched prerelease without overwriting history
         env:
