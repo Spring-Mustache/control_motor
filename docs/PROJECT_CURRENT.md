@@ -10,6 +10,14 @@ Các phiên ChatGPT mới phải đọc tệp này để tìm nhánh phát tri�
 
 **Không được coi nhánh, SHA hoặc milestone ghi trong tệp này là bất biến.**
 
+### Hồ sơ phần cứng toàn cục — 11/12/2026
+
+**Bắt buộc đọc [docs/HARDWARE_CURRENT.md trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md)** khi tiếp quản hoặc cải tiến bất kỳ milestone nào, kể cả M6/M7/M8/M9. Đây là nguồn chuẩn duy nhất cho cấu hình và quy hoạch phần cứng chung, độc lập với nhánh/milestone; mọi cập nhật phần cứng chung ghi tại đây trên main.
+
+Khi làm milestone cũ, đọc thêm IOC/source và tài liệu lịch sử tại SHA mục tiêu; phân biệt hardware thực tế, cấu hình firmware và đề xuất chưa triển khai. Không tự áp pin mới hoặc merge main vào nhánh cũ. Không duy trì bản pin map chung song song trong từng milestone. Snapshot phục vụ tái lập giữ nguyên theo commit.
+
+Ngày 11/12/2026: bản quy hoạch 16 GPIO mở rộng, LiDAR/IMU/đo pin/HMI/CAN/RTK được chuyển về hồ sơ toàn cục. Chỉ thay Markdown. HEAD M10 tại lần cập nhật điều hướng: `e2c26b623531b3b79953a04c0b4675f177116ee2` (docs-only; source baseline `adb381c8` không đổi). CI exact SHA cần kiểm lại; đây không phải chuyển milestone, Generate Code, flash hoặc hardware PASS. Các mốc 13/11 ở dưới là lịch sử.
+
 ## 2. Trạng thái được ghi nhận
 
 Ngày đối chiếu: **13/11/2026**
@@ -101,11 +109,11 @@ Không tự sửa thuật toán M9 chỉ vì gặp ghi chú lỗi thuộc các p
 Khi người dùng yêu cầu "bắt đầu" hoặc "tiếp tục dự án":
 
 1. Đọc chỉ thị mới nhất của người dùng.
-2. Đọc tệp `docs/PROJECT_CURRENT.md` từ nhánh `main`.
+2. Đọc tệp `docs/PROJECT_CURRENT.md` và `docs/HARDWARE_CURRENT.md` từ nhánh `main` tại HEAD thực tế, kể cả khi yêu cầu cải tiến milestone cũ.
 3. Liệt kê và kiểm tra các nhánh liên quan, commit và lịch sử cập nhật trên GitHub.
 4. Đối chiếu nhánh được chỉ định ở đây với các chỉ thị và hồ sơ mới nhất.
 5. Nếu nhất quán, lấy HEAD SHA hiện tại của nhánh được chỉ định.
-6. Đọc source và hồ sơ tại đúng SHA đó:
+6. Đọc source và hồ sơ tại đúng SHA đó; đối chiếu IOC với hồ sơ phần cứng toàn cục trên main, không mặc định các quy hoạch đã được triển khai:
    - `CONTEXT_HANDOFF.md`, đủ 17 mục (0–16).
    - `docs/PROJECT_MILESTONES.md`.
    - `docs/CHAT_B_START_PROMPT.md`.
