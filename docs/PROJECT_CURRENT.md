@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500` (docs only) |
+| HEAD nhánh đã xác minh | `dc58ee8357e379571f1f85bf9ff4847ab7d8a29a` (IOC + guard + docs) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — S03.2:** Người vận hành chốt M11 trên M10 kế thừa M9 Profile 4, giữ AS5600, hoãn Koyo TRD-NA720NWF5M/MCU UART/PCB. M11 clone riêng sạch `D:\STM32 task\control_motor_M11` ở `eaf62bb`; giữ nguyên local M10 dirty. M11 HEAD `dc58ee8357e379571f1f85bf9ff4847ab7d8a29a` đồng bộ IOC I2C1/2 Standard 0xB0420F13 với source, guard Timing và Services Debug/Release; không đổi firmware C, pin, linker, M9/M10. CI eaf62bb cả hai run 49877014591/49877014496 PASS; CI bản vá chưa kết luận. Bước tiếp theo kiểm CI rồi ff-only M11, mở CubeMX kiểm Timing thực tế trước USART2/Generate Code, rà diff/guard/build; chưa flash/đấu dây. Các ghi chú cũ dưới đây là snapshot lịch sử.
+
 
 **Cập nhật bổ sung 17/12/2026:** 7/7 mục thao tác S03.1 đã USER-REPORTED PASS: USB receipt, timeout xóa số, recovery, LIVE isolation, Wi-Fi off, bốn mức sáng và giữ 50% sau reboot, boot LIVE. Chưa có exact flash/font, đo timeout, Wi-Fi NVS và font/Back riêng; chưa đóng nghiệm thu tổng thể. CI exact source `33962c17` cả hai workflow PASS (host, ESP32 target, ARM build; Release skipped). HEAD docs-only `eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500`, [acceptance cập nhật](https://github.com/Spring-Mustache/control_motor/blob/eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500/docs/milestones/m11/M11_ACCEPTANCE.md); CI của HEAD docs-only chưa có run tại lần kiểm tra đầu tiên. Bước kế tiếp S03.2 audit chỉ đọc USART2/IOC, bảo toàn M9/M10, chưa Generate Code/flash/đấu UART hoặc cấp motor. Các ghi chú S03.1 bên dưới là snapshot trước xác nhận này.
 
