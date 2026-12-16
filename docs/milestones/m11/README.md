@@ -1,5 +1,7 @@
 # M11 — Smart HMI & AI Integration
 
+**17/12/2026 — S03.1, kết quả bổ sung:** Người vận hành xác nhận qua chat trên HMI được thử theo hướng dẫn V1.5.1: USB TEST nhận dữ liệu; Ctrl+C làm số liệu động thành `--` và báo mất kết nối; chạy lại tự phục hồi; chuyển LIVE khi USB vẫn gửi làm số thử biến mất; Wi-Fi tắt vẫn nhận USB; bốn mức sáng thay đổi và mức 50% giữ sau rút/cắm USB; reboot mặc định LIVE. 7/7 checklist thao tác USER-REPORTED PASS, không có log đo thời gian, exact flash SHA/font hoặc bằng chứng độc lập; Wi-Fi NVS qua reboot và font/Back chưa được xác nhận riêng. CI source `33962c1717effb9c1c2f6ef9dc38c53084046bcc` đúng nhánh M11: [HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658971) host C/C++, Windows PowerShell, ESP32-S3 Arduino 3.3.12 target build PASS; [hồi quy](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658759) host/ARM build và handoff PASS, Release skipped. Có thể tiếp tục S03.2 audit chỉ đọc; chưa đóng nghiệm thu toàn bộ S03.1, chưa Generate Code, flash STM32, đấu UART hay cấp motor. Không thay source firmware. M10 còn mở.
+
 Được người vận hành duyệt trong phiên 16–17/12/2026. Nhánh `feature/m11-esp32-hmi-ai`; nền STM32 M10 `b66badd37c6ae302acec0e03c502b4129b79d082`; source HMI V1.5.1 nhập nguyên byte. M10 Ethernet còn mở, M9 bất biến.
 
 - [Trạng thái canonical trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md)

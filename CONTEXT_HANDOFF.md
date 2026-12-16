@@ -240,6 +240,9 @@ B update 2026-10-31: source HEAD c9f3032 confirmed on Windows, user reports Cube
 
 ## 1. Đọc mục này để tiếp tục ngay
 
+**17/12/2026 — S03.1, kết quả bổ sung:** Người vận hành xác nhận qua chat trên HMI được thử theo hướng dẫn V1.5.1: USB TEST nhận dữ liệu; Ctrl+C làm số liệu động thành `--` và báo mất kết nối; chạy lại tự phục hồi; chuyển LIVE khi USB vẫn gửi làm số thử biến mất; Wi-Fi tắt vẫn nhận USB; bốn mức sáng thay đổi và mức 50% giữ sau rút/cắm USB; reboot mặc định LIVE. 7/7 checklist thao tác USER-REPORTED PASS, không có log đo thời gian, exact flash SHA/font hoặc bằng chứng độc lập; Wi-Fi NVS qua reboot và font/Back chưa được xác nhận riêng. CI source `33962c1717effb9c1c2f6ef9dc38c53084046bcc` đúng nhánh M11: [HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658971) host C/C++, Windows PowerShell, ESP32-S3 Arduino 3.3.12 target build PASS; [hồi quy](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658759) host/ARM build và handoff PASS, Release skipped. Có thể tiếp tục S03.2 audit chỉ đọc; chưa đóng nghiệm thu toàn bộ S03.1, chưa Generate Code, flash STM32, đấu UART hay cấp motor. Không thay source firmware. M10 còn mở.
+
+
 **M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** M11 — Smart HMI & AI Integration, nhánh feature/m11-esp32-hmi-ai; đọc HEAD thực tế và main docs/PROJECT_CURRENT.md, docs/HARDWARE_CURRENT.md trước khi tiếp tục. Điểm dừng S03.1: UI V1.5.1 được người vận hành báo tạm ổn, USB TEST V1.5 nhận dữ liệu; chưa có log exact build V1.5.1 hoặc timeout/phục hồi thực tế. Bước đầu: xác minh CI exact branch/SHA và hoàn tất test USB timeout/reconnect trên V1.5.1; sau đó audit IOC/source, tuyệt đối chưa Generate Code/flash STM32. M10 Ethernet vẫn mở; M9 giữ nguyên. Đọc docs/milestones/m11/README.md và M11_SESSION_HANDOFF_2026_12_16.md.
 
 
