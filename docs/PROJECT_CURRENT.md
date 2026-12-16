@@ -8,13 +8,15 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `dc58ee8357e379571f1f85bf9ff4847ab7d8a29a` (IOC + guard + docs) |
+| HEAD nhánh đã xác minh | `a251053f16267999aa3a835a7190abff72e5bc14` (roadmap correction after IOC + guard) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**S03.2 CI bổ sung:** `dc58ee8` ARM build/link và Windows PASS, context gate FAIL do thiếu roadmap trong cùng commit. Đã bổ sung roadmap ở `a251053f16267999aa3a835a7190abff72e5bc14`; không nới guard, chưa có kết luận CI mới. Chưa Generate Code/flash. HMI run 49883936721 và context run 49883936620 của dc58ee8 cần phân biệt.
 
 **17/12/2026 — S03.2:** Người vận hành chốt M11 trên M10 kế thừa M9 Profile 4, giữ AS5600, hoãn Koyo TRD-NA720NWF5M/MCU UART/PCB. M11 clone riêng sạch `D:\STM32 task\control_motor_M11` ở `eaf62bb`; giữ nguyên local M10 dirty. M11 HEAD `dc58ee8357e379571f1f85bf9ff4847ab7d8a29a` đồng bộ IOC I2C1/2 Standard 0xB0420F13 với source, guard Timing và Services Debug/Release; không đổi firmware C, pin, linker, M9/M10. CI eaf62bb cả hai run 49877014591/49877014496 PASS; CI bản vá chưa kết luận. Bước tiếp theo kiểm CI rồi ff-only M11, mở CubeMX kiểm Timing thực tế trước USART2/Generate Code, rà diff/guard/build; chưa flash/đấu dây. Các ghi chú cũ dưới đây là snapshot lịch sử.
 
