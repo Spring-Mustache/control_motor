@@ -86,6 +86,56 @@ def verify():
         check(assignments == ["0xB0420F13"],
               f"I2C{bus} source timing changed or duplicated: {assignments}")
 
+    # USART3 was user-owned; regeneration drops externs outside USER CODE.
+    irq = read("Core/Src/stm32f7xx_it.c")
+    check("extern UART_HandleTypeDef huart3;" in user_zone(irq, "EV"),
+          "lost USART3 external declaration in USER CODE EV")
+    check(irq.count("extern UART_HandleTypeDef huart3;") == 1 and
+          "HAL_UART_IRQHandler(&huart3);" in user_zone(irq, "1"),
+          "lost or duplicated legacy USART3 handler/declaration")
+
+    # M11 USART2 HMI: preserve the configured pinout and low-priority IT TX.
+    for setting in (
+        "PD5.Signal=USART2_TX",
+        "PD6.Signal=USART2_RX",
+        "PD5.Mode=Asynchronous",
+        "PD6.Mode=Asynchronous",
+        "RCC.USART2Freq_Value=48000000",
+        r"NVIC.USART2_IRQn=true\:15\:0\:true\:false\:true\:true\:true\:true",
+    ):
+        key = setting.split("=", 1)[0] + "="
+        check([line for line in ioc if line.startswith(key)] == [setting],
+              "unexpected or duplicate USART2 IOC setting: " + setting)
+    for statement in (
+        "huart2.Init.BaudRate = 115200;",
+        "huart2.Init.WordLength = UART_WORDLENGTH_8B;",
+        "huart2.Init.StopBits = UART_STOPBITS_1;",
+        "huart2.Init.Parity = UART_PARITY_NONE;",
+        "huart2.Init.Mode = UART_MODE_TX_RX;",
+        "huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;",
+        "huart2.Init.OverSampling = UART_OVERSAMPLING_16;",
+        "MX_USART2_UART_Init();",
+    ):
+        check(main.count(statement) == 1, "USART2 init changed: " + statement)
+    msp = read("Core/Src/stm32f7xx_hal_msp.c")
+    for statement in (
+        "PeriphClkInitStruct.Usart2ClockSelection = RCC_USART2CLKSOURCE_PCLK1;",
+        "GPIO_InitStruct.Pin = TX_manhinh_Pin|RX_manhinh_Pin;",
+        "GPIO_InitStruct.Alternate = GPIO_AF7_USART2;",
+        "HAL_NVIC_SetPriority(USART2_IRQn, 15, 0);",
+        "HAL_NVIC_EnableIRQ(USART2_IRQn);",
+    ):
+        check(msp.count(statement) == 1, "USART2 MSP changed: " + statement)
+    check("HAL_UART_IRQHandler(&huart2);" in irq and
+          irq.count("void USART2_IRQHandler(void)") == 1,
+          "missing or duplicate USART2 IRQ handler")
+    header = read("Core/Inc/main.h")
+    for definition in ("#define TX_manhinh_Pin GPIO_PIN_5",
+                       "#define RX_manhinh_Pin GPIO_PIN_6",
+                       "#define TX_manhinh_GPIO_Port GPIOD",
+                       "#define RX_manhinh_GPIO_Port GPIOD"):
+        check(definition in header, "USART2 pin changed: " + definition)
+
     for module in ("m10_eth_bringup", "m10_eth_protocol"):
         for folder, suffix in (("Services/Src/", ".c"), ("Services/Inc/", ".h")):
             check((R / (folder + module + suffix)).is_file(),
@@ -115,7 +165,7 @@ def verify():
               name + " missing Services include path")
     check("STM32F767ZITX_FLASH.ld" in project,
           "CubeIDE might not be using the expected FLASH linker")
-    print("PASS: CubeMX-safe M10 code, MAC/MPU, M9 safety hook, legacy I2C IOC/source, Debug/Release Services and linker")
+    print("PASS: CubeMX-safe M10 code, MAC/MPU, M9 safety hook, legacy I2C IOC/source, USART3/USART2, Debug/Release Services and linker")
 
 
 if __name__ == "__main__":

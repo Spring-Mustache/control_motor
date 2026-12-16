@@ -161,6 +161,10 @@ void M9B1_PulseTick(void);
 #define TCK_GPIO_Port GPIOA
 #define encoder_A_ld_Pin GPIO_PIN_15
 #define encoder_A_ld_GPIO_Port GPIOA
+#define TX_manhinh_Pin GPIO_PIN_5
+#define TX_manhinh_GPIO_Port GPIOD
+#define RX_manhinh_Pin GPIO_PIN_6
+#define RX_manhinh_GPIO_Port GPIOD
 #define RMII_TX_EN_Pin GPIO_PIN_11
 #define RMII_TX_EN_GPIO_Port GPIOG
 #define encoder_A_tr_Pin GPIO_PIN_12
