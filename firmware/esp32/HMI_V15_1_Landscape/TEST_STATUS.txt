@@ -1,0 +1,3 @@
+V1.5.1 — host C++ model regression PASS; C sender -> C++ receiver PASS.
+Verified: 8 tabs, settings 5 tiles with no overlap, expanded Back hitbox, font width with bundled Liberation Serif, CRC, parser, validity, timeout, 0 vs --, separate receiver instances, UTF-8, uptime. DEMO generation/selection removed from source and USB script. H1 wire format unchanged.
+V1.5 predecessor LCD and USB receipt reported working by operator; timeout and V1.5.1 hardware behavior not yet confirmed. No ESP32 target compile or upload here; no firmware binary. Times New Roman on operator PC must be copied from V1.5. No STM32 or GitHub changes. AI page still a textual placeholder, no Xiaozhi/TTS.

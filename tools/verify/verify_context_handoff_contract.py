@@ -33,6 +33,8 @@ def git(*arguments: str) -> str:
 def updated_code(path: str) -> bool:
     p = Path(path)
     firmware = path.startswith(("Core/", "Drivers/", "Middlewares/"))
+    if path.startswith("firmware/esp32/") and p.suffix.lower() in {".ino", ".c", ".h", ".cpp", ".hpp", ".s", ".py", ".ps1"}:
+        return True
     if firmware and p.suffix.lower() in {".c", ".h", ".s", ".cpp", ".hpp", ".asm"}:
         return True
     if p.suffix.lower() in {".ioc", ".ld"}:

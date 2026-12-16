@@ -1,3 +1,5 @@
+**17/12/2026 — M11 HMI & AI: người vận hành đã duyệt khởi tạo.** Đọc [hồ sơ M11](docs/milestones/m11/README.md), [trạng thái canonical trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) và [phần cứng chung](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md). M10 vẫn đang mở, các ghi chú cũ dưới đây là lịch sử theo mốc. Không tự ghi nguồn, nạp hoặc nghiệm thu phần cứng khi chưa có bằng chứng.
+
 **12/12/2026 — CẤU TRÚC TÀI LIỆU VÀ CÔNG CỤ M10.** Bắt đầu tại [trạng thái trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md), [phần cứng chung](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md) và [mục lục M10](docs/milestones/m10/README.md). Công cụ build, thu log và kiểm tra nằm trong các thư mục tương ứng dưới `tools/`. Các bài test firmware nằm trong `tests/host/`. CubeIDE vẫn dùng script đóng dấu SHA tại `tools/stamp_firmware_build.ps1`. Mốc source firmware để so sánh là `adb381c8`. Lấy HEAD và CI hiện hành từ đúng nhánh đang xét. Các ghi chú có ngày phía dưới ghi tiến độ tại từng thời điểm.
 
 **M10 13/11/2026 — SOURCE CUBEMX-SAFE PATCH (CHƯA GENERATE/FLASH):** Người vận hành đã cho phép sửa firmware *source* chỉ nhánh M10, không flash. MPU/MAC và lời gọi M9 pin-park/debug nay trong USER CODE, M10 Ethernet user modules trong Services, .ioc M10 ghim FW và lưu backup, linker baseline độc lập, CI guard. M9 không thay đổi; Windows local vẫn M9 với hai .settings modified. Đọc docs/milestones/m10/reports/M10_CUBEMX_SAFE_PATCH_2026_11_13.md; chỉ coi HOST/ARM PASS sau CI exact SHA mới.
@@ -174,6 +176,9 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 
 ## 0. Thông tin hồ sơ và phạm vi bao phủ
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Phiên 16–17/12/2026: người vận hành duyệt toàn bộ phương án M11; source ESP32 nhập nguyên byte từ ZIP V1.5.1, SHA256 e61bfb49491b39e99bb41a157fa51cb9985b07618e739fb05b2d4222b1009e9b. Nền STM32 là M10 b66badd37c6ae302acec0e03c502b4129b79d082. Giữ toàn bộ lịch sử bên dưới, không nâng mức kiểm chứng của các milestone cũ. Nguồn: hội thoại HMI hiện có, ZIP gốc, log do người vận hành cung cấp, GitHub. Không có toàn bộ log build/flash V1.5.1 hoặc workspace laptop; không tái dựng chi tiết thiếu. Ngày 17/12/2026 là ngày cập nhật repo; tên hồ sơ 16/12 theo phiên làm việc.
+
+
 **Cập nhật bàn giao 11/11/2026.** Ngày 11/11/2026 bổ sung lời người vận hành sau khi tiếp nhận bản b1c1e9c4 và hồ sơ hai phiên chat. Đã rà chat gốc trước lúc xoá. Bản chép nguyên văn đầy đủ và các log UART riêng tư không nằm trong bản chuyển chat. Xem docs/M9_SESSION_HANDOFF_2026_11_11.md.
 
 
@@ -234,6 +239,9 @@ Chi tiết, giới hạn bằng chứng và cách cập nhật/test: [M8_VC02_RO
 B update 2026-10-31: source HEAD c9f3032 confirmed on Windows, user reports CubeIDE build success before this change, but S14.3 firmware/ELF/Flash SHA unverified. Local B logs private, not uploaded public.
 
 ## 1. Đọc mục này để tiếp tục ngay
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** M11 — Smart HMI & AI Integration, nhánh feature/m11-esp32-hmi-ai; đọc HEAD thực tế và main docs/PROJECT_CURRENT.md, docs/HARDWARE_CURRENT.md trước khi tiếp tục. Điểm dừng S03.1: UI V1.5.1 được người vận hành báo tạm ổn, USB TEST V1.5 nhận dữ liệu; chưa có log exact build V1.5.1 hoặc timeout/phục hồi thực tế. Bước đầu: xác minh CI exact branch/SHA và hoàn tất test USB timeout/reconnect trên V1.5.1; sau đó audit IOC/source, tuyệt đối chưa Generate Code/flash STM32. M10 Ethernet vẫn mở; M9 giữ nguyên. Đọc docs/milestones/m11/README.md và M11_SESSION_HANDOFF_2026_12_16.md.
+
 
 **Cập nhật bàn giao 11/11/2026.** Mốc source b1c1e9c4/profile4. Người vận hành xác nhận khi tác động bánh đã có phản lực và không còn quay qua lại nhiều lần để dò góc trong lần thử. Tiếp tục từ kết quả USER-REPORTED này, đối chiếu HEAD/CI tài liệu rồi phục vụ báo cáo và chuyển chat. Động học chưa tích hợp, SELECT tạm hoãn.
 
@@ -534,6 +542,9 @@ Current goal: user requests near-immediate steering response; Level2 turning spe
 
 ## 2. Bối cảnh, mục tiêu và phạm vi
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Thiết bị giám sát HMI độc lập, màn LCD 2.8 inch ngang 320x240, STM32 điều khiển xe; ESP32 nhận telemetry chỉ đọc. AI/Xiaozhi và web dashboard là các bước sau, Wi-Fi tùy chọn. Laptop/LiDAR/RTK qua mạng là kiến trúc mục tiêu, không coi đã tích hợp. M11 không thay cơ cấu an toàn/actuator, không phải chứng nhận hardware.
+
+
 **Cập nhật bàn giao 11/11/2026.** Mục tiêu vẫn giữ góc hai trục chống ngoại lực và ổn định khi bỏ tải. Nhiệm vụ hiện tại là ghi kết quả, báo cáo và chuyển ngữ cảnh hai phiên lên GitHub/Markdown. Chưa có yêu cầu mới sửa thuật toán hoặc mở lại động học/SELECT.
 
 
@@ -565,6 +576,9 @@ Current goal: user requests near-immediate steering response; Level2 turning spe
 **Ràng buộc:** không được tự suy từ PWM CCR sang tốc độ góc/s; không tăng PWM/đổi soft margin vô điều kiện; không Flash hoặc cấp điện nếu chưa đáp ứng điều kiện hardware; không xóa lịch sử dữ liệu, commit/nhánh hoặc sửa cục bộ của người dùng.
 
 ## 3. Yêu cầu hiện hành và cách phối hợp với người dùng
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Yêu cầu chốt: Times New Roman tiếng Việt có dấu (glyph tái tạo trên Windows; repo chứa Liberation Serif và giấy phép), sơ đồ 4 motor + 2 lái, vuốt tab/nhấn module, nút AI luôn truy cập, Quay lại đầy đủ, LIVE mặc định và USB TEST chủ động; không DEMO/ngày giờ/NTP. Uptime và thời gian kết nối tương đối giữ. Dữ liệu thiếu/invalid/stale hiển thị -- và trạng thái, 0 là giá trị hợp lệ. Wi-Fi bật/tắt theo nhu cầu, không cản HMI. Không tự điều khiển motor hoặc giả định tình trạng an toàn. Hướng dẫn từng bước theo dữ liệu quan sát, không bắt lặp thông tin đã có; cập nhật hồ sơ khi có kết quả.
+
 
 **Cập nhật bàn giao 11/11/2026.** Người dùng cho phép cập nhật cải tiến, kết quả và nội dung báo cáo lên GitHub, xuất MD đầy đủ để xoá phiên Công việc và chuyển dự án sang Chỉ dự án. Giữ mốc firmware, mức chứng cứ và lịch sử, tận dụng tài nguyên có sẵn trước khi hỏi lại.
 
@@ -607,6 +621,9 @@ Current goal: user requests near-immediate steering response; Level2 turning spe
 USER chose direction: keep S14.2 high-speed cross-coupled control; Level2 subjectively preferred, reduce startup lag. ASSISTANT design keeps Level2 opt-in and safe old coasting wait; FIRST-STOP remains user-confirmed FIX, R2 code9 separate.
 
 ## 4. Roadmap và milestone
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** M11-S00 V1.0–1.3.1 UI prototype (có build V1.3.1 và phản hồi LCD); S01 V1.4 Live Dashboard (source, host test, font local; chưa toàn bộ nghiệm thu); S02 V1.5–1.5.1 Offline-first (user-reported LCD và USB V1.5, UI V1.5.1 tạm ổn; baseline giữ nguyên, test còn mở); S03 V1.6 hardware integration đang chuẩn bị; S04 V1.7 AI; S05 V1.8 web; S06 V1.9 optimization; S07 V2.0 final. Không chuyển M10 thành PASS/closed. Mục lục và tiêu chí: docs/milestones/m11/M11_HMI_AI_PLAN_2026_12_16.md và M11_ACCEPTANCE.md.
+
 
 **Cập nhật bàn giao 11/11/2026.** M9 H2-B1/H3 đã có source/HOST/ARM CI tại b1c1e9c4. Ngày 11/11 bổ sung USER-REPORTED trên xe về chống lực và hết dò qua lại nhiều lần. Phạm vi mọi góc/tải, lực/nhiệt/độ chính xác định lượng và nghiệm thu tổng thể vẫn chưa có dữ liệu đầy đủ.
 
@@ -680,6 +697,9 @@ USER chose direction: keep S14.2 high-speed cross-coupled control; Level2 subjec
 New milestone S14.3: use prior neutral sensor stillness to shorten only safe starts, no stop/NC/SOFT override; SOURCE-STAGED, target acceptance pending.
 
 ## 5. Công việc đã thực hiện và kết quả hiện tại
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** V1.3.1 người dùng gửi build 344976 B/1310720 và RAM tĩnh 24296/327680, sau sửa prototype Arduino. Esptool v5.3.1 xác nhận ESP32-S3 rev0.2, 16MB flash, 8MB PSRAM, USB Serial/JTAG, Secure Boot/Flash Encryption disabled, COM3 tại phiên test. V1.5 chạy ổn và USB TEST nhận dữ liệu (USER-REPORTED), V1.5.1 giao diện tạm ổn (USER-REPORTED). Host regression ZIP gốc chạy lại PASS navigation/CRC/validity/timeout/zero/UTF-8 và C sender -> C++ receiver/bounds/range, dùng GCC/G++ strict với ngoại lệ misleading-indentation cho C++. Chưa target compile exact SHA/flash log hoặc hardware timeout. CI được cấu hình, phải tra kết quả thực tế. AI chỉ văn bản placeholder.
+
 
 **Cập nhật bàn giao 11/11/2026.** Đã kiểm tra GitHub HEAD b1c1e9c4 và run42759998485 có ba job kiểm tra/build thành công. Kết quả người vận hành được bổ sung vào hồ sơ, báo cáo profile4 và bản chuyển chat. Không phát sinh kết quả đo số mới từ xác nhận này.
 
@@ -787,6 +807,9 @@ B data: Level1 M8S00 sync frames230; M8S11 12:51/13:14/13:21 meta rows603/1124/1
 
 ## 6. Công việc đang dang dở và điểm dừng chính xác
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Điểm dừng: đóng băng UI tạm thời V1.5.1; S03.1 kiểm USB source isolation, Ctrl+C timeout >1000 ms + lần render tiếp theo, truyền lại tự hồi phục, LIVE không nhận số USB, test Wi-Fi off/NVS/brightness nếu chưa. Không tự sửa code V1.5.1 ở commit import. S03.2 audit USART2 và mismatch I2C1/I2C2 IOC Fast 0x2010091A vs main.c 0xB0420F13; chưa Generate Code, chưa flash. Không đổi checkout M9 local; kiểm tra lại workspace trước thao tác. Không cấp motor trong bench ban đầu.
+
+
 **Cập nhật bàn giao 11/11/2026.** Điểm dừng chuyển sang hoàn thiện hồ sơ/báo cáo và chuyển chat. Khả năng chống lực, giảm hunting đã được người dùng xác nhận định tính trong lần thử. Lần báo chưa có SHA UART, góc thử, dữ liệu riêng từng trục hoặc đo thời gian/lực/nhiệt. Commit tài liệu không đòi flash lại.
 
 
@@ -848,6 +871,9 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 
 ## 7. Tệp, tài nguyên và phiên bản cần chuyển sang B
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Source Arduino tại firmware/esp32/HMI_V15_1_Landscape/ (19 files gốc, gồm .ino, C++/headers, tools, tests, extras/stm32, license, README/PROTOCOL). Hash ZIP và manifest tại docs/milestones/m11/M11_BASELINE_V15_1.md. Font Times New Roman Windows chỉ tái tạo/copy local; không commit glyph Windows hay TTF bản quyền. Tài liệu M11 dưới docs/milestones/m11. Bản gốc ZIP có TEST_STATUS.txt/README lịch sử trước nhập repo; dùng hồ sơ M11 mới để xác định trạng thái. Core STM32/IOC/Services giữ nguyên M10. Không cần gửi log bí mật hoặc Flash dump. CI artifact nếu target build thành công phải ghi SHA exact.
+
+
 **Cập nhật bàn giao 11/11/2026.** Tệp tiếp quản hai phiên là docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md, gồm17 mục và nội dung báo cáo. Giữ link CI42759998485 và mốc source b1c1e9c4. Chat gốc đã xoá, bản Markdown cùng GitHub là nguồn độc lập. Raw UART cũ chỉ được dẫn theo số tổng hợp.
 
 
@@ -897,6 +923,9 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 
 ## 8. Lịch sử quyết định và các phương án đã cân nhắc
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Quyết định và thay thế: dọc -> ngang (bố trí truyền động rõ); V1.3.1 static -> V1.4 động; font mặc định -> serif có dấu và generator Times New Roman local; V1.4 DEMO mặc định -> V1.5 LIVE; V1.5.1 bỏ DEMO hoàn toàn, giữ USB TEST, mở nút Quay lại; Wi-Fi tắt hẳn được cân nhắc rồi đổi sang tùy chọn; RTC/NTP/ngày giờ bị bỏ theo yêu cầu mới nhất; giữ thời gian tương đối. Xiaozhi gốc có thể nạp lại nhưng exact restore chưa kiểm chứng; không giữ backup bắt buộc theo lựa chọn người vận hành. M11 được duyệt tạo từ M10 HEAD, không thay M10/M9.
+
+
 **Cập nhật bàn giao 11/11/2026.** Chốt dùng b1c1e9c4/profile4 làm mốc source sau sửa hunting, giữ hai fix Rotate. Cập nhật USER-REPORTED11/11 thay thế trạng thái chưa có phản hồi xe trong phần lịch sử10/11. Kết quả này chưa xác định miền tải và nhiệt. Mục tiêu bộ nhớ Chỉ dự án chưa hoàn tất.
 
 
@@ -937,6 +966,9 @@ Code and docs S14.3 staged, not proven built/flashed. Next: keep dirty CubeIDE p
 Rejected blindly deleting 100/160ms +100ms quiet or increasing PWM: prior tests show coast near SOFT. Chose boot-OFF fast path requiring BOTH AS5600 neutral quiet observed previously and fresh check after command; old gate on doubt.
 
 ## 9. Vấn đề, lỗi và bài học từ những lần thử trước
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Lỗi và bài học: bản mô phỏng chat auto-refresh setInterval gây hiện tượng kéo dài chat theo user; bỏ timer trong mockup (nguyên nhân chưa xác nhận). Arduino .ino báo TouchResult does not name a type, loop extern/static; V1.3.1 tách .cpp và build user thành công. Hai lần read-flash dừng 54.1%, 0x008A7000 ở 460800/115200, chưa chứng minh Flash hỏng; người dùng chọn bỏ sao lưu, firmware AI gốc bị thay bằng HMI; khả năng khôi phục exact chưa xác minh. Quay bị viết tắt, V1.5.1 sửa 62px và hitbox. Host GCC cảnh báo misleading-indentation tại Telemetry.h; baseline giữ nguyên, CI chỉ hạ riêng warning đó; không gọi strict all-warning PASS.
+
 
 **Cập nhật bàn giao 11/11/2026.** Các lỗi32RAW hủy goal, PWM/xung yếu, R2 hủy do gate và profile3 có nghỉ được giữ trong dòng thời gian. Hiện tượng dò qua lại nhiều lần được người dùng báo đã hết trong lần thử mới. Tách điều quan sát khỏi giả thuyết nguyên nhân và số mô hình.
 
@@ -998,6 +1030,9 @@ Software before-CCR wait vs motor after-CCR lag distinguished; latter may persis
 
 ## 10. Rủi ro, giả định và phụ thuộc
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Rủi ro: H1 validity theo nhóm, không có heartbeat từng module/STOP/NC/HOLD/fault; CRC không chứng minh sensor đúng; duplicate seq chỉ khi fresh, không chống replay/reordering. Mất UART không đồng nghĩa motor hỏng. ESP32 GPIO44 RX chỉ nhận; GPIO43 TX log boot, chưa nối. USB CDC tách UART0, nguồn riêng, GND phù hợp, không nối 5V; xác minh giắc/silkscreen thật trước đấu. Wi-Fi NVS plaintext, không ghi credential/dump. ESP32 framebuffer/heap/refresh chưa đo; AI/TLS có thể cần giờ nội bộ dù UI không có ngày giờ. M10 I2C mismatch, safety/ownership M9 không đổi.
+
+
 **Cập nhật bàn giao 11/11/2026.** Thiếu log SHA mới và điều kiện thử11/11 nên nhận xét gắn với bối cảnh bản bàn giao b1c1e9c4. Chưa có force/current/thermal/settling thực nghiệm. Không dùng5090ms hoặc3lần vượt của fixture làm số đo xe. Các file đính kèm sau xoá chat có thể cần tìm lại.
 
 
@@ -1044,6 +1079,9 @@ Software before-CCR wait vs motor after-CCR lag distinguished; latter may persis
 Safety: no fast start while moving/coasting, NC active, disarmed, sensors stale, input not neutral, escape/R1/R2/Select. Physical independent cutoff still needed; no automatic Level2 selection.
 
 ## 11. Kế hoạch tiếp tục có thể thực hiện
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** S03.1 hoàn tất kiểm tra USB và baseline; S03.2 audit pin/clock/DMA/NVIC/IOC/source/guard I2C và chuẩn bị workspace riêng; S03.3 snapshot coherent từ source thật, H1 115200 8N1 10Hz, không blocking loop, sender C tham chiếu chưa tích hợp; build ARM + ESP32 CI, no motor power; S03.4 đấu PD5 CN11-41 -> GPIO44 RX + GND, nguồn USB riêng, không nối RX STM32; S03.5 đối chiếu RPM/encoder/góc/validity thực; S03.6 timeout/reconnect; S03.7 mở rộng status; S03.8 đo ảnh hưởng loop và regressions. AI/web sau gates. M10 S01 Windows/Ubuntu/S03 vẫn là việc riêng; không merge/tự đóng.
+
 
 **Cập nhật bàn giao 11/11/2026.** Kiểm HEAD/CI của commit tài liệu, nhận file chuyển chat, dùng phần báo cáo đã soạn. Khi chuyển Chỉ dự án, ảnh UI cho thấy chat Công việc là điều kiện chặn. Người dùng chọn bảo toàn ngữ cảnh trước khi xoá phiên này. Chưa giao vòng thử mẫu hoặc công việc firmware kế tiếp.
 
@@ -1124,6 +1162,9 @@ Windows: git status, git fetch, merge --ff-only on same branch, python tools/ver
 
 ## 12. Câu hỏi còn mở và thông tin cần bổ sung
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Còn thiếu: exact build/flash V1.5.1, test timeout/phục hồi/nguồn riêng/brightness/NVS trên LCD, thư viện Arduino version chính xác của máy người dùng, ảnh giắc/model revision thật, dữ liệu H1 mapping/validity/đơn vị từ STM32, DMA resource và timing I2C, mẫu đo CPU/heap/FPS, Xiaozhi source board-compatible, quyền và dữ liệu AI/web. Không cần hỏi lại khi có thể kiểm chứng từ repo/test; không ép người dùng cung cấp dữ liệu nhạy cảm.
+
+
 **Cập nhật bàn giao 11/11/2026.** Còn thiếu dữ liệu định lượng, phạm vi từng trục/góc/tải và xác minh bộ nhớ đã chuyển. Các dữ kiện này không chặn bàn giao/báo cáo định tính. Chỉ thu thêm khi nhiệm vụ tiếp theo cần, không hỏi lại kết quả chống lực người dùng đã xác nhận.
 
 
@@ -1163,6 +1204,9 @@ Windows: git status, git fetch, merge --ff-only on same branch, python tools/ver
 Missing: new STM32 build log/flashed ELF, actual current and measured coast at Level2, new A/B latency CSV, scope signal-to-power evidence. Not required to implement guarded source patch.
 
 ## 13. Dòng thời gian và diễn biến quan trọng
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** 16/12/2026: thiết kế mockup dọc, ngang -> V1.3.1 build; esptool nhận chip; backup thất bại 2 lần, user bỏ; HMI chạy, chuyển Times New Roman qua Pillow 12.3.0/Python 3.13.15; V1.4 động, V1.5 bỏ ngày giờ/NTP, LIVE; V1.5 USB nhận dữ liệu; V1.5.1 sửa Quay lại và bỏ DEMO; user báo UI tạm ổn và duyệt M11. 17/12/2026: kiểm SHA ZIP, host tests, nhập repo và CI. Đối chiếu SHA/CI thực tế sau commit; không suy từ chat sang exact hardware.
+
 
 **Cập nhật bàn giao 11/11/2026.** 11/11/2026 đọc link chia sẻ rồi rà chat gốc từ H2-B0 tới b1c1e9c4; người dùng xác nhận chức năng chống lực và hết dò nhiều lần; xuất bản ngắn; chat gốc bị xoá; người dùng gặp mục Chỉ dự án bị khoá bởi Công việc; yêu cầu cập nhật GitHub và MD để chuyển phiên.
 
@@ -1212,6 +1256,9 @@ Các mốc phút của file (`yyyyMMdd_HHmmss`) là **tên file capture**, khôn
 13:21 2026-10-31 combined M8S11 1461 rows, user sees wheel response good but steering 0.5s lag. ~13:37 user requests fix and reports Level2 speed satisfactory. New S14.3 source follows.
 
 ## 14. Phụ lục nội dung cần giữ chính xác
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Giữ đặc tả 386 dòng nguyên byte (SHA256 13d8976ec0d74057af94bf84c8445bddbb48715b308964e22eb6684711f708a4), footer END OF CONTEXT HANDOFF. H1 test vector và wire format nằm ở firmware/esp32/HMI_V15_1_Landscape/PROTOCOL.md; H1 mask LU/LD/RU/RD/L/R/main/PC, LF/CRLF, CRC-16/CCITT-FALSE, 255 byte trước LF, timeout >1000 ms. Pin dự kiến PD5 CN11-41 USART2_TX AF7 -> GPIO44 UART0_RX; PD6 CN11-43 GPIO43 UART0_TX dự phòng. Không ghi thông tin MAC/Wi-Fi/Flash dump hoặc font Windows.
+
 
 **Cập nhật bàn giao 11/11/2026.** Câu người dùng ngày11/11: “xác nhận khi tác động vào bánh đã có thể chống lại lực tác động đồng thời không có tình trạng quay đi quay lại nhiều lần để dò vị trí chính xác”. Báo cáo dùng USER-REPORTED định tính, chưa có logSHA và số đo mới. Tham số profile4 theo M9_CONTINUOUS_HOLD_CORRECTION và M9_RELEASE_SETTLING.
 
@@ -1364,6 +1411,9 @@ S14.3 parameters: quiet 100ms, >=3 distinct valid samples, cumulative <=2 RAW, <
 
 ## 15. Chỉ dẫn để hội thoại B tiếp quản
 
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Phiên B đọc canonical main trước, lấy HEAD M11, đối chiếu source + IOC + roadmap + 17 mục + M11 handoff, đọc Actions đúng head_branch/head_sha, báo host/build/flash/user/hardware riêng. Chỉ hỏi điều làm đổi bước tiếp theo; không tự flash/Generate Code/đóng M10/đổi ngưỡng an toàn. Khi bổ sung code, cập nhật handoff 17 mục và roadmap cùng commit, keep exact source/hash; Release chỉ khi user yêu cầu publish_release=true.
+
+
 **Cập nhật bàn giao 11/11/2026.** Bắt đầu bằng docs/milestones/m09/M9_SESSION_HANDOFF_2026_11_11.md rồi đọc HEAD nhánhM9 và hồ sơ17 mục. Giữ kết quả11/11, source b1c1e9c4, động học chưa tích hợp và SELECT hoãn. Các câu yêu cầu quay lại thử burst/đợi flash trong khối cũ thuộc thời điểm lịch sử.
 
 
@@ -1393,6 +1443,9 @@ S14.3 parameters: quiet 100ms, >=3 distinct valid samples, cumulative <=2 RAW, <
 Next assistant must inspect new HEAD/Release; require evidence clean build and Flash; collect M8S00_S143 plus CSV, diagnose actual CCR and AS5600 lag. Do not ask repeated COM4 or D:\STM32 task\control_motor unless changed.
 
 ## 16. Kiểm tra chất lượng và khoảng trống bàn giao
+
+**M11 — cập nhật 17/12/2026 (ưu tiên cho đầu việc HMI hiện hành):** Rà soát: M11-S00–02 có bằng chứng giới hạn, S03.1 còn mở; baseline ZIP đã đối chiếu 19 Git blob byte-for-byte trước commit. Chưa có CI hoàn thành ở thời điểm viết hồ sơ, chưa có target build/flash exact-SHA. Không tự coi UI tạm ổn là hoàn thành mọi checklist. M9/M10 giữ lịch sử và trạng thái; nguồn STM32 không đổi. Không có quyền flash từ xa; không áp dụng ETA/tiến độ %. Trạng thái hoàn chỉnh trong phạm vi nguồn hiện có, các khoảng trống ghi tại mục 12 và hồ sơ M11.
+
 
 **Cập nhật bàn giao 11/11/2026.** Đã cập nhật cả17 mục, giữ nguyên bản386dòng và lịch sử. Hồ sơ hai phiên có nội dung báo cáo, nguồn và điểm dừng. Giới hạn còn lại là transcript nguyên văn, raw logs riêng tư, SHA MCU mới/định lượng và trạng thái đổi bộ nhớ. CI tài liệu phải đối chiếu ở commit thực tế.
 

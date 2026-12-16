@@ -1,3 +1,16 @@
+**17/12/2026 — M11 đã được người vận hành duyệt khởi tạo: Smart HMI & AI Integration.** Nhánh `feature/m11-esp32-hmi-ai` kế thừa M10 `b66badd37c6ae302acec0e03c502b4129b79d082`; baseline ESP32 V1.5.1 nguyên byte. M10 Ethernet vẫn mở, M9 giữ nguyên. Đọc [mục lục M11](milestones/m11/README.md), [kế hoạch](milestones/m11/M11_HMI_AI_PLAN_2026_12_16.md), [bàn giao](milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md) và canonical main. S03.1 là bước kế tiếp; không tự nâng hardware PASS.
+
+| Mốc | Phiên bản | Tên | Trạng thái | Mục tiêu |
+|---|---|---|---|---|
+| M11-S00 | V1.0–V1.3.1 | UI Prototype | USER-REPORTED LCD; build V1.3.1 có log | Landscape, 4 bánh + 2 lái, điều hướng, cảm ứng |
+| M11-S01 | V1.4 | Live Dashboard | SOURCE/HOST; font local tạo thành công | UTF-8, glyph, refresh, H1 |
+| M11-S02 | V1.5–V1.5.1 | Offline-first Dashboard | USER-REPORTED UI/USB V1.5 và UI V1.5.1 tạm ổn; chưa đóng nghiệm thu | LIVE/USB TEST, không DEMO/ngày giờ, Wi-Fi tùy chọn |
+| M11-S03 | V1.6 | Hardware Integration | OPEN: S03.1 | UART thực, validity, mất link, phục hồi, không chặn motor |
+| M11-S04 | V1.7 | AI Integration | PLANNED | Xiaozhi tương thích board, đọc telemetry thật, voice navigation, offline HMI |
+| M11-S05 | V1.8 | Web Dashboard | PLANNED | Wi-Fi tùy chọn, dashboard read-only, phân biệt quyền truy cập |
+| M11-S06 | V1.9 | System Optimization | PLANNED | Đo UART/DMA, RAM, refresh, jitter, soak và hồi quy |
+| M11-S07 | V2.0 | Final Release | PLANNED | Nghiệm thu đầy đủ, artifact SHA-matched, hướng dẫn phục hồi |
+
 **12/12/2026 — MỤC LỤC MILESTONE.** Tiếp quản M10 qua [hồ sơ M10](milestones/m10/README.md). Tra mốc cũ qua [mục lục trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_MILESTONES.md) hoặc báo cáo kế thừa trong [M7](milestones/m07/README.md), [M8](milestones/m08/README.md) và [M9](milestones/m09/README.md). Các khối trong tài liệu này giữ lịch sử và trạng thái theo từng ngày. Công việc M10 còn mở nằm trong hồ sơ bàn giao.
 
 **M10 CUBEMX-SAFE SOURCE PATCH — 13/11/2026 (MỚI NHẤT):** Người vận hành cho phép sửa M10 để tránh CubeMX Generate Code làm mất code. M10 HEAD được cập nhật: gọi MPU/MAC và hai M9 safety/debug hooks đã vào USER CODE, module Ethernet do người dùng viết chuyển vào Services, .ioc M10 bật Backup/tắt Delete/tắt Latest FW (gói F7 V1.17.4), có baseline linker + CI guard. M9 giữ nguyên, Windows local chưa chuyển branch, chưa Generate Code/flash. Kết quả CI phải đối chiếu exact SHA. Xem `docs/milestones/m10/reports/M10_CUBEMX_SAFE_PATCH_2026_11_13.md`, kế hoạch M10 mục 18.

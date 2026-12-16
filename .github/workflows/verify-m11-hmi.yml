@@ -1,0 +1,95 @@
+name: M11 HMI - exact SHA host regression and ESP32 build
+
+on:
+  push:
+    branches: [feature/m11-esp32-hmi-ai]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HMI_DIR: firmware/esp32/HMI_V15_1_Landscape
+
+jobs:
+  hmi-host:
+    name: M11 C/C++ H1 and navigation regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert branch and SHA; enforce handoff contract
+        env:
+          HANDOFF_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = "feature/m11-esp32-hmi-ai"
+          python3 tools/verify/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
+      - name: Compile actual C sender and C++ parser / model
+        run: |
+          set -euo pipefail
+          cd "$HMI_DIR"
+          g++ -std=c++17 -Wall -Wextra -Werror -Wno-error=misleading-indentation tests/test.cpp HmiModel.cpp -o "$RUNNER_TEMP/m11-model"
+          "$RUNNER_TEMP/m11-model"
+          gcc -std=c11 -Wall -Wextra -Werror -c extras/stm32/hmi_tx.c -o "$RUNNER_TEMP/m11-tx.o"
+          g++ -std=c++17 -Wall -Wextra -Werror -Wno-error=misleading-indentation tests/sender_test.cpp "$RUNNER_TEMP/m11-tx.o" -o "$RUNNER_TEMP/m11-sender"
+          "$RUNNER_TEMP/m11-sender"
+          python3 -m py_compile tools/generate_font.py
+  hmi-powershell:
+    name: M11 Windows PowerShell USB tool syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Parse without connecting serial hardware
+        shell: powershell
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw "SHA mismatch" }
+          $tokens = $null
+          $errors = $null
+          $path = Join-Path $env:HMI_DIR "tools/Send-Hmi.ps1"
+          [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+  esp32-build:
+    name: M11 ESP32-S3 Arduino 3.3.12 target build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.6.0'
+      - name: Install pinned platform and libraries
+        run: |
+          set -euo pipefail
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+          arduino-cli lib update-index
+          arduino-cli lib install --no-deps "Adafruit BusIO@1.16.2" "Adafruit GFX Library@1.12.6" "Adafruit ILI9341@1.6.2"
+      - name: Compile exact commit with CDC and OPI PSRAM
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/m11-build"
+          fqbn="esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi"
+          arduino-cli compile --fqbn "$fqbn" --output-dir "$RUNNER_TEMP/m11-build" "$HMI_DIR"
+          printf 'SOURCE_COMMIT=%s\nBRANCH=%s\nFQBN=%s\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$fqbn" > "$RUNNER_TEMP/m11-build/M11_BUILD_VERSION.txt"
+          arduino-cli version >> "$RUNNER_TEMP/m11-build/M11_BUILD_VERSION.txt"
+          arduino-cli core list >> "$RUNNER_TEMP/m11-build/M11_BUILD_VERSION.txt"
+          arduino-cli lib list >> "$RUNNER_TEMP/m11-build/M11_BUILD_VERSION.txt"
+          (cd "$RUNNER_TEMP/m11-build" && sha256sum *.bin > M11_BIN_SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M11-HMI-ESP32-${{ github.sha }}
+          path: ${{ runner.temp }}/m11-build/
+          if-no-files-found: error
