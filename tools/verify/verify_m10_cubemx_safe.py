@@ -2,6 +2,8 @@
 """Read-only protection gate for M10 STM32CubeMX regeneration."""
 from pathlib import Path
 import sys
+import re
+import xml.etree.ElementTree as ET
 
 R = Path(__file__).resolve().parents[2]
 
@@ -70,6 +72,20 @@ def verify():
         "ETH.PhyAddress=0",
     ):
         check(setting in ioc, "unexpected IOC setting: " + setting)
+    # M11 preserves the M9/M10 AS5600 timing; CubeMX must not recalculate it.
+    for bus in (1, 2):
+        for setting in (
+            f"I2C{bus}.I2C_Speed_Mode=I2C_Standard",
+            f"I2C{bus}.Timing=0xB0420F13",
+            f"RCC.I2C{bus}Freq_Value=48000000",
+        ):
+            key = setting.split("=", 1)[0] + "="
+            check([line for line in ioc if line.startswith(key)] == [setting],
+                  "unexpected or duplicate legacy I2C setting: " + setting)
+        assignments = re.findall(rf"\bhi2c{bus}\.Init\.Timing\s*=\s*([^;]+);", main)
+        check(assignments == ["0xB0420F13"],
+              f"I2C{bus} source timing changed or duplicated: {assignments}")
+
     for module in ("m10_eth_bringup", "m10_eth_protocol"):
         for folder, suffix in (("Services/Src/", ".c"), ("Services/Inc/", ".h")):
             check((R / (folder + module + suffix)).is_file(),
@@ -87,16 +103,24 @@ def verify():
                  "KEEP(*(.m10_eth_dma))", "} >ETHRAM"):
         check(item in flash, "missing SRAM2 DMA mapping: " + item)
     project = read(".cproject")
-    check("Services/Inc" in project and "Services" in project,
-          "CubeIDE may have dropped Services source/include tree")
+    root = ET.fromstring(project)
+    for name in ("Debug", "Release"):
+        configs = root.findall(f".//configuration[@name='{name}']")
+        check(len(configs) == 1, "missing or duplicate configuration: " + name)
+        config = configs[0]
+        entries = config.findall("./sourceEntries/entry[@kind='sourcePath'][@name='Services']")
+        check(len(entries) == 1 and not entries[0].get("excluding"),
+              name + " missing Services source path or has exclusions")
+        check(config.find(".//listOptionValue[@value='../Services/Inc']") is not None,
+              name + " missing Services include path")
     check("STM32F767ZITX_FLASH.ld" in project,
           "CubeIDE might not be using the expected FLASH linker")
-    print("PASS: CubeMX-safe M10 code, MAC/MPU, M9 safety hook, IOC, Services and linker")
+    print("PASS: CubeMX-safe M10 code, MAC/MPU, M9 safety hook, legacy I2C IOC/source, Debug/Release Services and linker")
 
 
 if __name__ == "__main__":
     try:
         verify()
-    except (OSError, RuntimeError) as exc:
+    except (OSError, RuntimeError, ET.ParseError) as exc:
         print(exc, file=sys.stderr)
         sys.exit(1)
