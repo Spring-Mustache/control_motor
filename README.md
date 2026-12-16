@@ -1,14 +1,20 @@
 # Xe tăng cướp bóng — STM32F767ZI
 
-Firmware điều khiển bốn bánh và hai trục lái, nhận lệnh từ PS2 và VC-02. Nhánh này phát triển giao tiếp Ethernet STM32 ↔ laptop ở milestone M10.
+Firmware điều khiển bốn bánh và hai trục lái, nhận lệnh từ PS2 và VC-02. Nhánh `feature/m11-esp32-hmi-ai` phát triển M11 — Smart HMI & AI Integration trên nền M10 Ethernet, kế thừa M9 Profile 4. Hiện giữ AS5600; chưa triển khai thay encoder Koyo.
 
 | Muốn xem | Mở tài liệu |
 |---|---|
 | Trạng thái toàn dự án và nhánh hiện hành | [docs/PROJECT_CURRENT.md trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) |
 | Phần cứng chung và quy hoạch mới | [docs/HARDWARE_CURRENT.md trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md) |
+| M11: HMI, AI, tiến độ và bước tiếp theo | [Hồ sơ M11](docs/milestones/m11/README.md) · [Nghiệm thu](docs/milestones/m11/M11_ACCEPTANCE.md) |
+| ESP32 HMI V1.5.1 | [Source và hướng dẫn](firmware/esp32/HMI_V15_1_Landscape/README.md) · [Giao thức H1](firmware/esp32/HMI_V15_1_Landscape/PROTOCOL.md) |
 | M10 dừng ở đâu, lần sau làm gì | [Hồ sơ M10](docs/milestones/m10/README.md) |
 | Tìm quyết định và kết quả thử của mốc cũ | [Mục lục toàn dự án](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_MILESTONES.md) |
 | Tiếp quản giữa hai phiên chat | [Lời nhắn tiếp quản](docs/CHAT_B_START_PROMPT.md) · [Hồ sơ 17 mục](CONTEXT_HANDOFF.md) |
+
+## Điểm dừng và quy trình làm việc
+
+**17/12/2026 — Điểm dừng hiện hành M11-S03.2:** Người vận hành chọn duy nhất thư mục `D:\STM32 task\control_motor`, workspace CubeIDE quen thuộc, quản lý các milestone bằng Git branch. Đã stash -u thay đổi M10 với nhãn `Backup M10 local before switching to M11` (không pop/drop; các stash trước vẫn giữ); fetch/switch/pull thành công, local M11 sạch tại `a251053f16267999aa3a835a7190abff72e5bc14` theo log người vận hành. Clone phụ `control_motor_M11` không dùng nữa, chưa xóa. I2C1/2 Standard `0xB0420F13` đã đồng bộ IOC/source, Services Debug/Release guard. CI đúng SHA a251053: [STM32/guard/handoff](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476713) và [ESP32 HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476813) đều SUCCESS (Release tùy chọn skipped). M11-S03.1 7/7 thao tác USER-REPORTED, nghiệm thu đầy đủ còn mở. M9 Profile 4, M10 Ethernet và AS5600 giữ nguyên; Koyo/MCU/PCB hoãn. Tiếp theo cập nhật docs-only bằng ff-only trong thư mục chính, Refresh CubeIDE, kiểm I2C1/2 Parameter Settings giữ Timing trước cấu hình USART2; chưa Generate Code/flash/đấu UART/cấp motor. Các chỉ dẫn thư mục riêng hoặc checkout M9/M10 và CI pending cũ bên dưới là lịch sử, không còn áp dụng cho điểm dừng này.
 
 ## Firmware và công cụ
 
@@ -16,6 +22,7 @@ Mở project ở thư mục gốc bằng STM32CubeIDE. Tham khảo [control_moto
 
 | Thư mục | Nội dung |
 |---|---|
+| [firmware/esp32/](firmware/esp32/) | Firmware ESP32 HMI |
 | [docs/milestones/](docs/milestones/) | Kế hoạch, bàn giao và báo cáo theo milestone |
 | [docs/results/](docs/results/) | Dữ liệu đo và biểu đồ có trong Git |
 | [tests/host/](tests/host/) | Bài test firmware chạy trên host và fixture |
@@ -24,4 +31,4 @@ Mở project ở thư mục gốc bằng STM32CubeIDE. Tham khảo [control_moto
 | [tools/verify/](tools/verify/) | Kiểm tra source, cấu hình và các điều kiện bàn giao |
 | [tools/analysis/](tools/analysis/) · [tools/archive/](tools/archive/) | Phân tích dữ liệu và các công cụ lưu từ phiên bản cũ |
 
-CubeIDE gọi [tools/stamp_firmware_build.ps1](tools/stamp_firmware_build.ps1) từ cấu hình Debug và Release. CI kiểm tra hợp đồng 17 mục, host regression, build ARM và cú pháp các script Windows tại commit đang xét. [Workflow M10](.github/workflows/context-handoff-release.yml)
+CubeIDE gọi [tools/stamp_firmware_build.ps1](tools/stamp_firmware_build.ps1) từ cấu hình Debug và Release. CI kiểm tra hợp đồng 17 mục, host regression, build ARM và cú pháp các script Windows tại commit đang xét. [Workflow STM32 và bàn giao](.github/workflows/context-handoff-release.yml) · [CI M11 HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476813) (bằng chứng tại a251053; kiểm CI theo HEAD thực tế).
