@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
+| HEAD nhánh đã xác minh | `eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500` (docs only) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**Cập nhật bổ sung 17/12/2026:** 7/7 mục thao tác S03.1 đã USER-REPORTED PASS: USB receipt, timeout xóa số, recovery, LIVE isolation, Wi-Fi off, bốn mức sáng và giữ 50% sau reboot, boot LIVE. Chưa có exact flash/font, đo timeout, Wi-Fi NVS và font/Back riêng; chưa đóng nghiệm thu tổng thể. CI exact source `33962c17` cả hai workflow PASS (host, ESP32 target, ARM build; Release skipped). HEAD docs-only `eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500`, [acceptance cập nhật](https://github.com/Spring-Mustache/control_motor/blob/eaf62bbc588bd3ff9d4f9aa3bf52409eb3d6b500/docs/milestones/m11/M11_ACCEPTANCE.md); CI của HEAD docs-only chưa có run tại lần kiểm tra đầu tiên. Bước kế tiếp S03.2 audit chỉ đọc USART2/IOC, bảo toàn M9/M10, chưa Generate Code/flash/đấu UART hoặc cấp motor. Các ghi chú S03.1 bên dưới là snapshot trước xác nhận này.
+
 
 - **M11-S03.1 đang mở.** Baseline ZIP HMI V1.5.1 SHA256 e61bfb49491b39e99bb41a157fa51cb9985b07618e739fb05b2d4222b1009e9b; 19 file Git blob khớp nguyên byte. Nhánh tách từ M10 `b66badd37c6ae302acec0e03c502b4129b79d082`; Core/Drivers/Services/IOC/linker STM32 không đổi (đã kiểm diff).
 - HMI V1.5.1 LCD tạm ổn theo người vận hành; USB TEST nhận dữ liệu ở V1.5 theo người vận hành. V1.3.1 có build log; V1.5.1 chưa có log target/flash exact baseline hoặc nghiệm thu timeout/recovery riêng. Hai host tests C/C++ chạy PASS, riêng C++ warning misleading-indentation được miễn lỗi giữ baseline. AI placeholder chữ, chưa Xiaozhi/TTS; Wi-Fi tùy chọn, web chưa triển khai.
