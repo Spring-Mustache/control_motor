@@ -2,33 +2,35 @@
 
 ## 1. Trạng thái hiện hành
 
-Ngày đối chiếu **12/12/2026**. Khi tiếp quản, kiểm tra lại HEAD thật của nhánh trên GitHub.
+Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt toàn bộ phương án M11. Khi tiếp quản, kiểm tra HEAD thật và CI đúng branch/SHA.
 
 | Trường | Giá trị |
 |---|---|
-| Milestone hiện hành | M10 — Ethernet STM32F767ZI ↔ laptop (Windows → Ubuntu) |
-| Nhánh phát triển được chỉ định | `feature/m10-ethernet-windows-ubuntu` |
-| HEAD nhánh đã xác minh | `b66badd37c6ae302acec0e03c502b4129b79d082` |
-| Mốc source firmware đã xác minh | `adb381c82bff2fd16c5eb751ed4a2d4cf3ad1f6d` |
-| Hồ sơ bàn giao | `docs/milestones/m10/M10_SESSION_HANDOFF_2026_11_13.md` |
+| Milestone hiện hành | M11 — Smart HMI & AI Integration |
+| Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
+| HEAD nhánh đã xác minh | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
+| Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
+| Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
-Tham chiếu dự án gồm [nhánh M10](https://github.com/Spring-Mustache/control_motor/tree/feature/m10-ethernet-windows-ubuntu), [hồ sơ M10](https://github.com/Spring-Mustache/control_motor/tree/feature/m10-ethernet-windows-ubuntu/docs/milestones/m10) và [phần cứng toàn cục](HARDWARE_CURRENT.md). Dùng [mục lục milestone](PROJECT_MILESTONES.md) khi cần tra M6, M7, M8 hoặc M9.
+[Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
 
-- **Công việc gần nhất trên GitHub** là sắp xếp hồ sơ, công cụ và kiểm thử. Lần cập nhật trước đó chuyển quy hoạch phần cứng ngày 11/12 về hồ sơ toàn cục. Cấu hình thực tế, cấu hình firmware tại từng SHA và quy hoạch tương lai có trạng thái riêng. [Hồ sơ phần cứng](HARDWARE_CURRENT.md) · [CI tại HEAD M10](https://github.com/Spring-Mustache/control_motor/actions/runs/48847725889)
-- **M10-S01** đã rà 9 bước CubeMX qua ảnh, có bản vá bảo toàn source khi Generate Code và có kiểm thử ARP, ICMP, UDP trên host. Bản sửa source gần nhất `adb381c8` tắt checksum offload TX vì phần mềm tính checksum. Kết quả Windows link 100 Mbps và IPv4 laptop là **USER-REPORTED**. [Bản sửa source](https://github.com/Spring-Mustache/control_motor/commit/adb381c82bff2fd16c5eb751ed4a2d4cf3ad1f6d) · [CI của mốc trước khi dọn repo](https://github.com/Spring-Mustache/control_motor/actions/runs/48768699823)
-- **Việc còn mở** là rà `.ioc` với source của bản M10, chuẩn bị bản làm việc riêng, thử Generate Code và kiểm tra diff, guard, build trước thử nghiệm trên MCU. Chưa có bằng chứng Generate Code thực tế, flash hoặc ping/UDP trên MCU. Ubuntu S02 và kiểm thử tổng thể S03 còn ở phía sau. Bản ghi Windows cuối cùng là checkout M9 ở `b1c1e9c4` với hai tệp `.settings` có thay đổi cục bộ. Cần kiểm tra lại máy trước khi thao tác. [Bàn giao trước khi dọn repo](https://github.com/Spring-Mustache/control_motor/blob/e2c26b623531b3b79953a04c0b4675f177116ee2/docs/M10_SESSION_HANDOFF_2026_11_13.md)
-- **M9 đã đóng băng** tại `7fd8ab82` với firmware Profile 4 `b1c1e9c4`. Người vận hành báo kết quả giữ góc định tính ngày 11/11. Nghiệm thu định lượng, động học tổng thể và phạm vi tải còn mở. SELECT tạm hoãn. [Hồ sơ M9](milestones/m09/README.md)
+- **M11-S03.1 đang mở.** Baseline ZIP HMI V1.5.1 SHA256 e61bfb49491b39e99bb41a157fa51cb9985b07618e739fb05b2d4222b1009e9b; 19 file Git blob khớp nguyên byte. Nhánh tách từ M10 `b66badd37c6ae302acec0e03c502b4129b79d082`; Core/Drivers/Services/IOC/linker STM32 không đổi (đã kiểm diff).
+- HMI V1.5.1 LCD tạm ổn theo người vận hành; USB TEST nhận dữ liệu ở V1.5 theo người vận hành. V1.3.1 có build log; V1.5.1 chưa có log target/flash exact baseline hoặc nghiệm thu timeout/recovery riêng. Hai host tests C/C++ chạy PASS, riêng C++ warning misleading-indentation được miễn lỗi giữ baseline. AI placeholder chữ, chưa Xiaozhi/TTS; Wi-Fi tùy chọn, web chưa triển khai.
+- CI exact SHA/branch: [M11 HMI run 49873658971](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658971) và [inherited regression run 49873658759](https://github.com/Spring-Mustache/control_motor/actions/runs/49873658759) đã xuất hiện ở trạng thái queued khi ghi bản này; phải kiểm tra lại conclusion/job thực tế, không coi là PASS. Không phát hành Release tự động.
+- **Việc tiếp theo:** kiểm V1.5.1 LIVE/USB TEST cách ly, dừng gửi >1 giây + render phải xóa số/báo mất kết nối, gửi lại tự phục hồi; nghiệm thu font/nút/brightness/NVS/Wi-Fi theo phần còn thiếu. Sau đó S03.2 audit USART2 và IOC/source, chuẩn bị workspace STM32 riêng. Chưa Generate Code, chưa flash STM32. [Acceptance](https://github.com/Spring-Mustache/control_motor/blob/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11/M11_ACCEPTANCE.md).
+- **M10 vẫn mở, không bị thay thế hoặc đóng nghiệm thu:** nhánh `feature/m10-ethernet-windows-ubuntu`, HEAD `b66badd37c6ae302acec0e03c502b4129b79d082`, source STM32 `adb381c82bff2fd16c5eb751ed4a2d4cf3ad1f6d`. [Hồ sơ M10](https://github.com/Spring-Mustache/control_motor/tree/b66badd37c6ae302acec0e03c502b4129b79d082/docs/milestones/m10), [CI M10](https://github.com/Spring-Mustache/control_motor/actions/runs/48847725889). Windows link 100 Mbps/IP user-reported; chưa Generate Code/flash/ping/UDP trên MCU, Ubuntu S02 và S03 chưa làm. I2C1/I2C2 .ioc 0x2010091A vs main.c 0xB0420F13 phải xử lý trước Generate Code; bảo toàn local M9 b1c1e9c4 và hai .settings thay đổi theo ghi nhận cũ. Kiểm lại máy trước thao tác.
+- **M9 giữ nguyên:** HEAD `7fd8ab82552efb59de12d12e6960eaeda8149d16`, Profile4 source `b1c1e9c4d8f7d191b21123a328ee1dea550595da`; chống ngoại lực/no hunting chỉ user-reported định tính. [Hồ sơ M9](milestones/m09/README.md).
 
-Các bảng ngày 13/11 và các bằng chứng trước bản sửa checksum còn trong [lịch sử trang trạng thái tại 19dbe564](https://github.com/Spring-Mustache/control_motor/blob/19dbe564329e8a8badb18cf46c9ea07c3751624f/docs/PROJECT_CURRENT.md).
+Trạng thái M10 trước khi chuyển đầu việc M11 được giữ tại [snapshot main aab48e59](https://github.com/Spring-Mustache/control_motor/blob/aab48e594f2a4e9a3a35faa15c2532a42d654eee/docs/PROJECT_CURRENT.md).
 
 ## 3. Tiếp quản và làm tiếp
 
-1. Đọc yêu cầu mới nhất rồi đọc trang này và `docs/HARDWARE_CURRENT.md` tại HEAD thực tế của `main`.
-2. Xác định nhánh và SHA từ mục tiêu của người dùng và bằng chứng trên GitHub. Một yêu cầu về mốc cũ dùng nhánh hoặc phiên bản của chính mốc đó. Mở bản `.ioc` và source tương ứng khi đối chiếu phần cứng.
-3. Đọc `CONTEXT_HANDOFF.md` đủ 17 mục (0–16), `docs/PROJECT_MILESTONES.md`, `docs/CHAT_B_START_PROMPT.md` và hồ sơ bàn giao của mốc cần làm. Đọc commit, diff và các lần thử liên quan. Với M10, xem thêm mục 17–18 của kế hoạch Ethernet và báo cáo CubeMX qua mục lục của nhánh.
-4. Kiểm tra Actions theo cả nhánh và SHA. Ghi rõ kiểm thử host, build ARM/CubeIDE, flash, quan sát trên xe và phạm vi đã nghiệm thu.
-5. Báo dự án đang ở đâu, đầu việc gần nhất ghi ở đâu, điều còn mở và bước kế tiếp. Khi chat cũ bị ngắt, đối chiếu phần người dùng bổ sung và nối việc trong phạm vi được phép. Khi hỏi lại milestone, dẫn các quyết định, những cách đã thử và kết quả tương ứng.
+1. Đọc yêu cầu mới nhất, trang này và HARDWARE_CURRENT.md tại HEAD thực tế của main. M11 là đầu việc hiện hành; nếu người vận hành yêu cầu M10/M9, dùng đúng nhánh và SHA của mốc đó.
+2. Xác định nhánh/SHA từ mục tiêu; đọc CONTEXT_HANDOFF.md đủ 17 mục, roadmap, CHAT_B_START_PROMPT.md, hồ sơ milestone, source và IOC có liên quan; đối chiếu history/diff. Handoff root main là lịch sử, không thay thế hồ sơ nhánh hiện hành.
+3. Kiểm Actions theo cả head_branch và head_sha; ghi riêng host, ARM/CubeIDE build, ESP32 target build, flash, user-reported và hardware. Không suy CI PASS là hardware PASS. Không tự Generate Code, flash, điều khiển hoặc sửa workspace local khi chưa đủ điều kiện.
+4. Báo điểm dừng và bước tiếp theo; nếu chat cũ không truy cập được, nói rõ hồ sơ GitHub là nguồn đang có. Ghi đầy đủ quyết định, lỗi, cách đã thử, bằng chứng và phần còn mở.
+5. Khi code thay đổi, cập nhật handoff 17 mục và roadmap cùng commit; giữ nguyên đặc tả gốc 386 dòng. Khi HEAD nhánh đổi, xác minh rồi cập nhật pointer tại main. Giữ phần cứng chung trên main, không merge các nhánh lịch sử chỉ để lấy docs. Release chỉ khi user yêu cầu thủ công publish_release=true.
 
-Khi HEAD nhánh phát triển thay đổi, cập nhật bảng trạng thái sau khi xác minh. Ghi riêng baseline source khi HEAD chỉ thay tài liệu hoặc công cụ. Khi chuyển milestone, ghi quyết định của người dùng, nhánh mới, hồ sơ bàn giao và kết quả kiểm tra. [Lời nhắn tiếp quản](CHAT_B_START_PROMPT.md) · [Chính sách CI và Release](CONTEXT_RELEASE_POLICY.md)
+[Lời nhắn tiếp quản](CHAT_B_START_PROMPT.md) · [Chính sách CI/Release](CONTEXT_RELEASE_POLICY.md).
