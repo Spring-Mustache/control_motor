@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `337ad8d60a0f9472596d137586c980de1e9f06dd` (V1.7-alpha scoped legacy parser warning + exact flash manifest packaging; CI chưa kết luận) |
+| HEAD nhánh đã xác minh | `337ad8d60a0f9472596d137586c980de1e9f06dd` (V1.7-alpha; exact CI 3/3 SUCCESS; hardware pending) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — V1.7-alpha target CI PASS:** Exact SHA 337ad8d60a0f9472596d137586c980de1e9f06dd: 50014594651 (STM32/handoff), 50014594645 (HMI regression), 50014594613 (IDF target + package) đều SUCCESS. Artifact 17096992971, ZIP SHA256 2fdae07085d3374401b5c027835f5bc2d6dfc50fa5503ca58cf2b6fcf6641e87; build manifest log ESP32-S3 DIO 16MB 80m, 0x0 bootloader/bootloader.bin (20848), 0x8000 partition_table/partition-table.bin (3072), 0xe000 ota_data_initial.bin (8192), 0x10000 hmi_v17_xiaozhi.bin (1680704). Node.js deprecation và ESP_SR partition warning (wake word chưa tích hợp); không coi là hardware PASS. Operator đã có backup 16MiB SHA256 ghi trước, restore chưa thử; verify backup/artifact hash trên laptop, ESP32 riêng COM3, ngắt UART khi flash, không erase all, không đổi STM32. Nạp thử và nghiệm thu HMI/AI/account còn OPEN; chưa thực hiện flash. Không tạo release. Local operator trước đó 607ddd2, chưa xác nhận pull 337ad8d.
+
 
 **17/12/2026 — V1.7 target CI fix #2:** 607ddd2 exact run 50008485880 FAIL ở 2007/2013 compile; 4 errors cùng 2 dòng Telemetry.h:14,16 bị IDF nâng warning misleading-indentation thành error; chưa link. 50008485967/50008485925 SUCCESS. Local operator đúng 607ddd2. 337ad8d sửa scope pragma quanh parser frozen, include order, giữ strict warning khác, không đổi baseline V1.5.1/STM32; CI timeout 60m, packaging kiểm toàn bộ manifest (chip, offsets, size, overlap, SHA). CI mới chưa kết luận, chưa flash. Không yêu cầu operator cài IDF, nạp stock hoặc re-run commit lỗi.
 
