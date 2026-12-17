@@ -8,13 +8,17 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `337ad8d60a0f9472596d137586c980de1e9f06dd` (V1.7-alpha; exact CI 3/3 SUCCESS; hardware pending) |
+| HEAD nhánh đã xác minh | `977b5feddfdedbabe65eea33966747d1526427cd` (docs-only bàn giao AI; CI mới pending) |
+| Firmware ESP32 đang thử | `337ad8d60a0f9472596d137586c980de1e9f06dd` (CI 3/3 SUCCESS, HMI boot ảnh xác nhận, Talk chưa hoạt động) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — ĐIỂM TIẾP QUẢN:** S04.3 debug Talk. Ảnh LCD V1.7-alpha boot, LIVE, trang AI - Xiaozhi, Wi-Fi tắt, STM32 chưa kết nối, `AI needs LIVE + Wi-Fi` xác nhận voice::tap() đã xử lý ít nhất một lần. Operator bật Wi-Fi nhưng vẫn không Talk được; chưa xác nhận Wi-Fi Online/Internet, status sau tap mới, log serial hoặc nguyên nhân. Không cần nối STM32 để hội thoại. Không reflash/reset tài khoản/đổi baseline trước chẩn đoán. Đọc [bàn giao debug AI](https://github.com/Spring-Mustache/control_motor/blob/977b5feddfdedbabe65eea33966747d1526427cd/docs/milestones/m11/M11_AI_DEBUG_HANDOFF_2026_12_17.md). Bước kế xin ảnh AI sau bật Wi-Fi và tap một lần; phân biệt Wi-Fi bật với Online, nếu Online mà không tiến triển thì thu log USB COM3 115200 và thêm diagnostic nếu cần. Backup 16MiB giữ local, chưa thử restore. S03 UART V1.5.1 bench PASS theo operator, V1.7 UART chưa retest; sensor/jitter hoãn. Docs-only, không thay source firmware hoặc artifact. Local git cuối xác nhận 607ddd2; không giả định đã pull mới.
+
 
 **17/12/2026 — V1.7-alpha target CI PASS:** Exact SHA 337ad8d60a0f9472596d137586c980de1e9f06dd: 50014594651 (STM32/handoff), 50014594645 (HMI regression), 50014594613 (IDF target + package) đều SUCCESS. Artifact 17096992971, ZIP SHA256 2fdae07085d3374401b5c027835f5bc2d6dfc50fa5503ca58cf2b6fcf6641e87; build manifest log ESP32-S3 DIO 16MB 80m, 0x0 bootloader/bootloader.bin (20848), 0x8000 partition_table/partition-table.bin (3072), 0xe000 ota_data_initial.bin (8192), 0x10000 hmi_v17_xiaozhi.bin (1680704). Node.js deprecation và ESP_SR partition warning (wake word chưa tích hợp); không coi là hardware PASS. Operator đã có backup 16MiB SHA256 ghi trước, restore chưa thử; verify backup/artifact hash trên laptop, ESP32 riêng COM3, ngắt UART khi flash, không erase all, không đổi STM32. Nạp thử và nghiệm thu HMI/AI/account còn OPEN; chưa thực hiện flash. Không tạo release. Local operator trước đó 607ddd2, chưa xác nhận pull 337ad8d.
 
