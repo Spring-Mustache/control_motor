@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `51645de4fe31824d344a219828a9528997318ba5` (USART2 + legacy preservation, CI pending) |
+| HEAD nhánh đã xác minh | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` (S03.3 H1 source candidate, CI pending) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — M11-S03.3:** 51645de CI 2/2 SUCCESS (49907951438/49907951343); operator log local đúng SHA sạch, đã build CubeIDE user-reported chưa có console errors/warnings. HEAD `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` thêm Services H1 sender/scheduler + hook foreground, không đổi IOC/pin/linker/M9/M10; USART2 IT 115200 8N1 10Hz, bỏ lượt busy, snapshot dữ liệu hiện có, no I2C bổ sung. Wheel validity dựa firmware availability và sample age, steering group chỉ valid với target thật + sensor/cache hợp lệ, battery invalid. CI mới chưa kết luận, chưa pull/build/flash/đấu dây/cấp motor bản sender. Kiểm CI exact SHA rồi local ff-only + build và S03.4 bench; chưa nghiệm thu timing/jitter/hardware.
+
 
 **17/12/2026 — S03.2 Generate Code:** Người vận hành cấu hình USART2 PD5 TX/PD6 RX, 115200 8N1, 48MHz, NVIC15/0, không DMA, Generate tại thư mục chính. Diff 9 file; tái tạo 6 source/IOC blob khớp prefix hash cung cấp. HEAD `51645de4fe31824d344a219828a9528997318ba5` giữ cấu hình USART2, phục hồi I2C Timing 0xB0420F13, huart3 EV, .cproject Services Debug/Release và baseline settings; thêm guard USART2/USART3; không đổi thuật toán, M9/M10 branch, chưa sender. CubeMX GUI vẫn tự tính lại Timing, guard không tự sửa. Local chưa pull bản này, cần stash bản generate rồi ff-only, không pop/drop; CI mới chưa kết luận; chưa build CubeIDE/flash/đấu dây/cấp motor. Tiếp theo verify CI và build rồi S03.3 nonblocking H1.
 
