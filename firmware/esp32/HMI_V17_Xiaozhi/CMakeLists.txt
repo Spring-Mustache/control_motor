@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+list(APPEND compile_definitions "ARDUINO_USB_CDC_ON_BOOT=1" "ARDUINO_USB_MODE=1")
+idf_build_set_property(MINIMAL_BUILD ON)
+project(hmi_v17_xiaozhi)
