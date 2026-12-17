@@ -1,5 +1,7 @@
 # Xe tăng cướp bóng — STM32F767ZI
 
+**17/12/2026 — UART bench chốt phạm vi; mở M11-S04.1:** Firmware sender `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` CI STM32/guard/handoff [49998014241](https://github.com/Spring-Mustache/control_motor/actions/runs/49998014241), HMI [49998014242](https://github.com/Spring-Mustache/control_motor/actions/runs/49998014242) SUCCESS. Người vận hành báo đã build, chạy Debug STM32 độc lập (không motor/encoder/AS5600/cảm biến), HMI LIVE báo nhận STM32 sau khi nối đủ TX/RX, Suspend mất link và Resume tự phục hồi. USER-REPORTED PASS phạm vi giao tiếp cơ bản; không có capture UART/đo thời gian/exact flashed SHA. Không kết luận dây RX thứ hai cần thiết hoặc nguyên nhân lần đầu chưa kết nối; H1 vẫn một chiều không ACK. Live Expressions sent/seq/gState bất thường chưa giải thích, không coi số đó là bằng chứng TX rate/độ ổn định. Availability bánh là cờ cấu hình, chưa xác minh sensor vật lý; RPM/encoder nhiễu/0 không là số đo xe. S03.5/7/8 và đo timeout chính xác còn mở, hoãn theo người vận hành tới khi có thiết bị. Giữ nguyên source STM32/HMI baseline và pin/thuật toán, không mở rộng H1 lúc này. Bắt đầu S04.1 audit Xiaozhi ES3C28P, không flash firmware stock đè HMI; chi tiết trong M11_S04_AI_INTEGRATION.md.
+
 Firmware điều khiển bốn bánh và hai trục lái, nhận lệnh từ PS2 và VC-02. Nhánh `feature/m11-esp32-hmi-ai` phát triển M11 — Smart HMI & AI Integration trên nền M10 Ethernet, kế thừa M9 Profile 4. Hiện giữ AS5600; chưa triển khai thay encoder Koyo.
 
 | Muốn xem | Mở tài liệu |
