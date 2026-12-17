@@ -39,6 +39,13 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -Wno-error=misleading-indentation tests/sender_test.cpp "$RUNNER_TEMP/m11-tx.o" -o "$RUNNER_TEMP/m11-sender"
           "$RUNNER_TEMP/m11-sender"
           python3 -m py_compile tools/generate_font.py
+      - name: Test production STM32 H1 sender and nonblocking scheduler
+        run: |
+          set -euo pipefail
+          cmp Services/Inc/hmi_tx.h "$HMI_DIR/extras/stm32/hmi_tx.h"
+          cmp Services/Src/hmi_tx.c "$HMI_DIR/extras/stm32/hmi_tx.c"
+          gcc -std=c11 -Wall -Wextra -Werror -IServices/Inc tests/host/test_m11_hmi_tx.c Services/Src/m11_hmi_tx.c Services/Src/hmi_tx.c -o "$RUNNER_TEMP/m11-stm32-tx"
+          "$RUNNER_TEMP/m11-stm32-tx"
   hmi-powershell:
     name: M11 Windows PowerShell USB tool syntax
     runs-on: windows-latest

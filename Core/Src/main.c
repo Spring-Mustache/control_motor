@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include "m10_eth_bringup.h"
 #include "m10_eth_protocol.h"
+#include "m11_hmi_tx.h"
 #include "ps2.h"
 #include "motor.h"
 #include "wheel_control.h"
@@ -738,6 +739,7 @@ static void MX_I2C1_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
+static void M11Hmi_Poll(void);
 
 /* USER CODE END PFP */
 
@@ -15803,6 +15805,7 @@ int main(void)
      */
     /* M10: at most one ARP/ICMP/UDP echo packet per main-loop visit. */
     M10_ETH_Poll();
+    M11Hmi_Poll(); /* read-only H1; skip busy, no new sensor transaction */
     HAL_Delay(5);
 
     /* USER CODE END WHILE */
@@ -16849,6 +16852,138 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+/* M11 H1 foreground snapshot. Short interrupt-masked copy only; no HAL
+ * transactions, formatting, floating-point conversion or motor writes
+ * while masked. Existing sample timestamps are not refreshed by HMI.
+ */
+static M11HmiTx m11_hmi_tx = {0};
+
+static void M11Hmi_Capture(void *ctx, uint32_t now, HmiTxSnapshot *s)
+{
+  const Motor_HandleTypeDef *const motors[4] = {
+    &Motor_LeftUp, &Motor_LeftDown, &Motor_RightUp, &Motor_RightDown
+  };
+  float rpm[4];
+  uint32_t sample_ms[4], ccr[4];
+  uint8_t available[4], comm[2], status[2], target_valid[2] = {0U, 0U};
+  uint32_t steer_ms[2], steer_seq[2];
+  uint16_t raw[2], target[2] = {0U, 0U};
+  uint8_t pos_active, command, hold_active, stop_or_trip, debug_poll;
+  uint16_t hold_goal[2], voice_goal[2], r2_goal[2];
+  uint8_t axis_state[2];
+  uint32_t primask;
+  (void)ctx;
+
+  primask = __get_PRIMASK();
+  __disable_irq();
+  available[0] = wheel_encoder_available_lu;
+  available[1] = wheel_encoder_available_ld;
+  available[2] = wheel_encoder_available_ru;
+  available[3] = wheel_encoder_available_rd;
+  s->enc[0] = debug_enc_lu_total;
+  s->enc[1] = debug_enc_ld_total;
+  s->enc[2] = debug_enc_ru_total;
+  s->enc[3] = debug_enc_rd_total;
+  for (unsigned i = 0U; i < 4U; ++i)
+  {
+    rpm[i] = motors[i]->current_rpm;
+    sample_ms[i] = motors[i]->last_time;
+    ccr[i] = __HAL_TIM_GET_COMPARE(motors[i]->htim_pwm, motors[i]->channel_pwm);
+  }
+  raw[0] = steer_pos_left_raw; raw[1] = steer_pos_right_raw;
+  steer_ms[0] = steer_pos_left_last_sample_ms;
+  steer_ms[1] = steer_pos_right_last_sample_ms;
+  steer_seq[0] = steer_pos_left_new_sample_count;
+  steer_seq[1] = steer_pos_right_new_sample_count;
+  comm[0] = debug_as5600_left_comm_ok; comm[1] = debug_as5600_right_comm_ok;
+  status[0] = debug_as5600_left_status; status[1] = debug_as5600_right_status;
+  pos_active = steer_pos_active; command = steer_pos_command;
+  hold_active = m9_h2b1_hold.active;
+  hold_goal[0] = m9_h2b1_hold.goal[0]; hold_goal[1] = m9_h2b1_hold.goal[1];
+  voice_goal[0] = voice_pos_goal_l; voice_goal[1] = voice_pos_goal_r;
+  r2_goal[0] = steer_pos_left_r2_target_raw; r2_goal[1] = steer_pos_right_r2_target_raw;
+  axis_state[0] = steer_pos_left_state; axis_state[1] = steer_pos_right_state;
+  stop_or_trip = (uint8_t)((control_stop_latched != 0U) ||
+                           (steer_safety_trip_latched != 0U));
+  debug_poll = debug_as5600_poll_enable;
+  __set_PRIMASK(primask);
+
+  for (unsigned i = 0U; i < 4U; ++i)
+  {
+    /* Encoder availability is a firmware configuration flag, NOT proof
+     * of physical connection. RPM is the existing measured (not PID
+     * target) value rounded to the H1 integer unit. CCR is the commanded
+     * timer compare, NOT measured motor voltage or applied torque. */
+    if (available[i] && (uint32_t)(now - sample_ms[i]) <= 100U &&
+        rpm[i] >= -100000.0f && rpm[i] <= 100000.0f && ccr[i] <= 65535U)
+    {
+      s->rpm[i] = (int32_t)(rpm[i] + ((rpm[i] >= 0.0f) ? 0.5f : -0.5f));
+      s->pwm[i] = (int32_t)ccr[i];
+      s->valid |= (uint8_t)(1U << i);
+    }
+    else
+      s->enc[i] = 0;
+  }
+
+  /* H1 binds angle, target and RAW into ONE validity bit. A missing
+   * target (manual/free idle/NC-only mode) must not be invented. */
+  if (!stop_or_trip && !debug_poll)
+  {
+    for (unsigned i = 0U; i < 2U; ++i)
+    {
+      if (pos_active && axis_state[i] != STEER_AXIS_ERROR)
+      {
+        if (command == 1U) {
+          target[i] = i == 0U ? STEER_POS_LEFT_CENTER_RAW : STEER_POS_RIGHT_CENTER_RAW;
+          target_valid[i] = 1U;
+        } else if (command == 2U) {
+          target[i] = r2_goal[i];
+          if (i == 0U && target[i] > STEER_POS_LEFT_MIN_RAW) target[i] = STEER_POS_LEFT_MIN_RAW;
+          if (i == 1U && target[i] < STEER_POS_RIGHT_MIN_RAW) target[i] = STEER_POS_RIGHT_MIN_RAW;
+          target_valid[i] = 1U;
+        } else if (command == 4U) {
+          target[i] = voice_goal[i];
+          target_valid[i] = 1U;
+        }
+      }
+      else if (!pos_active && hold_active)
+      {
+        target[i] = hold_goal[i];
+        target_valid[i] = 1U;
+      }
+      uint16_t lo = i == 0U ? STEER_POS_LEFT_MAX_RAW : STEER_POS_RIGHT_MIN_RAW;
+      uint16_t hi = i == 0U ? STEER_POS_LEFT_MIN_RAW : STEER_POS_RIGHT_MAX_RAW;
+      int16_t angle, goal_angle;
+      uint8_t left = (uint8_t)(i == 0U);
+      if (target_valid[i] && steer_seq[i] != 0U &&
+          (uint32_t)(now - steer_ms[i]) <= 150U &&
+          AS5600_DebugReadingValid(comm[i], status[i]) &&
+          raw[i] <= 4095U && target[i] <= 4095U &&
+          raw[i] >= lo && raw[i] <= hi && target[i] >= lo && target[i] <= hi &&
+          Steering_AngleFromRaw(left, raw[i], &angle) &&
+          Steering_AngleFromRaw(left, target[i], &goal_angle))
+      {
+        s->angle[i] = angle; s->target[i] = goal_angle; s->raw[i] = raw[i];
+        s->valid |= (uint8_t)(1U << (4U + i));
+      }
+    }
+  }
+  /* Bits 6/7 stay clear: no integrated battery ADC measurement. */
+}
+
+static uint8_t M11Hmi_Send(void *ctx, const char *bytes, uint16_t size)
+{
+  (void)ctx;
+  return (uint8_t)(HAL_UART_Transmit_IT(&huart2, (const uint8_t *)bytes, size) == HAL_OK);
+}
+
+static void M11Hmi_Poll(void)
+{
+  M11HmiTx_Poll(&m11_hmi_tx, HAL_GetTick(),
+                 (uint8_t)(huart2.gState == HAL_UART_STATE_READY),
+                 M11Hmi_Capture, M11Hmi_Send, NULL);
+}
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
