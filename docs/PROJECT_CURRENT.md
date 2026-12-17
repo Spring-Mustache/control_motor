@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `607ddd283f885bb6a008c117c210b7a27c2d3f19` (V1.7-alpha candidate + strict host compile fix; CI chưa kết luận) |
+| HEAD nhánh đã xác minh | `337ad8d60a0f9472596d137586c980de1e9f06dd` (V1.7-alpha scoped legacy parser warning + exact flash manifest packaging; CI chưa kết luận) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — V1.7 target CI fix #2:** 607ddd2 exact run 50008485880 FAIL ở 2007/2013 compile; 4 errors cùng 2 dòng Telemetry.h:14,16 bị IDF nâng warning misleading-indentation thành error; chưa link. 50008485967/50008485925 SUCCESS. Local operator đúng 607ddd2. 337ad8d sửa scope pragma quanh parser frozen, include order, giữ strict warning khác, không đổi baseline V1.5.1/STM32; CI timeout 60m, packaging kiểm toàn bộ manifest (chip, offsets, size, overlap, SHA). CI mới chưa kết luận, chưa flash. Không yêu cầu operator cài IDF, nạp stock hoặc re-run commit lỗi.
+
 
 **17/12/2026 — V1.7-alpha candidate:** Loa/mic/Xiaozhi stock đã hoạt động theo operator, bỏ echo test. Backup 16 MiB file local private, esptool 5.7.0, COM3 ESP32/COM4 STM32, hash operator đã ghi ở handoff, restore chưa thử. Candidate riêng firmware/esp32/HMI_V17_Xiaozhi (Arduino 3.3.12 as ESP-IDF 5.5.5 component, esp_xiaozhi/ES8311/Opus, manual Talk/Stop/Cancel, read-only MCP H1). Baseline STM32 + V1.5.1 giữ nguyên, chưa flash, chưa nghiệm thu audio/AI/hardware. CI a39515c run 50008270211 FAIL host format-security, target skipped; sửa 607ddd2, exact CI 50008485880/50008485967/50008485925 pending. Chỉ review artifact sau build PASS; không flash/erase tự động; no wake/AEC/voice nav alpha, tài khoản cũ chưa xác nhận tương thích. M11 docs a52c956 CI 50004201229/50004201177 SUCCESS.
 
