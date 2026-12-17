@@ -13,12 +13,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact SHA and frozen STM32/HMI baseline
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git fetch --no-tags origin 36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb
           git diff --exit-code 36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb HEAD -- Core Drivers Services control_motor.ioc firmware/esp32/HMI_V15_1_Landscape
           p=firmware/esp32/HMI_V17_Xiaozhi
           g++ -std=c++17 -Wall -Wextra -Werror -Wno-error=misleading-indentation -I"$p/main" -Ifirmware/esp32/HMI_V15_1_Landscape "$p/tests/test_voice_snapshot.cpp" -o "$RUNNER_TEMP/voice-test"

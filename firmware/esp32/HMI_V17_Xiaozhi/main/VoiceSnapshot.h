@@ -9,7 +9,9 @@ inline bool format(const Snapshot& s,uint32_t now,char* out,size_t cap){
   size_t used=0;
   auto add=[&](const char* fmt,auto...args){
     if(used>=cap)return false;
-    int n=snprintf(out+used,cap-used,fmt,args...);
+    int n;
+    if constexpr(sizeof...(args)==0) n=snprintf(out+used,cap-used,"%s",fmt);
+    else n=snprintf(out+used,cap-used,fmt,args...);
     if(n<0||size_t(n)>=cap-used){used=cap;return false;}
     used+=size_t(n);return true;
   };

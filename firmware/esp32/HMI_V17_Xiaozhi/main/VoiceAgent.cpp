@@ -58,7 +58,8 @@ struct Chat {
   bool started=false, opened=false;
   ~Chat(){
     if(handle){if(opened)esp_xiaozhi_chat_close_audio_channel(handle);
-      if(started)esp_xiaozhi_chat_stop(handle);esp_xiaozhi_chat_deinit(handle);}
+      if(started)esp_xiaozhi_chat_stop(handle);
+      esp_xiaozhi_chat_deinit(handle);}
     if(mcp)esp_mcp_destroy(mcp);
   }
 };
