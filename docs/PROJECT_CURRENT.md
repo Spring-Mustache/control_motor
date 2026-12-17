@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` (S03.3 H1 source candidate, CI pending) |
+| HEAD nhánh đã xác minh | `a52c9563f71f5dcdf987814be649c571ade0a3c0` (docs-only UART bench scope, S04.1 audit; CI mới chưa kết luận) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — S04.1:** STM32 sender 36aa4ce CI 2/2 SUCCESS; operator báo Build, Debug, HMI LIVE nhận sau khi nối đủ TX/RX, Suspend mất kết nối và Resume phục hồi. Chốt UART bench USER-REPORTED PASS, không kết luận nguyên nhân dây thứ hai, chưa xác minh exact flash/capture/timing và Live Expressions bất thường. Sensor/status/jitter hoãn đến khi có thiết bị. Giữ nguyên firmware, không đổi dây; source HMI thực `Serial0.begin(115200,SERIAL_8N1,44,43)` (khác nhãn tài liệu hãng). S04.1 board audit tìm được upstream ES3C28P SHA 8b51b123bcbc4bd7877f5fcab326fb774bff4f78, ES8311 audio, I2C chung touch, stock chưa touch/H1. Không flash stock; next xác minh speaker HORN và chuẩn bị môi trường/backup. Kế hoạch: docs/milestones/m11/M11_S04_AI_INTEGRATION.md. Không đổi STM32/ESP32 source, chưa build Xiaozhi.
+
 
 **17/12/2026 — M11-S03.3:** 51645de CI 2/2 SUCCESS (49907951438/49907951343); operator log local đúng SHA sạch, đã build CubeIDE user-reported chưa có console errors/warnings. HEAD `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` thêm Services H1 sender/scheduler + hook foreground, không đổi IOC/pin/linker/M9/M10; USART2 IT 115200 8N1 10Hz, bỏ lượt busy, snapshot dữ liệu hiện có, no I2C bổ sung. Wheel validity dựa firmware availability và sample age, steering group chỉ valid với target thật + sensor/cache hợp lệ, battery invalid. CI mới chưa kết luận, chưa pull/build/flash/đấu dây/cấp motor bản sender. Kiểm CI exact SHA rồi local ff-only + build và S03.4 bench; chưa nghiệm thu timing/jitter/hardware.
 
