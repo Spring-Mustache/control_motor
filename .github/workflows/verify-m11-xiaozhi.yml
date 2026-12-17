@@ -8,7 +8,7 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code 36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb HEAD -- Core Drivers Services control_motor.ioc firmware/esp32/HMI_V15_1_Landscape
           p=firmware/esp32/HMI_V17_Xiaozhi
-          g++ -std=c++17 -Wall -Wextra -Werror -Wno-error=misleading-indentation -I"$p/main" -Ifirmware/esp32/HMI_V15_1_Landscape "$p/tests/test_voice_snapshot.cpp" -o "$RUNNER_TEMP/voice-test"
+          g++ -std=c++17 -Wall -Wextra -Werror -I"$p/main" -Ifirmware/esp32/HMI_V15_1_Landscape "$p/tests/test_voice_snapshot.cpp" -o "$RUNNER_TEMP/voice-test"
           "$RUNNER_TEMP/voice-test"
           python3 "$p/prepare_deps.py"
       - name: Build candidate in pinned ESP-IDF container
@@ -31,12 +31,8 @@ jobs:
           docker run --rm -v "$PWD:/project" -w "/project/$p" espressif/idf:v5.5.5 bash -lc '. /opt/esp/idf/export.sh && idf.py set-target esp32s3 && idf.py build'
           sudo chown -R "$(id -u):$(id -g)" "$p"
           mkdir -p "$RUNNER_TEMP/v17-review"
-          cp "$p"/build/{hmi_v17_xiaozhi.bin,flasher_args.json} "$RUNNER_TEMP/v17-review/"
-          cp "$p"/build/bootloader/bootloader.bin "$RUNNER_TEMP/v17-review/"
-          cp "$p"/build/partition_table/partition-table.bin "$RUNNER_TEMP/v17-review/"
-          cp "$p"/dependencies.lock "$RUNNER_TEMP/v17-review/"
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/v17-review/SOURCE_SHA.txt"
-          (cd "$RUNNER_TEMP/v17-review" && sha256sum *.bin > SHA256SUMS.txt)
+          python3 "$p/package_candidate.py" "$p/build" "$RUNNER_TEMP/v17-review" "$GITHUB_SHA"
+          cp "$p/dependencies.lock" "$RUNNER_TEMP/v17-review/"
       - uses: actions/upload-artifact@v4
         with:
           name: M11-V17-candidate-review-${{ github.sha }}

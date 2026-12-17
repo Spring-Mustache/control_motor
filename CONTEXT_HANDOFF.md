@@ -240,6 +240,9 @@ B update 2026-10-31: source HEAD c9f3032 confirmed on Windows, user reports Cube
 
 ## 1. Đọc mục này để tiếp tục ngay
 
+**17/12/2026 — S04 target CI fix #2:** Exact 607ddd2 run [50008485880](https://github.com/Spring-Mustache/control_motor/actions/runs/50008485880) FAIL cuối target compile (2007/2013), toàn bộ error log chỉ có 2 vị trí formatting `Telemetry.h:14,16` bị IDF nâng `-Werror=misleading-indentation` trong hai TU VoiceAgent/HmiAppV17; chưa link/flash. Host, baseline guard và regression CI 50008485967/50008485925 PASS. Operator log local đúng 607ddd2. Scope GCC diagnostic warning quanh duy nhất include parser frozen ở VoiceSnapshot.h, đổi include order HmiAppV17 để không include parser trước wrapper; host strict flags giữ nguyên trừ pragma đó, không sửa H1 parser/STM32/V1.5.1. CI timeout 60 phút (run trước 31m); package_candidate.py lấy đủ file theo IDF flasher_args, bao gồm OTA initial nếu manifest có, bảo toàn relative path, kiểm chip/offset/size/overlap và hash, chưa thử nạp. Không công nhận target build PASS trước CI exact SHA mới; không tự flash/erase.
+
+
 **17/12/2026 — S04 candidate CI fix:** Run 50008270211 của a39515c dừng ở host compile do -Werror=format-security với lambda snprintf không đối số. Sửa nhánh literal dùng format "%s", giữ format kiểm soát nội bộ cho numeric fields; không hạ cờ kiểm thử. Checkout full history thay fetch rời, tránh yêu cầu credentials. Không đổi STM32/HMI baseline. Sửa vị trí status khi AI local read để không chồng field. CI commit sửa chưa kết luận, chưa target build/flash.
 
 

@@ -1,5 +1,10 @@
 #pragma once
+// Preserve the frozen V1.5.1 parser byte-for-byte. IDF promotes its two
+// known formatting warnings to errors; keep them visible but nonfatal here.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic warning "-Wmisleading-indentation"
 #include "Telemetry.h"
+#pragma GCC diagnostic pop
 #include <stdio.h>
 // A copied frame, not a pointer into the live receiver. The AI may never use USB TEST data.
 namespace voice {

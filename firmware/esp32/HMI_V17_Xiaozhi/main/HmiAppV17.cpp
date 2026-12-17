@@ -6,8 +6,8 @@
 #include "HmiModel.h"
 #include "HmiApp.h"
 #include "UiText.h"
+#include "VoiceAgent.h" // imports frozen Telemetry.h under its scoped diagnostic
 #include "LiveData.h"
-#include "VoiceAgent.h"
 #include <WiFi.h>
 #include <esp_timer.h>
 #include <Preferences.h>
