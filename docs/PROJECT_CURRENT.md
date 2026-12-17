@@ -8,13 +8,16 @@ Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt to
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `a52c9563f71f5dcdf987814be649c571ade0a3c0` (docs-only UART bench scope, S04.1 audit; CI mới chưa kết luận) |
+| HEAD nhánh đã xác minh | `607ddd283f885bb6a008c117c210b7a27c2d3f19` (V1.7-alpha candidate + strict host compile fix; CI chưa kết luận) |
 | Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
 | Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
 
 [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**17/12/2026 — V1.7-alpha candidate:** Loa/mic/Xiaozhi stock đã hoạt động theo operator, bỏ echo test. Backup 16 MiB file local private, esptool 5.7.0, COM3 ESP32/COM4 STM32, hash operator đã ghi ở handoff, restore chưa thử. Candidate riêng firmware/esp32/HMI_V17_Xiaozhi (Arduino 3.3.12 as ESP-IDF 5.5.5 component, esp_xiaozhi/ES8311/Opus, manual Talk/Stop/Cancel, read-only MCP H1). Baseline STM32 + V1.5.1 giữ nguyên, chưa flash, chưa nghiệm thu audio/AI/hardware. CI a39515c run 50008270211 FAIL host format-security, target skipped; sửa 607ddd2, exact CI 50008485880/50008485967/50008485925 pending. Chỉ review artifact sau build PASS; không flash/erase tự động; no wake/AEC/voice nav alpha, tài khoản cũ chưa xác nhận tương thích. M11 docs a52c956 CI 50004201229/50004201177 SUCCESS.
+
 
 **17/12/2026 — S04.1:** STM32 sender 36aa4ce CI 2/2 SUCCESS; operator báo Build, Debug, HMI LIVE nhận sau khi nối đủ TX/RX, Suspend mất kết nối và Resume phục hồi. Chốt UART bench USER-REPORTED PASS, không kết luận nguyên nhân dây thứ hai, chưa xác minh exact flash/capture/timing và Live Expressions bất thường. Sensor/status/jitter hoãn đến khi có thiết bị. Giữ nguyên firmware, không đổi dây; source HMI thực `Serial0.begin(115200,SERIAL_8N1,44,43)` (khác nhãn tài liệu hãng). S04.1 board audit tìm được upstream ES3C28P SHA 8b51b123bcbc4bd7877f5fcab326fb774bff4f78, ES8311 audio, I2C chung touch, stock chưa touch/H1. Không flash stock; next xác minh speaker HORN và chuẩn bị môi trường/backup. Kế hoạch: docs/milestones/m11/M11_S04_AI_INTEGRATION.md. Không đổi STM32/ESP32 source, chưa build Xiaozhi.
 
