@@ -105,7 +105,14 @@ def main() -> None:
     }
     optional = sorted(
         p for p in tracked
-        if p.startswith(("docs/milestones/", "docs/results/"))
+        if p in {
+            "AGENTS.md",
+            "docs/PROJECT_OVERVIEW.md",
+            "docs/SYSTEM_CONTRACTS.md",
+            "docs/HARDWARE_CURRENT.md",
+            "tools/verify/verify_repo_architecture.py",
+        }
+        or p.startswith(("docs/milestones/", "docs/results/", "docs/archive/"))
         or (p.startswith("tools/verify/verify_m8_") and p.endswith(".py"))
         or p.startswith("tests/host/test_m8_s")
     )

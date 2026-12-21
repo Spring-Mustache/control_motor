@@ -11,6 +11,12 @@
 #include <WiFi.h>
 #include <esp_timer.h>
 #include <Preferences.h>
+#if __has_include("hmi_fw_build_id.h")
+#include "hmi_fw_build_id.h"
+#endif
+#ifndef HMI_FW_GIT_SHA
+#define HMI_FW_GIT_SHA "unknown"
+#endif
 // V1.7 candidate: H1 stays read-only; voice task owns audio only.
 constexpr int TFT_CS=10,TFT_DC=46,TFT_SCK=12,TFT_MOSI=11,TFT_MISO=13,TFT_BL=45;
 constexpr int TP_SDA=16,TP_SCL=15,TP_RST=18,TP_INT=17,AMP_EN=1;
@@ -71,8 +77,8 @@ bool usbCommand(char* s){
     bool connected=wifiEnabled&&WiFi.status()==WL_CONNECTED;
     String ip=connected?WiFi.localIP().toString():String("--");
     char st[48];voice::status(st,sizeof(st));
-    Serial.printf("DIAG mode=%s ai=%d wifi_cfg=%d wifi_en=%d wifi_ok=%d rssi=%ld ip=%s vol=%u uart_fresh=%d uart_ok=%lu uart_bad=%lu ai_btn=%s ai_msg=\"%s\" heap=%lu psram=%lu\n",
-      modeName(),nav.ai?1:0,ssid.length()?1:0,wifiEnabled?1:0,connected?1:0,connected?(long)WiFi.RSSI():0L,ip.c_str(),
+    Serial.printf("DIAG fw=%.12s sha=%s mode=%s ai=%d wifi_cfg=%d wifi_en=%d wifi_ok=%d rssi=%ld ip=%s vol=%u uart_fresh=%d uart_ok=%lu uart_bad=%lu ai_btn=%s ai_msg=\"%s\" heap=%lu psram=%lu\n",
+      HMI_FW_GIT_SHA,HMI_FW_GIT_SHA,modeName(),nav.ai?1:0,ssid.length()?1:0,wifiEnabled?1:0,connected?1:0,connected?(long)WiFi.RSSI():0L,ip.c_str(),
       unsigned(speakerVol),uartRx.fresh(millis())?1:0,(unsigned long)uartRx.ok,(unsigned long)uartRx.bad,voice::button(),st,(unsigned long)ESP.getFreeHeap(),(unsigned long)ESP.getFreePsram());
     return false;
   }

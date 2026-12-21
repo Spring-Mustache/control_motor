@@ -10,6 +10,6 @@ idf_component_register(
        "${D}/ILI9341/Adafruit_ILI9341.cpp"
        "${D}/BusIO/Adafruit_BusIO_Register.cpp"
        "${D}/BusIO/Adafruit_I2CDevice.cpp" "${D}/BusIO/Adafruit_SPIDevice.cpp"
-  INCLUDE_DIRS "." "${B}" "${D}/GFX" "${D}/ILI9341" "${D}/BusIO"
+  INCLUDE_DIRS "." "${CMAKE_BINARY_DIR}" "${B}" "${D}/GFX" "${D}/ILI9341" "${D}/BusIO"
   REQUIRES esp_driver_i2c esp_driver_i2s esp_driver_gpio esp_timer esp_event
 )

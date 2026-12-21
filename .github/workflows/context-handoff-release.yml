@@ -49,6 +49,13 @@ jobs:
       - name: Test handoff workflow invariants and no-Release resume
         run: python3 tests/test_context_handoff_process.py
 
+      - name: Enforce 2-stage repo architecture and DEV_LOG causal chain
+        env:
+          HANDOFF_BEFORE: ${{ github.event.before }}
+        run: |
+          python3 tools/verify/verify_repo_architecture.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA" --branch "$GITHUB_REF_NAME"
+          python3 tests/test_repo_architecture.py
+
       - name: Verify M10 CubeMX-safe USER CODE and linker layout
         run: python3 tools/verify/verify_m10_cubemx_safe.py
 
@@ -249,6 +256,7 @@ jobs:
                                ".\\tools\\capture\\capture_m9_h2_guard.ps1",
                                ".\\tools\\capture\\capture_m9_h2b1_hold.ps1",
                                ".\\tools\\capture\\m10_udp_echo_test.ps1",
+                               ".\\tools\\flash\\flash_esp32_ci.ps1",
                                ".\\tools\\stamp_firmware_build.ps1")) {
             $tokens = $null
             $errors = $null

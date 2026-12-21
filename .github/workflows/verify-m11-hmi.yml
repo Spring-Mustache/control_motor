@@ -29,6 +29,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF_NAME" = "feature/m11-esp32-hmi-ai"
           python3 tools/verify/verify_context_handoff_contract.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA"
+          python3 tools/verify/verify_repo_architecture.py --before "$HANDOFF_BEFORE" --head "$GITHUB_SHA" --branch "$GITHUB_REF_NAME"
       - name: Compile actual C sender and C++ parser / model
         run: |
           set -euo pipefail

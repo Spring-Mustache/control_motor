@@ -1,43 +1,31 @@
-# Xe tăng cướp bóng — STM32F767ZI
+# Xe tăng cướp bóng — `control_motor` (`STM32F767ZI` + `ESP32-S3 HMI/AI`)
 
-**17/12/2026 — ĐIỂM DỪNG MỚI NHẤT: M11-S04 V1.7-alpha đã boot HMI, AI chưa hội thoại.** Source firmware `337ad8d60a0f9472596d137586c980de1e9f06dd` exact CI 3/3 SUCCESS (50014594651 STM32/handoff, 50014594645 HMI, 50014594613 IDF build/package). Operator tải artifact 17096992971, hash app `07e1695ff7d39216cf7731ebc40fd3f986ada715603bfbe89047a9ce57061956` khớp log; ảnh LCD thật xác nhận HMI V1.7-alpha boot, trang AI - Xiaozhi có nút Talk và LIVE, STM32 chưa kết nối, Wi-Fi tắt, thông báo `AI needs LIVE + Wi-Fi` (nhánh voice::tap() đã thực thi ít nhất một lần). Sau hướng dẫn bật Wi-Fi, operator báo đã bật nhưng vẫn không Talk được; chưa có ảnh trạng thái mới, chưa xác nhận WL_CONNECTED/Internet, trạng thái sau tap, log flash/USB hay nguyên nhân. Không coi nút Talk là hình dán, cũng không kết luận chỉ do Wi-Fi hoặc phần cứng. S04.3 BLOCKED hội thoại thực tế; S04.4/5 chưa nghiệm thu. Không nạp lại, không đổi STM32, không reset liên kết Xiaozhi trước chẩn đoán. Xem [bàn giao debug AI](docs/milestones/m11/M11_AI_DEBUG_HANDOFF_2026_12_17.md); ghi chú cũ bên dưới chỉ là lịch sử. Commit tài liệu mới không thay đổi binary đã build.
+Repository hợp nhất toàn bộ mã nguồn, cấu hình phần cứng, công cụ kiểm chứng và hồ sơ phát triển của dự án **Xe tăng cướp bóng** xuyên suốt các Milestone `M0 → Mn` trong **một thư mục làm việc duy nhất (`control_motor`)**.
 
-**17/12/2026 — S04 candidate V1.7-alpha:** Operator xác nhận loa đã cắm, microphone/loa/Xiaozhi stock đã từng test hoạt động trên module, tài khoản có thiết bị liên kết; bỏ test echo độc lập theo yêu cầu. ESP32 COM3, STM32 COM4, esptool 5.7.0, backup Flash 16 MiB đọc đủ 16777216 byte, hash operator `2E80A5A88846966DBD11752F6C11DC3FDF1C47DFFCCD52FDF8E9193A4C7B5747`, file nằm ngoài repo, chưa thử restore. Tạo candidate riêng `firmware/esp32/HMI_V17_Xiaozhi` dùng Arduino 3.3.12 as IDF5.5.5 component, esp_xiaozhi 0.2.0, codec 1.6.2/Opus 2.7.0, manual Talk/Stop/Cancel worker, HTTPS bootstrap/activation, read-only MCP snapshot H1 (fresh/valid/null, USB TEST bị chặn); giữ baseline STM32/Arduino HMI V1.5.1 nguyên byte. Shared Wire I2C0, ES8311/I2S candidate, GPIO1 mute ngoài phát, không tự OTA, không lệnh xe/remote reboot, không background mic. Chưa kiểm chứng build target/registry, hardware/heap/UART/touch/audio/account; CI candidate exact SHA pending, không flash. Chưa có wake word/AEC/voice navigation; AI data là H1 chứ không chứng nhận sensor thật. S04.2/3/4 vẫn OPEN theo candidate scope, S03 bench đã chốt, S03.5/7/8 hoãn. Không yêu cầu kiểm thử echo riêng nữa; bước kế review CI và flasher manifest trước nạp COM3.
+---
 
-**17/12/2026 — UART bench chốt phạm vi; mở M11-S04.1:** Firmware sender `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` CI STM32/guard/handoff [49998014241](https://github.com/Spring-Mustache/control_motor/actions/runs/49998014241), HMI [49998014242](https://github.com/Spring-Mustache/control_motor/actions/runs/49998014242) SUCCESS. Người vận hành báo đã build, chạy Debug STM32 độc lập (không motor/encoder/AS5600/cảm biến), HMI LIVE báo nhận STM32 sau khi nối đủ TX/RX, Suspend mất link và Resume tự phục hồi. USER-REPORTED PASS phạm vi giao tiếp cơ bản; không có capture UART/đo thời gian/exact flashed SHA. Không kết luận dây RX thứ hai cần thiết hoặc nguyên nhân lần đầu chưa kết nối; H1 vẫn một chiều không ACK. Live Expressions sent/seq/gState bất thường chưa giải thích, không coi số đó là bằng chứng TX rate/độ ổn định. Availability bánh là cờ cấu hình, chưa xác minh sensor vật lý; RPM/encoder nhiễu/0 không là số đo xe. S03.5/7/8 và đo timeout chính xác còn mở, hoãn theo người vận hành tới khi có thiết bị. Giữ nguyên source STM32/HMI baseline và pin/thuật toán, không mở rộng H1 lúc này. Bắt đầu S04.1 audit Xiaozhi ES3C28P, không flash firmware stock đè HMI; chi tiết trong M11_S04_AI_INTEGRATION.md.
+## 1. Lộ trình Đọc Chuẩn cho Mọi Phiên Làm Việc (Người & AI)
 
-Firmware điều khiển bốn bánh và hai trục lái, nhận lệnh từ PS2 và VC-02. Nhánh `feature/m11-esp32-hmi-ai` phát triển M11 — Smart HMI & AI Integration trên nền M10 Ethernet, kế thừa M9 Profile 4. Hiện giữ AS5600; chưa triển khai thay encoder Koyo.
+| Bước | Mục đích | Tài liệu cần mở |
+|---|---|---|
+| **0. Nội quy Trợ lý** | Quy trình đọc 2 bước, tự động ghi sổ `Commit A → B`, quy tắc 1 thư mục `control_motor`, thang `L0..L4` | [`AGENTS.md`](AGENTS.md) |
+| **1. Toàn cảnh Dự án** | Ý tưởng toàn xe, kết quả đầu ra cuối, sơ đồ 3 phân hệ & bảng trạng thái `M0 → Mn` | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) |
+| **1b. Luật Hệ thống & Phần cứng** | Hợp đồng an toàn, timing/CubeMX/DMA, khung truyền `H1`/Ethernet & bảng chân toàn xe | [`docs/SYSTEM_CONTRACTS.md`](docs/SYSTEM_CONTRACTS.md) · [`docs/HARDWARE_CURRENT.md`](docs/HARDWARE_CURRENT.md) |
+| **2. Milestone Đang Làm** | Đề bài, đầu ra mong muốn, hiện trạng bàn test & chuỗi tiến hóa `Commit A → B` kèm phản hồi thực tế | [`docs/milestones/`](docs/milestones/) *(hiện hành: [`m11/README.md`](docs/milestones/m11/README.md) · [`m11/DEV_LOG.md`](docs/milestones/m11/DEV_LOG.md))* |
+| **Chuyển Phiên & Lịch sử** | Mẫu mở phiên chat mới, roadmap tích lũy & hồ sơ 17 mục bảo toàn lịch sử | [`docs/CHAT_B_START_PROMPT.md`](docs/CHAT_B_START_PROMPT.md) · [`docs/PROJECT_MILESTONES.md`](docs/PROJECT_MILESTONES.md) · [`CONTEXT_HANDOFF.md`](CONTEXT_HANDOFF.md) |
 
-| Muốn xem | Mở tài liệu |
+---
+
+## 2. Cấu trúc Mã nguồn & Công cụ trong `control_motor`
+
+> **Tương thích STM32CubeIDE:** Mở trực tiếp thư mục gốc `control_motor` làm project trong STM32CubeIDE ([`control_motor.ioc`](control_motor.ioc)). Mọi bản build tạm và log thực nghiệm đều nằm gọn trong các thư mục con thuộc `.gitignore` của `control_motor`, không tạo thư mục ngoài repo.
+
+| Vùng thư mục | Phân hệ / Vai trò |
 |---|---|
-| Trạng thái toàn dự án và nhánh hiện hành | [docs/PROJECT_CURRENT.md trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) |
-| Phần cứng chung và quy hoạch mới | [docs/HARDWARE_CURRENT.md trên main](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md) |
-| M11: HMI, AI, tiến độ và bước tiếp theo | [Hồ sơ M11](docs/milestones/m11/README.md) · [Nghiệm thu](docs/milestones/m11/M11_ACCEPTANCE.md) |
-| ESP32 HMI V1.5.1 | [Source và hướng dẫn](firmware/esp32/HMI_V15_1_Landscape/README.md) · [Giao thức H1](firmware/esp32/HMI_V15_1_Landscape/PROTOCOL.md) |
-| M10 dừng ở đâu, lần sau làm gì | [Hồ sơ M10](docs/milestones/m10/README.md) |
-| Tìm quyết định và kết quả thử của mốc cũ | [Mục lục toàn dự án](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_MILESTONES.md) |
-| Tiếp quản giữa hai phiên chat | [Lời nhắn tiếp quản](docs/CHAT_B_START_PROMPT.md) · [Hồ sơ 17 mục](CONTEXT_HANDOFF.md) |
-
-## Điểm dừng và quy trình làm việc
-
-**17/12/2026 — M11-S03.2, CubeMX Generate và sửa bảo toàn:** Người vận hành cấu hình USART2 asynchronous PD5 TX `TX_manhinh`, PD6 RX `RX_manhinh`, 115200 8N1 TX/RX, PCLK1 48 MHz, AF7/no pull/very high, không DMA, NVIC 15/0; PA3 giữ dự phòng SICK, cảnh báo các mode USART2 không dùng CK do PA4/PD7 PS2; không đổi clock. Ảnh I2C1/2 Standard 100 kHz, filter analog ON/digital 0 nhưng GUI tự tính 0x20303E5D. Generate thành công tại `D:\STM32 task\control_motor`; log Git dirty 9 file, full diff do người vận hành cung cấp. Tái tạo 6 blob source/IOC trên GitHub khớp 6 prefix hash trong diff (9519b9d, b7f80fb, a28e2e6, c79f902, 7aa3222, a1c4315). Giữ USART2 và MAC mặc định sinh code (override M10 trước HAL vẫn còn); phục hồi I2C1/2 Timing 0xB0420F13 trong C/IOC và comment, đưa extern huart3 vào USER CODE EV, giữ .cproject và .settings từ baseline a9207ec để không mất Services Debug/Release. Guard bổ sung USART3 EV/handler và USART2 pin/IRQ/config. Không sửa thuật toán điều khiển, không thay M9/M10 branch, chưa có sender H1. GUI vẫn có thể tính lại Timing lần sau, guard phát hiện nhưng không tự sửa. CI exact SHA bản sửa chưa kết luận; local vẫn dirty bản generate, cần stash -u với tên riêng (không pop/drop) và pull ff-only sau kiểm trạng thái. Chưa build CubeIDE, flash, đấu UART/cấp motor. Bước kế: xác minh CI/working tree, build CubeIDE, S03.3 sender H1 nonblocking.
-
-
-**17/12/2026 — Điểm dừng hiện hành M11-S03.2:** Người vận hành chọn duy nhất thư mục `D:\STM32 task\control_motor`, workspace CubeIDE quen thuộc, quản lý các milestone bằng Git branch. Đã stash -u thay đổi M10 với nhãn `Backup M10 local before switching to M11` (không pop/drop; các stash trước vẫn giữ); fetch/switch/pull thành công, local M11 sạch tại `a251053f16267999aa3a835a7190abff72e5bc14` theo log người vận hành. Clone phụ `control_motor_M11` không dùng nữa, chưa xóa. I2C1/2 Standard `0xB0420F13` đã đồng bộ IOC/source, Services Debug/Release guard. CI đúng SHA a251053: [STM32/guard/handoff](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476713) và [ESP32 HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476813) đều SUCCESS (Release tùy chọn skipped). M11-S03.1 7/7 thao tác USER-REPORTED, nghiệm thu đầy đủ còn mở. M9 Profile 4, M10 Ethernet và AS5600 giữ nguyên; Koyo/MCU/PCB hoãn. Tiếp theo cập nhật docs-only bằng ff-only trong thư mục chính, Refresh CubeIDE, kiểm I2C1/2 Parameter Settings giữ Timing trước cấu hình USART2; chưa Generate Code/flash/đấu UART/cấp motor. Các chỉ dẫn thư mục riêng hoặc checkout M9/M10 và CI pending cũ bên dưới là lịch sử, không còn áp dụng cho điểm dừng này.
-
-## Firmware và công cụ
-
-Mở project ở thư mục gốc bằng STM32CubeIDE. Tham khảo [control_motor.ioc](control_motor.ioc) cho cấu hình của chính phiên bản đang mở. [Core/](Core/) chứa mã ứng dụng và khởi tạo, [Drivers/](Drivers/) chứa HAL/CMSIS, [Services/](Services/) chứa Ethernet và logger.
-
-| Thư mục | Nội dung |
-|---|---|
-| [firmware/esp32/](firmware/esp32/) | Firmware ESP32 HMI |
-| [docs/milestones/](docs/milestones/) | Kế hoạch, bàn giao và báo cáo theo milestone |
-| [docs/results/](docs/results/) | Dữ liệu đo và biểu đồ có trong Git |
-| [tests/host/](tests/host/) | Bài test firmware chạy trên host và fixture |
-| [tools/build/](tools/build/) | Build ARM và đóng gói hồ sơ |
-| [tools/capture/](tools/capture/) | Script PowerShell thu log và kiểm tra kết nối |
-| [tools/verify/](tools/verify/) | Kiểm tra source, cấu hình và các điều kiện bàn giao |
-| [tools/analysis/](tools/analysis/) · [tools/archive/](tools/archive/) | Phân tích dữ liệu và các công cụ lưu từ phiên bản cũ |
-
-CubeIDE gọi [tools/stamp_firmware_build.ps1](tools/stamp_firmware_build.ps1) từ cấu hình Debug và Release. CI kiểm tra hợp đồng 17 mục, host regression, build ARM và cú pháp các script Windows tại commit đang xét. [Workflow STM32 và bàn giao](.github/workflows/context-handoff-release.yml) · [CI M11 HMI](https://github.com/Spring-Mustache/control_motor/actions/runs/49884476813) (bằng chứng tại a251053; kiểm CI theo HEAD thực tế).
+| [`Core/`](Core/) · [`Drivers/`](Drivers/) · [`control_motor.ioc`](control_motor.ioc) · `STM32F767ZITX_*.ld` | **STM32F767ZI gốc:** Khởi tạo HAL/CubeMX, vòng điều khiển chính, khóa an toàn STOP/NC/PS2/VC-02. |
+| [`Services/`](Services/) | **STM32 nghiệp vụ tách khỏi CubeMX:** M9 Active Hold, M10 Raw Ethernet (`SRAM2` MPU), M11 non-blocking H1 sender (`USART2 IT`). |
+| [`firmware/esp32/HMI_V15_1_Landscape/`](firmware/esp32/HMI_V15_1_Landscape/) | **ESP32-S3 Baseline đóng băng (`V1.5.1`):** Dashboard offline-first + `USB TEST` + đặc tả [`PROTOCOL.md`](firmware/esp32/HMI_V15_1_Landscape/PROTOCOL.md). |
+| [`firmware/esp32/HMI_V17_Xiaozhi/`](firmware/esp32/HMI_V17_Xiaozhi/) | **ESP32-S3 Ứng viên `V1.7` (ESP-IDF 5.5.5 + Arduino 3.3.12):** Tích hợp Xiaozhi AI tiếng Việt, ES8311, MCP H1 chỉ-đọc, tự báo `fw=<sha>` qua `DIAG`. |
+| [`tools/flash/`](tools/flash/) · [`tools/capture/`](tools/capture/) | **Thao tác mạch 1-lệnh:** Tự kiểm SHA-256 & nạp artifact CI (`flash_esp32_ci.ps1`), console tự reconnect & thu log vào `logs/mXX/`. |
+| [`tools/verify/`](tools/verify/) · [`tools/build/`](tools/build/) · [`tests/host/`](tests/host/) | **Kiểm chứng & CI:** Unit test C/C++ trên host, guard `.ioc`/linker/baseline, kiểm tra chuỗi nhân quả `DEV_LOG.md` & hợp đồng bàn giao. |
+| `build-ci/` · `firmware/esp32/*/build/` · `logs/` | **Vùng tạm local (`.gitignore`):** Chứa gói binary tải từ CI và log thực nghiệm ngay trong `control_motor`. |

@@ -24,5 +24,8 @@ __pycache__/
 # Firmware build identity is generated from Git by a PowerShell pre-build step.
 /Core/Inc/firmware_build_id_generated.h
 
-# UART diagnostic captures are local evidence, never firmware source.
+# STM32 / CI local build & download artifacts inside control_motor
+/build-ci/
+
+# UART & console diagnostic captures are local evidence, never firmware source.
 /logs/

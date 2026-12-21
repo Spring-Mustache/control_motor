@@ -28,8 +28,9 @@ jobs:
         run: |
           set -euo pipefail
           p=firmware/esp32/HMI_V17_Xiaozhi
-          docker run --rm -v "$PWD:/project" -w "/project/$p" espressif/idf:v5.5.5 bash -lc '. /opt/esp/idf/export.sh && idf.py set-target esp32s3 && idf.py build'
+          docker run --rm -e HMI_FW_GIT_SHA="$GITHUB_SHA" -v "$PWD:/project" -w "/project/$p" espressif/idf:v5.5.5 bash -lc '. /opt/esp/idf/export.sh && idf.py set-target esp32s3 && idf.py build'
           sudo chown -R "$(id -u):$(id -g)" "$p"
+          python3 -c 'import os,pathlib; sha=os.environ["GITHUB_SHA"].encode("ascii"); data=pathlib.Path("firmware/esp32/HMI_V17_Xiaozhi/build/hmi_v17_xiaozhi.bin").read_bytes(); assert sha in data, "Embedded HMI_FW_GIT_SHA missing from binary"'
           mkdir -p "$RUNNER_TEMP/v17-review"
           python3 "$p/package_candidate.py" "$p/build" "$RUNNER_TEMP/v17-review" "$GITHUB_SHA"
           cp "$p/dependencies.lock" "$RUNNER_TEMP/v17-review/"
