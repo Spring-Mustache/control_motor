@@ -104,7 +104,7 @@
 
 ---
 
-## [M11-R06] Commit `HEAD` — Vá tràn stack Opus (`40 KB` + heap `WorkBuf`), khóa mutex `I2C_NUM_0` & ổn định TLS bootstrap
+## [M11-R06] Commit `b0fe91b0d0e3` — Vá tràn stack Opus (`40 KB` + heap `WorkBuf`), khóa mutex `I2C_NUM_0` & ổn định TLS bootstrap
 - **Cải tiến từ:** `M11-R05` (`e1f023e76299`).
 - **Vì sao phải cải tiến:** Khắc phục trực tiếp 3 lỗi phần cứng vừa lộ ra trên log thật của `M11-R05` (panic tràn stack lõi 0 khi mã hóa Opus, đụng bus `I2C_NUM_0` giữa `FT6336G`/`ES8311`, và `esp-tls select() timeout` gây `AI bootstrap failed`) cùng thông báo console sau nạp.
 - **Commit này làm gì / thay đổi gì:**
@@ -114,7 +114,18 @@
   - **Làm rõ chế độ console (`tools/capture/esp32_hmi_console.py`):** In dòng `[CONSOLE MODE]` giải thích rõ đã nạp xong, cửa sổ giữ mở để xem log/gõ lệnh và nhấn `Ctrl+C` hoặc gõ `quit` để thoát.
   - **Bảo toàn tuyệt đối:** Không đổi âm lượng mặc định `80`/NVS, không đổi baseline STM32 `36aa4ce`, `HMI_V15_1_Landscape` hay bố cục giao diện LCD HMI.
 - **Kết quả thực tế (Phản hồi của người dùng):**
-  - Trạng thái: `PENDING_USER_TEST` | Cấp bằng chứng hiện tại: **`L1`** *(chờ CI exact-SHA & nạp thử trên `COM3`)*
-  - ✅ **Được gì (Đạt):** *(Chờ người vận hành xác nhận: không còn panic khi `listening`, không còn lỗi I2C `dev 30`/`Error 263`, `bootstrap` ổn định, nghe rõ Xiaozhi ở mức loa `vol=80`)*
-  - ❌ **Không được gì (Lỗi / Hạn chế còn lại):** *(Chờ người vận hành phản hồi)*
-  - 💡 **Bước thử kế tiếp ngay sau khi nạp:** Chạy `git pull --ff-only` → `tools/flash/flash_esp32_ci.ps1 -Port COM3` → trong console gõ `diag`, `talk` (nói 1 câu rồi gõ `stop`) → kiểm `stackMin`, `peak`, `rx/drop/dec` và độ to rõ của loa; nếu đạt chuyển sang `S04.4` (cắm lại UART STM32, hỏi AI đọc telemetry H1 qua MCP).
+  - Trạng thái: `USER_TESTED` | Cấp bằng chứng: **`L2`** *(ĐẠT chặng `M11-S04.3` hội thoại Xiaozhi đầu-cuối ổn định & âm lượng rõ trên bàn test)*
+  - ✅ **Được gì (Đạt):**
+    - Người vận hành xác nhận: **"loa đã lớn hơn, AI cũng đã trả lời được"** qua 4 phiên `Talk` liên tiếp (3 lượt hỏi–đáp hoàn chỉnh + 1 lượt hủy giữa chừng an toàn, không panic/reboot).
+    - `DIAG` báo đúng SHA trên bo: `DIAG fw=b0fe91b0d0e3 sha=b0fe91b0d0e3c52d1cc8858f1ada3a89fd5ecbfd mode=LIVE ... vol=80 heap=227487 psram=8223608`.
+    - **Chấm dứt triệt để 3 lỗi của `M11-R05`:**
+      1. **Stack an toàn tuyệt đối:** `stackMin` giảm từ `37224` xuống `15128..15608` byte khi chạy `esp_opus_enc_process` (đỉnh sử dụng thực tế ~22.1 KB — chứng minh toán học lý do stack 20 KB cũ bị tràn, đồng thời khẳng định 40 KB còn dư >15 KB biên an toàn).
+      2. **Không còn một lỗi đụng `I2C_NUM_0` nào** (`0` lần `I2C_If: Fail to write to dev 30`, `0` lần `Wire Error 263`) xuyên suốt 4 phiên mở/đóng `ES8311`.
+      3. **Wi-Fi tắt ngủ (`pm start, type: 0`), `bootstrap` đạt 4/4 lần liên tiếp** (`ret=ESP_OK mqtt=1 ws=1 act=0`, không cần retry, UDP RTT `41.8–50.5 ms`), `MCP initialize` + `tools/list` đạt 4/4.
+    - **Truyền phát TTS mượt tuyệt đối (`drop=0` trên 346/346 gói):** Phiên 1 `rx=115/dec=115` (`8.76 s`), Phiên 2 `rx=67/dec=67` (`5.92 s`), Phiên 4 `rx=164/dec=164` (`11.62 s`); PSRAM đứng yên `8148368` byte qua cả 4 phiên.
+  - ❌ **Không được gì (Hạn chế / Lưu ý nhỏ còn lại):**
+    1. Chưa cắm lại dây UART nối STM32 để kiểm tra `M11-S04.4` (hỏi AI đọc telemetry H1 qua MCP `self.vehicle.read_telemetry` và kiểm tra cách ly `USB TEST`).
+    2. Khi đóng phiên, `~BoardAudio()` in 2 dòng log cảnh báo vô hại `E i2s_common: i2s_channel_disable(1262): the channel has not been enabled yet` (vì `esp_codec_dev_close()` đã tự disable kênh I2S trước đó — không ảnh hưởng hoạt động).
+    3. DRAM nội sau 4 phiên giảm nhẹ `184955 → 184015 → 183803 → 183591` (~212 byte/phiên sau phiên 2) — cần theo dõi thêm trong bài chạy bền `S04.5`/`S06`.
+  - 📊 **Số đo kỹ thuật ghi nhận:** `fw=b0fe91b0d0e3`; `vol=80`; `RSSI=-52 dBm`; `pm type=0`; `UDP RTT=41.8..50.5 ms`; `stackMin=39896→37224→15128 B`; `peak=1105..32768`; `rx/drop/dec=115/0/115, 67/0/67, 164/0/164`; `psram=8148368 B` (không rò); `heap=184955→183591 B`.
+  - 💡 **Nhận định & Hướng xử lý tiếp:** Chặng **`M11-S04.3` ĐẠT `L2`**. Chuyển sang **`M11-S04.4`** ngay trên chính firmware `b0fe91b0d0e3` (chưa cần sửa/nạp lại): cắm lại dây UART `STM32 PD5/PD6 ↔ ESP32 GPIO44/43`, xác nhận HMI `LIVE` nhận khung H1, sau đó hỏi Xiaozhi đọc trạng thái kết nối/telemetry xe để kiểm tra gọi MCP `self.vehicle.read_telemetry`, rồi kiểm tra chặn dữ liệu khi chuyển `USB TEST` và hồi quy `S04.5`.
