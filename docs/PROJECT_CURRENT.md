@@ -2,20 +2,27 @@
 
 ## 1. Trạng thái hiện hành
 
-Cập nhật **17/12/2026** (phiên 16–17/12). Người vận hành duyệt toàn bộ phương án M11. Khi tiếp quản, kiểm tra HEAD thật và CI đúng branch/SHA.
+Cập nhật **21/12/2026**. Dự án áp dụng **kiến trúc hồ sơ 2 tầng (`M0 → Mn`)**: đọc [`AGENTS.md`](../AGENTS.md), [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md), [`SYSTEM_CONTRACTS.md`](SYSTEM_CONTRACTS.md), [`HARDWARE_CURRENT.md`](HARDWARE_CURRENT.md) trước, rồi chuyển sang đúng nhánh của Milestone được giao để đọc `docs/milestones/mXX/README.md` và `DEV_LOG.md`.
 
 | Trường | Giá trị |
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh đã xác minh | `977b5feddfdedbabe65eea33966747d1526427cd` (docs-only bàn giao AI; CI mới pending) |
-| Firmware ESP32 đang thử | `337ad8d60a0f9472596d137586c980de1e9f06dd` (CI 3/3 SUCCESS, HMI boot ảnh xác nhận, Talk chưa hoạt động) |
-| Mốc source firmware HMI V1.5.1 | `33962c1717effb9c1c2f6ef9dc38c53084046bcc` |
-| Hồ sơ bàn giao | `docs/milestones/m11/M11_SESSION_HANDOFF_2026_12_16.md` |
+| HEAD nhánh M11 đã xác minh | `32d8738cde59d51097e527a4e141d03cc95c0b49` |
+| Mốc source firmware M11 V1.7 | `a3907b00b06149b1bf4935f99eb211efece99b8f` |
+| STM32F767ZI trên bàn (`COM4`) | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` (`USART2 IT 10 Hz` gửi khung `H1`) |
+| Hồ sơ bàn giao | `docs/milestones/m11/README.md` |
 
-[Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Hồ sơ M11 tại SHA](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/docs/milestones/m11) · [Source ESP32 V1.5.1](https://github.com/Spring-Mustache/control_motor/tree/33962c1717effb9c1c2f6ef9dc38c53084046bcc/firmware/esp32/HMI_V15_1_Landscape) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Roadmap](PROJECT_MILESTONES.md).
+[Nội quy Trợ lý](../AGENTS.md) · [Hướng dẫn tiếp quản](HUONG_DAN_TIEP_QUAN_DU_AN.txt) · [Toàn cảnh dự án](PROJECT_OVERVIEW.md) · [Hợp đồng hệ thống](SYSTEM_CONTRACTS.md) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Sổ tiến hóa M11 (`DEV_LOG`)](https://github.com/Spring-Mustache/control_motor/blob/32d8738cde59d51097e527a4e141d03cc95c0b49/docs/milestones/m11/DEV_LOG.md).
 
 ## 2. Điểm dừng và bằng chứng
+
+**21/12/2026 — ĐIỂM TIẾP QUẢN HIỆN HÀNH (`M11-S00..S04` ĐẠT `L2` → CHUYỂN `M11-S05` HIỂN THỊ ĐẦY ĐỦ THÔNG SỐ OFFLINE):**
+- **Đã triển khai kiến trúc 2 tầng toàn repo (`M0 → Mn`):** `AGENTS.md`, `PROJECT_OVERVIEW.md`, `SYSTEM_CONTRACTS.md`, sổ nhân quả `docs/milestones/m11/DEV_LOG.md` (khóa CI bởi `verify_repo_architecture.py`), firmware ESP32 tự báo `DIAG fw=<sha>`, công cụ nạp 1-lệnh `tools/flash/flash_esp32_ci.ps1` + console tự reconnect `tools/capture/esp32_hmi_console.py` gói gọn 100% trong `control_motor`.
+- **Đã đóng trọn `M11-S04` (`V1.7`, gồm `S04.1 → S04.5`) ở cấp `L2` trên `a3907b00b06149b1bf4935f99eb211efece99b8f`:**
+  - `M11-R06` (`b0fe91b0`): nâng âm lượng ES8311 lên `vol=80` (NVS), vá triệt để tràn stack lõi 0 Opus (stack `40 KB` + tách `WorkBuf`/`rxStaging`, thực đo `stackMin ≥ 15.1 KB`), thêm mutex `I2cLock.h` khóa bus `I2C_NUM_0` (`0` lỗi I2C), tắt Wi-Fi modem sleep (`pm type: 0`, 4/4 phiên `bootstrap` & TTS `drop=0`).
+  - `M11-R07` (`a3907b00`, CI 3/3 SUCCESS): tái cấu trúc JSON telemetry ưu tiên giọng nói tiếng Việt (`tom_tat` + gom cụm 4 bánh + đơn vị `độ`/`V`); người vận hành xác nhận AI đọc đủ 4 nhóm H1 từ STM32 ngắn gọn, đúng trọng tâm và qua đủ 4/4 bài chốt `S04.4` + hồi quy `S04.5` (chặn `USB TEST`, cảm ứng HMI, tắt/bật Wi-Fi offline-first, ngắt/nối lại UART tự phục hồi).
+- **Ưu tiên #1 bước kế tiếp (`M11-S05` — `V1.8`):** Người vận hành chốt ưu tiên hàng đầu là **hiển thị đầy đủ mọi thông số xe offline trên màn hình HMI** (vì thực địa test xe không có Wi-Fi; AI chỉ dùng tiện trước/sau test). Mở rộng khung tương thích ngược `H2` (giữ nguyên `H1`) để đưa các trạng thái STM32 đã có trong RAM (`STOP`, 4 công tắc `NC`, `control_mode`, `M9 HOLD`, `steer_safety_trip`, góc/RAW/sức khỏe `AS5600` kể cả khi không có target, `PS2`, `VC-02`, `Ethernet M10`) lên các màn hình HMI hiện còn `--`/`Chưa tích hợp`. Web Dashboard & AI hiệu chỉnh HMI chuyển thành mục tùy chọn sau.
 
 **17/12/2026 — ĐIỂM TIẾP QUẢN:** S04.3 debug Talk. Ảnh LCD V1.7-alpha boot, LIVE, trang AI - Xiaozhi, Wi-Fi tắt, STM32 chưa kết nối, `AI needs LIVE + Wi-Fi` xác nhận voice::tap() đã xử lý ít nhất một lần. Operator bật Wi-Fi nhưng vẫn không Talk được; chưa xác nhận Wi-Fi Online/Internet, status sau tap mới, log serial hoặc nguyên nhân. Không cần nối STM32 để hội thoại. Không reflash/reset tài khoản/đổi baseline trước chẩn đoán. Đọc [bàn giao debug AI](https://github.com/Spring-Mustache/control_motor/blob/977b5feddfdedbabe65eea33966747d1526427cd/docs/milestones/m11/M11_AI_DEBUG_HANDOFF_2026_12_17.md). Bước kế xin ảnh AI sau bật Wi-Fi và tap một lần; phân biệt Wi-Fi bật với Online, nếu Online mà không tiến triển thì thu log USB COM3 115200 và thêm diagnostic nếu cần. Backup 16MiB giữ local, chưa thử restore. S03 UART V1.5.1 bench PASS theo operator, V1.7 UART chưa retest; sensor/jitter hoãn. Docs-only, không thay source firmware hoặc artifact. Local git cuối xác nhận 607ddd2; không giả định đã pull mới.
 

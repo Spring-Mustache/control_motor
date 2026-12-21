@@ -1,14 +1,30 @@
-# Tiếp quản dự án Xe tăng cướp bóng
+# Quy trình Tiếp quản Phiên Chat Mới (`CHAT_B_START_PROMPT.md`)
 
-Khi người dùng nói “tiếp tục dự án”, tự đọc trạng thái và hồ sơ phần cứng từ HEAD thực tế của `main` trong lượt đó. Tra lần lượt [docs/PROJECT_CURRENT.md](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) và [docs/HARDWARE_CURRENT.md](https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md).
+Tài liệu này định nghĩa mẫu mở phiên và trình tự tiếp quản trực tiếp từ GitHub tại đúng nhánh và `HEAD` SHA hiện hành (**không** phụ thuộc vào GitHub Release; chỉ đóng gói Release ZIP khi người vận hành chủ động yêu cầu `publish_release=true` theo [`CONTEXT_RELEASE_POLICY.md`](CONTEXT_RELEASE_POLICY.md)).
 
-1. Đối chiếu yêu cầu mới nhất, [roadmap](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_MILESTONES.md), nhánh và lịch sử. Xác minh HEAD thực của nhánh cần đọc. Nếu chỉ định một milestone hoặc SHA, dùng mốc đó để trả lời.
-2. Tại SHA mục tiêu, đọc `CONTEXT_HANDOFF.md` đủ 17 mục (0–16) và các cập nhật, `docs/PROJECT_MILESTONES.md`, hồ sơ của milestone, source và `.ioc` liên quan. Đọc lịch sử và so sánh commit khi cần tìm nguyên nhân hoặc bản sửa. Đối chiếu cấu hình phần cứng theo phiên bản với hồ sơ chung trên main.
-3. Kiểm tra GitHub Actions theo cả nhánh và SHA. Nêu riêng kết quả host, build ARM/CubeIDE, flash, báo cáo của người vận hành và nghiệm thu thực tế.
-4. Báo điểm dừng và việc kế tiếp ngay ở lượt đầu. Tách mốc của toàn dự án khỏi đầu việc còn dở của lần làm gần nhất. Nếu GitHub hoặc chat trước không truy cập được, ghi nguồn còn dùng được và điều chưa xác minh.
+---
 
-Khi chat cũ bị ngắt, đối chiếu lời người dùng bổ sung với phần bàn giao mới nhất rồi nối từ bước còn dở trong phạm vi được phép. Khi người dùng hỏi lại một milestone, tra các yêu cầu đã chốt, phương án đã thử, lỗi và bản sửa, bằng chứng của từng hạng mục, cùng phần còn mở.
+## 1. Mẫu 4 Dòng Mở Phiên Chat Mới (Dùng cho mọi Milestone `M0 → Mn`)
 
-Cập nhật hồ sơ của milestone khi chốt quyết định, hoàn tất thay đổi hoặc nhận kết quả quan trọng. Ghi đúng phiên bản, phạm vi thử và bước tiếp theo. Giữ nguyên [đặc tả bàn giao 386 dòng](CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md) và hồ sơ 17 mục. Hoạt động trên thiết bị và dữ liệu UART/CSV riêng tư theo quyền người dùng đã cấp.
+```text
+Tiếp tục dự án Spring-Mustache/control_motor trên nhánh <branch> (ví dụ: feature/m11-esp32-hmi-ai).
+Thực hiện quy trình nhận thức 2 bước trong AGENTS.md, tập trung Milestone <MXX>.
+Hiện trạng mạch trên bàn: STM32=<sha>, ESP32=<sha> (dòng DIAG mới nhất: <dán nếu có>).
+Mục tiêu phiên này: <1 câu mục tiêu cụ thể>.
+```
 
-Có thể tiếp quản trực tiếp từ GitHub ở đúng SHA. Phát hành ZIP theo yêu cầu thủ công có `publish_release=true`. [Chính sách bàn giao và Release](CONTEXT_RELEASE_POLICY.md)
+---
+
+## 2. Trình tự Tiếp quản Bắt buộc của AI ở Lượt Đầu Tiên
+
+1. **Xác minh nhánh & `HEAD` SHA thực tế trên Git:**
+   - Đối chiếu `git log --oneline -5` và kết quả GitHub Actions tại đúng `HEAD` SHA của nhánh được chỉ định (tách bạch rõ cấp độ bằng chứng `L0` Source, `L1` CI Build, `L2` Bench, `L3` Giá treo, `L4` Trên xe có tải).
+2. **Bước 1 — Đọc Cấp Toàn Dự Án:**
+   - Đọc [`AGENTS.md`](../AGENTS.md), [`docs/PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md) và [`docs/SYSTEM_CONTRACTS.md`](SYSTEM_CONTRACTS.md) (cùng [`docs/HARDWARE_CURRENT.md`](HARDWARE_CURRENT.md) hoặc [`docs/PROJECT_CURRENT.md` trên `main`](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) khi cần đối chiếu liên nhánh).
+3. **Bước 2 — Đào sâu vào Milestone được giao (`docs/milestones/mXX/`):**
+   - Đọc `docs/milestones/mXX/README.md` (đề bài, kết quả đầu ra mong muốn, bảng `Hiện trạng Bàn Test`) và toàn bộ `docs/milestones/mXX/DEV_LOG.md` (các hướng đã loại bỏ + chuỗi tiến hóa `Commit A → Commit B` kèm phản hồi **Được gì / Không được gì** của người vận hành) cùng các báo cáo trong `reports/`.
+   - Tra cứu thêm [`CONTEXT_HANDOFF.md`](../CONTEXT_HANDOFF.md) (hồ sơ 17 mục bảo toàn đặc tả gốc 386 dòng [`CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md`](CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md)) và [`docs/PROJECT_MILESTONES.md`](PROJECT_MILESTONES.md) khi cần đối chiếu lịch sử sâu của các mốc trước (`M6–M10`).
+4. **Báo cáo ngắn gọn & Đề xuất Kỹ thuật ngay ở lượt đầu:**
+   - Tóm tắt đúng điểm dừng thực tế, những gì đã ĐẠT (không làm lại), những gì CHƯA ĐẠT cần giải quyết, và đề xuất bước hành động tiếp theo gói gọn 100% bên trong thư mục `control_motor`.
+
+*(Lưu trữ lịch sử các lời nhắn bàn giao cũ giai đoạn M8–M10: [`docs/archive/CHAT_B_START_PROMPT_HISTORY_M08_M10.md`](archive/CHAT_B_START_PROMPT_HISTORY_M08_M10.md)).*
