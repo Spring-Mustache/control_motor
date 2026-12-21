@@ -146,9 +146,10 @@
   - **Cập nhật unit test (`test_voice_snapshot.cpp`):** Kiểm đủ 9 kịch bản (`USB TEST`, chưa kết nối, mất kết nối >1s, wrap-around `millis()`, gom 4 bánh `0 RPM`, gom 4 bánh bằng tốc độ, mặt nạ `valid` một phần không rò số, trường hợp xấu nhất 8/8 valid vừa khít `1536 B`, buffer nhỏ).
   - **Bảo toàn tuyệt đối:** Không đổi baseline STM32 `36aa4ce`, `HMI_V15_1_Landscape`, bố cục LCD HMI, stack 40 KB, mutex `I2C0`, hay `vol=80`.
 - **Kết quả thực tế (Phản hồi của người dùng):**
-  - Trạng thái: `USER_TESTED` | Cấp bằng chứng: **`L2`** *(Phản hồi định tính trên mạch thật sau khi nạp `a3907b00b061`)*
-  - ✅ **Được gì (Đạt):** Người vận hành xác nhận: **"về cơ bản phần đọc nó đã trả lời đủ 4 nhóm mà ta đã cấu hình rồi, trả lời cũng đúng trọng tâm và ngắn gọn"** — khắc phục triệt để tình trạng AI đọc lan man 50s của `M11-R06`.
-  - ❌ **Không được gì (Hạn chế / Phần còn mở):**
-    1. Chưa gửi log định lượng kèm xác nhận riêng bước kiểm tra **chặn `USB TEST`** (điều kiện cuối của `M11-S04.4`).
-    2. Chưa thực hiện bài hồi quy **`M11-S04.5`** (chạm lướt các trang HMI sau khi thoại, tắt/bật Wi-Fi, rút/cắm dây UART khi đang thoại, theo dõi Heap/PSRAM).
-  - 💡 **Nhận định & Hướng xử lý tiếp:** Giữ nguyên firmware `a3907b00b061` trên ESP32 (không cần nạp lại); thực hiện nhanh bộ kiểm tra khép `M11-S04` gồm 4 bài (chặn `USB TEST` + cảm ứng HMI + tắt/bật Wi-Fi + rút dây UART), rồi chuyển sang **`M11-S05` (Web Dashboard chỉ-đọc trên Wi-Fi)** hoặc bổ sung lệnh giọng nói điều khiển trang HMI nếu người vận hành chọn.
+  - Trạng thái: `USER_TESTED` | Cấp bằng chứng: **`L2`** *(ĐẠT trọn chặng `M11-S04` gồm `S04.3`, `S04.4` và `S04.5` trên bàn test)*
+  - ✅ **Được gì (Đạt):**
+    - Đợt 1 (`S04.4` MCP): Người vận hành xác nhận AI trả lời đủ 4 nhóm H1 từ STM32 (kết nối STM32, truyền động 4 bánh, đánh lái 2 trục, nguồn pin), ngắn gọn và đúng trọng tâm.
+    - Đợt 2 (4/4 bài chốt `S04.4` + hồi quy `S04.5`): Người vận hành xác nhận **thành công đủ 4/4 bài**: (1) chuyển `USB TEST` chặn `Talk` đúng quy tắc cách ly; (2) cảm ứng & chuyển trang HMI mượt sau khi thoại, không đơ/lệch; (3) tắt Wi-Fi vẫn nhận STM32 `LIVE` offline bình thường và bật lại tự phục hồi thoại; (4) ngắt UART báo mất kết nối (AI báo đúng mất kết nối, không đọc số cũ) và nối lại tự phục hồi.
+  - ❌ **Không được gì (Hạn chế còn lại theo đúng cấp `L2`):**
+    - Bằng chứng đợt 2 là xác nhận định tính trên bàn test bo rời (chưa kèm file log `DIAG` đo lại `heap`/`psram` cuối đợt và chưa gắn tải motor/encoder/AS5600/INA3221 để kiểm số đo vật lý `L3/L4`); đo tải dài hạn thuộc `M11-S06`.
+  - 💡 **Nhận định & Hướng xử lý tiếp:** **Đóng chặng `M11-S04` (`V1.7`) ĐẠT `L2`** trên mốc ổn định `a3907b00b061` (STM32 giữ nguyên `36aa4ce1`). Bước kế tiếp theo lộ trình M11 là **`M11-S05` (`V1.8` — Web Dashboard chỉ-đọc qua Wi-Fi)** (tùy chọn có thể kết hợp thêm điều khiển trang HMI bằng giọng nói).
