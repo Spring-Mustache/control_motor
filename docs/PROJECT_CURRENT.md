@@ -8,12 +8,12 @@ Cập nhật **21/12/2026**. Dự án áp dụng **kiến trúc hồ sơ 2 tần
 |---|---|
 | Milestone hiện hành | M11 — Smart HMI & AI Integration |
 | Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh M11 đã xác minh | `32d8738cde59d51097e527a4e141d03cc95c0b49` |
+| HEAD nhánh M11 đã xác minh | `f9cde4985d0a7eec10eed8f5225eca9c75605f57` |
 | Mốc source firmware M11 V1.7 | `a3907b00b06149b1bf4935f99eb211efece99b8f` |
 | STM32F767ZI trên bàn (`COM4`) | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` (`USART2 IT 10 Hz` gửi khung `H1`) |
 | Hồ sơ bàn giao | `docs/milestones/m11/README.md` |
 
-[Nội quy Trợ lý](../AGENTS.md) · [Hướng dẫn tiếp quản](HUONG_DAN_TIEP_QUAN_DU_AN.txt) · [Toàn cảnh dự án](PROJECT_OVERVIEW.md) · [Hợp đồng hệ thống](SYSTEM_CONTRACTS.md) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Sổ tiến hóa M11 (`DEV_LOG`)](https://github.com/Spring-Mustache/control_motor/blob/32d8738cde59d51097e527a4e141d03cc95c0b49/docs/milestones/m11/DEV_LOG.md).
+[Nội quy Trợ lý](../AGENTS.md) · [Hướng dẫn tiếp quản](HUONG_DAN_TIEP_QUAN_DU_AN.txt) · [Toàn cảnh dự án](PROJECT_OVERVIEW.md) · [Hợp đồng hệ thống](SYSTEM_CONTRACTS.md) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Sổ tiến hóa M11 (`DEV_LOG`)](https://github.com/Spring-Mustache/control_motor/blob/f9cde4985d0a7eec10eed8f5225eca9c75605f57/docs/milestones/m11/DEV_LOG.md).
 
 ## 2. Điểm dừng và bằng chứng
 
