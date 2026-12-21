@@ -133,7 +133,7 @@
 
 ---
 
-## [M11-R07] Commit `HEAD` — Tái cấu trúc JSON telemetry ưu tiên giọng nói tiếng Việt (`tom_tat` + gom cụm) & siết prompt MCP
+## [M11-R07] Commit `a3907b00b061` — Tái cấu trúc JSON telemetry ưu tiên giọng nói tiếng Việt (`tom_tat` + gom cụm) & siết prompt MCP
 - **Cải tiến từ:** `M11-R06` (`b0fe91b0d0e3`).
 - **Vì sao phải cải tiến:** Người vận hành xác nhận ở `M11-R06` AI đã đọc được dữ liệu H1 từ STM32 qua MCP nhưng **"cách nó đọc khá ngu"** (dài tới 50 giây, đọc lặp lại từng bánh 0 RPM và đọc lẫn trường kỹ thuật thô). Cần sắp xếp lại schema dữ liệu và tiêu chí trả lời để AI đọc ngắn gọn, đúng trọng tâm và tự nhiên theo đúng các cụm trên màn hình HMI.
 - **Commit này làm gì / thay đổi gì:**
@@ -146,7 +146,9 @@
   - **Cập nhật unit test (`test_voice_snapshot.cpp`):** Kiểm đủ 9 kịch bản (`USB TEST`, chưa kết nối, mất kết nối >1s, wrap-around `millis()`, gom 4 bánh `0 RPM`, gom 4 bánh bằng tốc độ, mặt nạ `valid` một phần không rò số, trường hợp xấu nhất 8/8 valid vừa khít `1536 B`, buffer nhỏ).
   - **Bảo toàn tuyệt đối:** Không đổi baseline STM32 `36aa4ce`, `HMI_V15_1_Landscape`, bố cục LCD HMI, stack 40 KB, mutex `I2C0`, hay `vol=80`.
 - **Kết quả thực tế (Phản hồi của người dùng):**
-  - Trạng thái: `PENDING_USER_TEST` | Cấp bằng chứng hiện tại: **`L1`** *(chờ CI exact-SHA & nạp thử trên `COM3`)*
-  - ✅ **Được gì (Đạt):** *(Chờ người vận hành xác nhận cách Xiaozhi đọc telemetry sau khi nạp: ngắn gọn 2–4 câu, gom nhóm đúng tiêu chí, không đọc trường thô)*
-  - ❌ **Không được gì (Lỗi / Hạn chế còn lại):** *(Chờ người vận hành phản hồi)*
-  - 💡 **Bước thử kế tiếp ngay sau khi nạp:** Nạp `M11-R07` (nhớ rút dây UART lúc nạp, nạp xong cắm lại `PD5/PD6/GND`) → gõ `diag` xác nhận `uart_fresh=1` → thử 2 câu: (1) *"Kiểm tra tổng quan tình trạng xe giúp tôi"* (kỳ vọng trả lời ngắn 2–4 câu, gom cả 4 bánh đứng yên, lái & pin chưa có dữ liệu), (2) *"Bánh trước trái có PWM và encoder bao nhiêu?"* (kiểm tra truy xuất chi tiết khi hỏi riêng), rồi thử chặn `USB TEST` (`usb` → `talk` → `live`) để khép `S04.4`.
+  - Trạng thái: `USER_TESTED` | Cấp bằng chứng: **`L2`** *(Phản hồi định tính trên mạch thật sau khi nạp `a3907b00b061`)*
+  - ✅ **Được gì (Đạt):** Người vận hành xác nhận: **"về cơ bản phần đọc nó đã trả lời đủ 4 nhóm mà ta đã cấu hình rồi, trả lời cũng đúng trọng tâm và ngắn gọn"** — khắc phục triệt để tình trạng AI đọc lan man 50s của `M11-R06`.
+  - ❌ **Không được gì (Hạn chế / Phần còn mở):**
+    1. Chưa gửi log định lượng kèm xác nhận riêng bước kiểm tra **chặn `USB TEST`** (điều kiện cuối của `M11-S04.4`).
+    2. Chưa thực hiện bài hồi quy **`M11-S04.5`** (chạm lướt các trang HMI sau khi thoại, tắt/bật Wi-Fi, rút/cắm dây UART khi đang thoại, theo dõi Heap/PSRAM).
+  - 💡 **Nhận định & Hướng xử lý tiếp:** Giữ nguyên firmware `a3907b00b061` trên ESP32 (không cần nạp lại); thực hiện nhanh bộ kiểm tra khép `M11-S04` gồm 4 bài (chặn `USB TEST` + cảm ứng HMI + tắt/bật Wi-Fi + rút dây UART), rồi chuyển sang **`M11-S05` (Web Dashboard chỉ-đọc trên Wi-Fi)** hoặc bổ sung lệnh giọng nói điều khiển trang HMI nếu người vận hành chọn.

@@ -24,9 +24,9 @@ Xây dựng hệ thống màn hình giám sát cảm ứng tiếng Việt trên 
 |---|---|
 | **Nhánh làm việc** | `feature/m11-esp32-hmi-ai` |
 | **STM32F767ZI đang nạp (`COM4`)** | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` *(M11 H1 sender 10 Hz `USART2 IT` — giữ đóng băng suốt S04)* |
-| **ESP32-S3 đang nạp (`COM3`)** | `b0fe91b0d0e3c52d1cc8858f1ada3a89fd5ecbfd` *(`M11-R06` — `DIAG fw=b0fe91b0d0e3 vol=80`, 4/4 phiên Xiaozhi đạt `L2`, loa rõ, `drop=0`, `stackMin≥15.1 KB`, không lỗi I2C0)* |
+| **ESP32-S3 đang nạp (`COM3`)** | `a3907b00b06149b1bf4935f99eb211efece99b8f` *(`M11-R07` — AI đọc đủ 4 nhóm H1 từ STM32 ngắn gọn, đúng trọng tâm; giữ nguyên nền `vol=80`/stack 40 KB/mutex `I2C0`)* |
 | **Mốc lùi an toàn (Rollback)** | Baseline HMI V1.5.1 `33962c1717effb9c1c2f6ef9dc38c53084046bcc` + file backup flash 16 MiB local của người vận hành |
-| **Phần cứng đang cắm trên bàn** | Bo ESP32-S3 `ES3C28P` (`COM3`) + loa cắm giắc HORN; bo NUCLEO-F767ZI (`COM4`). **Chưa gắn motor, encoder bánh và AS5600.** *(Cắm lại dây UART `PD5/PD6 ↔ GPIO44/43` để thực hiện `S04.4`)*. |
+| **Phần cứng đang cắm trên bàn** | Bo ESP32-S3 `ES3C28P` (`COM3`) + loa cắm giắc HORN; bo NUCLEO-F767ZI (`COM4`), đã nối 3 dây UART `PD5/PD6/GND`. **Chưa gắn motor, encoder bánh và AS5600.** |
 
 ---
 
@@ -37,8 +37,8 @@ Xây dựng hệ thống màn hình giám sát cảm ứng tiếng Việt trên 
 | **M11-S00..S02** | `V1.0–V1.5.1` | Giao diện ngang 320x240, font tiếng Việt, `LIVE`/`USB TEST`, NVS độ sáng, parser H1 | **`L2`** | 7/7 thao tác `USB TEST`/timeout/phục hồi/cách ly `LIVE`/độ sáng NVS đã được người vận hành xác nhận trên màn hình thật (`M11-R01`). |
 | **M11-S03** | `V1.6` | STM32 `USART2` CubeMX-safe + H1 sender `10 Hz` sang HMI `LIVE` | **`L2`** | Nhận khung H1, Suspend mất kết nối & Resume phục hồi đã đạt trên bàn (`M11-R02`). Kiểm tra giá trị cảm biến thật & đo jitter (`S03.5/7/8`) tạm hoãn tới khi gắn cảm biến/motor (`L3/L4`). |
 | **M11-S04.1–S04.3** | `V1.7-alpha` | Audit bo `ES3C28P`, tích hợp `esp_xiaozhi` + `ES8311` + `Opus`, hội thoại tiếng Việt | **`L2` ĐẠT** | Hoàn thành trên `M11-R06` (`b0fe91b0d0e3`): loa `vol=80` to rõ, 4/4 phiên bootstrap/MCP thành công, `drop=0` (346/346 gói), `stackMin≥15.1 KB`, không lỗi I2C0. |
-| **M11-S04.4** | `V1.7-alpha` | Đọc dữ liệu H1 thật từ STM32 qua MCP `self.vehicle.read_telemetry` & cách ly `USB TEST` | **`L2`** *(đang tinh chỉnh cách đọc `R07`)* | MCP `tools/call` từ STM32 thật đã thông 2/2 trên `b0fe91b0` (`valid=0x0f`, `age=24/82 ms`, `drop=0`), nhưng JSON thô làm AI đọc dài 50s. Đã tái cấu trúc schema ưu tiên giọng nói tiếng Việt + siết prompt MCP trong `M11-R07`, chờ nạp kiểm lại cách đọc & bước chặn `USB TEST`. |
-| **M11-S04.5** | `V1.7` | Hồi quy cảm ứng LCD, ngắt/bật Wi-Fi, mất UART khi đang thoại, theo dõi Heap/PSRAM | **OPEN** | Thực hiện nối tiếp ngay sau `S04.4` trên cùng bản firmware. |
+| **M11-S04.4** | `V1.7-alpha` | Đọc dữ liệu H1 thật từ STM32 qua MCP `self.vehicle.read_telemetry` & cách ly `USB TEST` | **`L2`** *(còn 1 bước chặn `USB TEST`)* | Trên `M11-R07` (`a3907b00b061`), người vận hành xác nhận AI đọc đủ 4 nhóm H1 từ STM32, ngắn gọn & đúng trọng tâm. Chỉ còn kiểm nhanh 1 lượt chặn `USB TEST` là khép `S04.4`. |
+| **M11-S04.5** | `V1.7` | Hồi quy cảm ứng LCD, ngắt/bật Wi-Fi, mất UART khi đang thoại, theo dõi Heap/PSRAM | **KẾ TIẾP** | Chạy nối tiếp ngay trên `a3907b00b061` (không cần nạp lại) để đóng trọn `S04` trước khi sang `S05` Web Dashboard. |
 | **M11-S05..S07** | `V1.8–V2.0` | Web Dashboard chỉ-đọc (`S05`), tối ưu & soak test (`S06`), phát hành cuối (`S07`) | **PLANNED** | Triển khai sau khi đóng `S04`. |
 
 ---
