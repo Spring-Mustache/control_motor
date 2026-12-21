@@ -107,7 +107,8 @@ Khi người dùng hỏi hoặc yêu cầu quay lại một mốc cũ (ví dụ 
    - Mọi thao tác trên máy người dùng gói gọn **100% bên trong thư mục `control_motor`**. Tuyệt đối không hướng dẫn lưu ZIP, giải nén binary, tạo clone phụ hay ghi log ra thư mục cha.
    - Dùng đúng vùng tạm đã `.gitignore` (`build-ci/`, `firmware/esp32/<project>/build/`, `logs/mXX/`) và ưu tiên công cụ 1-lệnh trong `tools/flash/` & `tools/capture/` (tự kiểm exact SHA & SHA-256 trước khi nạp).
    - Không tự `git reset` hay xóa các file `.settings/*` local của STM32CubeIDE.
-3. **An toàn phần cứng, hợp đồng CI & bảo mật:**
+3. **Hỏi duyệt trước khi hành động, an toàn phần cứng, hợp đồng CI & bảo mật:**
+   - Khi người dùng hỏi ý kiến, thảo luận hướng đi hoặc yêu cầu rà soát/góp ý: luôn trình bày rõ phương án đề xuất và danh sách thay đổi dự kiến để người dùng duyệt trước khi sửa repo, tạo commit, mở PR hay đồng bộ `main` *(ngoại lệ duy nhất: tự ghi sổ phản hồi thử mạch vào `DEV_LOG.md` ở ý 1 và những việc người dùng vừa chỉ thị rõ ràng thực hiện ngay)*.
    - Không tự sửa firmware, tăng PWM, đổi giới hạn an toàn, Generate Code, nạp mạch hay cấp nguồn motor khi chưa được yêu cầu và chưa kiểm đủ điều kiện cô lập an toàn.
    - Giữ nguyên đặc tả bàn giao gốc 386 dòng (`docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md`) và hồ sơ 17 mục (`CONTEXT_HANDOFF.md`); mọi commit sửa code/tool/workflow phải cập nhật đồng thời `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md` và `docs/milestones/mXX/DEV_LOG.md`.
    - Tuyệt đối không đưa SSID/mật khẩu Wi-Fi, BSSID, token cloud, mã kích hoạt thiết bị, dump flash 16 MiB chứa NVS hay log/CSV riêng tư lên Git hoặc chat.
