@@ -69,6 +69,6 @@ BoardAudio::~BoardAudio(){
   if(ctrl_) audio_codec_delete_ctrl_if(ctrl_);
   if(gpio_) audio_codec_delete_gpio_if(gpio_);
   if(data_) audio_codec_delete_data_if(data_);
-  if(tx_){i2s_channel_disable(tx_);i2s_del_channel(tx_);}
-  if(rx_){i2s_channel_disable(rx_);i2s_del_channel(rx_);}
+  if(tx_){if(!opened_) i2s_channel_disable(tx_); i2s_del_channel(tx_);}
+  if(rx_){if(!opened_) i2s_channel_disable(rx_); i2s_del_channel(rx_);}
 }

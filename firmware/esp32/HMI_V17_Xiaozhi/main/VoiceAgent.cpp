@@ -38,18 +38,22 @@ struct WorkBuf {
 };
 StaticQueue_t audioQueueStruct{};
 StaticSemaphore_t rxLockStruct{};
+StaticSemaphore_t mcpLockStruct{};
 SemaphoreHandle_t rxLock=nullptr;
+SemaphoreHandle_t mcpLock=nullptr;
 Packet* rxStaging=nullptr;
+char mcpJson[1536]{};
 uint8_t* audioQueueBuf=nullptr;
 QueueHandle_t audioQueue=nullptr; // Created once; kept alive until reboot.
 int clampVol(int v){return v<0?0:(v>100?100:v);}
 QueueHandle_t ensureAudioQueue(){
   if(!rxLock) rxLock=xSemaphoreCreateMutexStatic(&rxLockStruct);
+  if(!mcpLock) mcpLock=xSemaphoreCreateMutexStatic(&mcpLockStruct);
   if(!rxStaging){
     rxStaging=static_cast<Packet*>(heap_caps_calloc(1,sizeof(Packet),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
     if(!rxStaging) rxStaging=static_cast<Packet*>(calloc(1,sizeof(Packet)));
   }
-  if(!rxLock||!rxStaging) return nullptr;
+  if(!rxLock||!mcpLock||!rxStaging) return nullptr;
   if(audioQueue)return audioQueue;
   audioQueueBuf=static_cast<uint8_t*>(heap_caps_malloc(kPsramQueueLen*sizeof(Packet),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
   if(audioQueueBuf){
@@ -100,7 +104,7 @@ void event(esp_xiaozhi_chat_event_t e,void* d,void*){
 esp_mcp_value_t telemetry(const esp_mcp_property_list_t*){
   if(!active()){
     ESP_LOGI(TAG,"MCP read_telemetry: session_closed");
-    return esp_mcp_value_create_string("{\"vehicle_data\":null,\"reason\":\"session_closed\"}");
+    return esp_mcp_value_create_string("{\"ket_noi_stm32\":\"da_dong_phien\",\"du_lieu\":null}");
   }
   Snapshot s;
   portENTER_CRITICAL(&mutex);s=latest;portEXIT_CRITICAL(&mutex);
@@ -108,9 +112,11 @@ esp_mcp_value_t telemetry(const esp_mcp_property_list_t*){
   uint32_t age=s.seen?uint32_t(now-s.last):0;
   bool fresh=s.seen&&age<=1000;
   ESP_LOGI(TAG,"MCP read_telemetry: live=%d fresh=%d valid=0x%02x age=%lu",s.live?1:0,fresh?1:0,unsigned(s.frame.valid),(unsigned long)age);
-  char json[1024];
-  if(!format(s,now,json,sizeof(json)))return esp_mcp_value_create_bool(false);
-  return esp_mcp_value_create_string(json);
+  if(!mcpLock||xSemaphoreTake(mcpLock,pdMS_TO_TICKS(50))!=pdTRUE) return esp_mcp_value_create_bool(false);
+  bool ok=format(s,now,mcpJson,sizeof(mcpJson));
+  esp_mcp_value_t res=ok?esp_mcp_value_create_string(mcpJson):esp_mcp_value_create_bool(false);
+  xSemaphoreGive(mcpLock);
+  return res;
 }
 struct Chat {
   esp_xiaozhi_chat_handle_t handle=0;
@@ -147,9 +153,9 @@ void run(){
   set(Connect,"Connecting AI...");
   // TLS needs a sane system clock; not displayed in HMI.
   if(time(nullptr)<1700000000){
-    configTime(0,0,"pool.ntp.org","time.google.com");
+    configTime(0,0,"pool.ntp.org","time.google.com","time.cloudflare.com");
     uint32_t begin=millis();
-    while(active()&&time(nullptr)<1700000000&&uint32_t(millis()-begin)<10000) vTaskDelay(pdMS_TO_TICKS(100));
+    while(active()&&time(nullptr)<1700000000&&uint32_t(millis()-begin)<12000) vTaskDelay(pdMS_TO_TICKS(100));
     if(time(nullptr)<1700000000){ESP_LOGW(TAG,"NTP timeout");set(Error,"TLS clock unavailable");return;}
     ESP_LOGI(TAG,"NTP synced in %lu ms",(unsigned long)uint32_t(millis()-begin));
   }
@@ -188,7 +194,13 @@ void run(){
   if(ret!=ESP_OK||activation||(!mqtt&&!ws)){ESP_LOGW(TAG,"bootstrap unusable ret=%s",esp_err_to_name(ret));set(Error,"AI bootstrap failed");return;}
   Chat chat;
   if((ret=esp_mcp_create(&chat.mcp))!=ESP_OK){ESP_LOGW(TAG,"mcp create: %s",esp_err_to_name(ret));set(Error,"AI MCP init failed");return;}
-  auto* tool=esp_mcp_tool_create("self.vehicle.read_telemetry","Read STM32 H1 telemetry. Wheels LU LD RU RD; steering left right. Null means unavailable. Values are not proof of physical sensors or safe operation.",telemetry);
+  auto* tool=esp_mcp_tool_create(
+      "self.vehicle.read_telemetry",
+      "Read live STM32 vehicle telemetry (H1). Reply concisely in natural Vietnamese (2-4 short sentences): "
+      "1) State STM32 link status first, then summarize only what the user asked or by group (truyen_dong, danh_lai, nguon_pin) using tom_tat/trang_thai. "
+      "2) Group identical wheels (do not repeat 0 RPM four times); only report pwm/encoder/raw when explicitly asked. "
+      "3) Speak natural units (vong/phut, do, von), say 'chua co du lieu' for null, never read JSON keys, and never claim physical sensors or motor safety are verified.",
+      telemetry);
   if(!tool){set(Error,"AI MCP tool failed");return;}
   esp_mcp_add_tool(chat.mcp,tool);
   esp_xiaozhi_chat_config_t cc{};

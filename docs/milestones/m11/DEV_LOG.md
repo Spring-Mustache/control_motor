@@ -122,10 +122,31 @@
       1. **Stack an toàn tuyệt đối:** `stackMin` giảm từ `37224` xuống `15128..15608` byte khi chạy `esp_opus_enc_process` (đỉnh sử dụng thực tế ~22.1 KB — chứng minh toán học lý do stack 20 KB cũ bị tràn, đồng thời khẳng định 40 KB còn dư >15 KB biên an toàn).
       2. **Không còn một lỗi đụng `I2C_NUM_0` nào** (`0` lần `I2C_If: Fail to write to dev 30`, `0` lần `Wire Error 263`) xuyên suốt 4 phiên mở/đóng `ES8311`.
       3. **Wi-Fi tắt ngủ (`pm start, type: 0`), `bootstrap` đạt 4/4 lần liên tiếp** (`ret=ESP_OK mqtt=1 ws=1 act=0`, không cần retry, UDP RTT `41.8–50.5 ms`), `MCP initialize` + `tools/list` đạt 4/4.
-    - **Truyền phát TTS mượt tuyệt đối (`drop=0` trên 346/346 gói):** Phiên 1 `rx=115/dec=115` (`8.76 s`), Phiên 2 `rx=67/dec=67` (`5.92 s`), Phiên 4 `rx=164/dec=164` (`11.62 s`); PSRAM đứng yên `8148368` byte qua cả 4 phiên.
-  - ❌ **Không được gì (Hạn chế / Lưu ý nhỏ còn lại):**
-    1. Chưa cắm lại dây UART nối STM32 để kiểm tra `M11-S04.4` (hỏi AI đọc telemetry H1 qua MCP `self.vehicle.read_telemetry` và kiểm tra cách ly `USB TEST`).
-    2. Khi đóng phiên, `~BoardAudio()` in 2 dòng log cảnh báo vô hại `E i2s_common: i2s_channel_disable(1262): the channel has not been enabled yet` (vì `esp_codec_dev_close()` đã tự disable kênh I2S trước đó — không ảnh hưởng hoạt động).
-    3. DRAM nội sau 4 phiên giảm nhẹ `184955 → 184015 → 183803 → 183591` (~212 byte/phiên sau phiên 2) — cần theo dõi thêm trong bài chạy bền `S04.5`/`S06`.
-  - 📊 **Số đo kỹ thuật ghi nhận:** `fw=b0fe91b0d0e3`; `vol=80`; `RSSI=-52 dBm`; `pm type=0`; `UDP RTT=41.8..50.5 ms`; `stackMin=39896→37224→15128 B`; `peak=1105..32768`; `rx/drop/dec=115/0/115, 67/0/67, 164/0/164`; `psram=8148368 B` (không rò); `heap=184955→183591 B`.
-  - 💡 **Nhận định & Hướng xử lý tiếp:** Chặng **`M11-S04.3` ĐẠT `L2`**. Chuyển sang **`M11-S04.4`** ngay trên chính firmware `b0fe91b0d0e3` (chưa cần sửa/nạp lại): cắm lại dây UART `STM32 PD5/PD6 ↔ ESP32 GPIO44/43`, xác nhận HMI `LIVE` nhận khung H1, sau đó hỏi Xiaozhi đọc trạng thái kết nối/telemetry xe để kiểm tra gọi MCP `self.vehicle.read_telemetry`, rồi kiểm tra chặn dữ liệu khi chuyển `USB TEST` và hồi quy `S04.5`.
+    - **Truyền phát TTS mượt tuyệt đối (`drop=0` trên 346/346 gói ở đợt 1 và 1114/1114 gói ở đợt 2):** Phiên dài nhất 50.5 s (`rx=796/dec=796/drop=0`), PSRAM đứng yên `8148368` byte.
+    - **Đợt thử 2 (`S04.4` cắm dây UART STM32 `PD5/PD6 ↔ GPIO44/43`):** MCP `tools/call` `self.vehicle.read_telemetry` đã gọi thông suốt đầu-cuối 2/2 lần (`live=1 fresh=1 valid=0x0f age=24 ms` và `age=82 ms`), Xiaozhi đọc được dữ liệu H1 trực tiếp từ STM32.
+  - ❌ **Không được gì (Hạn chế / Lỗi phát sinh):**
+    1. **Cách AI đọc dữ liệu telemetry quá máy móc và dài dòng ("đọc khá ngu"):** Trả lời kéo dài tới `50.5 s` (`796` gói TTS) vì JSON của `VoiceSnapshot.h` dùng mảng vô danh `wheels: [...]`, đơn vị thô (`cdeg`, `mV`) và nhiều trường kỹ thuật (`seq`, `age_ms`, `valid_mask`, `other_devices`), đồng thời mô tả tool MCP chưa ép AI tóm tắt ngắn gọn theo cụm tiếng Việt nên LLM đọc lặp lại từng bánh `rpm/pwm/encoder = 0` bốn lần liền.
+    2. Chưa xác nhận riêng bước thử chặn `USB TEST` trong `S04.4`.
+    3. Sau một lần rung cáp reboot, lần gọi `Talk` đầu gặp `NTP timeout` ở mốc `10 s` (lần 2 đồng bộ được sau `3.2 s`), và `~BoardAudio()` vẫn in 2 dòng `i2s_channel_disable` vô hại khi đóng phiên.
+  - 📊 **Số đo kỹ thuật ghi nhận:** `fw=b0fe91b0d0e3`; `vol=80`; `RSSI=-52..-46 dBm`; `pm type=0`; `UDP RTT=41.5..64.5 ms`; `stackMin=39896→37216→15128 B`; `MCP read_telemetry: live=1 fresh=1 valid=0x0f age=24/82 ms`; `rx/drop/dec=115/0/115, 67/0/67, 164/0/164, 318/0/318, 796/0/796`; `psram=8148368 B`; `heap=184955→183591 B`.
+  - 💡 **Nhận định & Hướng xử lý tiếp:** Giữ nguyên toàn bộ nền ổn định của `M11-R06`; sang `M11-R07` tổ chức lại cấu trúc JSON `VoiceSnapshot.h` theo dạng ưu tiên giọng nói tiếng Việt có sẵn `tom_tat` + gom cụm (`truyen_dong`, `danh_lai`, `nguon_pin`, đổi sẵn sang `độ` và `V`), siết hướng dẫn trả lời ngắn gọn trong mô tả tool MCP, đồng thời dọn 2 dòng log `i2s_channel_disable` và thêm NTP server thứ 3.
+
+---
+
+## [M11-R07] Commit `HEAD` — Tái cấu trúc JSON telemetry ưu tiên giọng nói tiếng Việt (`tom_tat` + gom cụm) & siết prompt MCP
+- **Cải tiến từ:** `M11-R06` (`b0fe91b0d0e3`).
+- **Vì sao phải cải tiến:** Người vận hành xác nhận ở `M11-R06` AI đã đọc được dữ liệu H1 từ STM32 qua MCP nhưng **"cách nó đọc khá ngu"** (dài tới 50 giây, đọc lặp lại từng bánh 0 RPM và đọc lẫn trường kỹ thuật thô). Cần sắp xếp lại schema dữ liệu và tiêu chí trả lời để AI đọc ngắn gọn, đúng trọng tâm và tự nhiên theo đúng các cụm trên màn hình HMI.
+- **Commit này làm gì / thay đổi gì:**
+  - **Tái cấu trúc `VoiceSnapshot.h` ưu tiên giọng nói tiếng Việt:**
+    - Bổ sung trường `tom_tat` sẵn câu tiếng Việt ngắn gọn theo thứ tự cố định: `Kết nối STM32 → Truyền động 4 bánh → Đánh lái 2 trục → Nguồn pin`.
+    - Tự động gom nhóm thông minh ở cụm `truyen_dong` (ví dụ cả 4 bánh bằng 0 → `"cả 4 bánh đang đứng yên (0 vòng/phút)"`; cả 4 bánh cùng tốc độ → `"cả 4 bánh đang quay X vòng/phút"`; khác nhau mới liệt kê `LU/LD/RU/RD`) và đặt rõ tên từng bánh (`truoc_trai_LU`, `sau_trai_LD`, `truoc_phai_RU`, `sau_phai_RD`) trong `chi_tiet`.
+    - Đổi sẵn đơn vị thân thiện giọng nói ngay trên ESP32: góc lái `cdeg → độ (%.1f)` kèm `goc_dat_do`/`sai_so_do`, điện áp `mV → V (%.2f)`; loại bỏ các khóa thô gây nhiễu TTS (`seq`, `valid_mask`, `age_ms`, `other_devices`, `motor_safety:"unknown"`), vẫn giữ nguyên tính trung thực (`null` khi không hợp lệ, chặn tuyệt đối `USB TEST` và gói cũ >1s, kèm `luu_y` chưa xác minh cảm biến vật lý/an toàn).
+  - **Siết hướng dẫn trả lời trong MCP tool & dọn buffer (`VoiceAgent.cpp`):** Mô tả `self.vehicle.read_telemetry` yêu cầu trả lời tiếng Việt tự nhiên trong 2–4 câu ngắn, đọc theo đúng ý người dùng hỏi hoặc dùng `tom_tat`/`trang_thai`, không lặp 4 bánh khi giống nhau, chỉ nêu `pwm/encoder/raw` khi được hỏi cụ thể, không đọc tên khóa JSON; chuyển buffer JSON sang tĩnh `mcpJson[1536]` có khóa mutex (không tốn stack task MCP); thêm NTP server `time.cloudflare.com` và tăng timeout NTP lên `12 s`.
+  - **Dọn 2 dòng log lỗi giả khi đóng I2S (`BoardAudio.cpp`):** Chỉ gọi `i2s_channel_disable` trong `~BoardAudio()` khi `!opened_` (tránh gọi trùng sau `esp_codec_dev_close()`).
+  - **Cập nhật unit test (`test_voice_snapshot.cpp`):** Kiểm đủ 9 kịch bản (`USB TEST`, chưa kết nối, mất kết nối >1s, wrap-around `millis()`, gom 4 bánh `0 RPM`, gom 4 bánh bằng tốc độ, mặt nạ `valid` một phần không rò số, trường hợp xấu nhất 8/8 valid vừa khít `1536 B`, buffer nhỏ).
+  - **Bảo toàn tuyệt đối:** Không đổi baseline STM32 `36aa4ce`, `HMI_V15_1_Landscape`, bố cục LCD HMI, stack 40 KB, mutex `I2C0`, hay `vol=80`.
+- **Kết quả thực tế (Phản hồi của người dùng):**
+  - Trạng thái: `PENDING_USER_TEST` | Cấp bằng chứng hiện tại: **`L1`** *(chờ CI exact-SHA & nạp thử trên `COM3`)*
+  - ✅ **Được gì (Đạt):** *(Chờ người vận hành xác nhận cách Xiaozhi đọc telemetry sau khi nạp: ngắn gọn 2–4 câu, gom nhóm đúng tiêu chí, không đọc trường thô)*
+  - ❌ **Không được gì (Lỗi / Hạn chế còn lại):** *(Chờ người vận hành phản hồi)*
+  - 💡 **Bước thử kế tiếp ngay sau khi nạp:** Nạp `M11-R07` (nhớ rút dây UART lúc nạp, nạp xong cắm lại `PD5/PD6/GND`) → gõ `diag` xác nhận `uart_fresh=1` → thử 2 câu: (1) *"Kiểm tra tổng quan tình trạng xe giúp tôi"* (kỳ vọng trả lời ngắn 2–4 câu, gom cả 4 bánh đứng yên, lái & pin chưa có dữ liệu), (2) *"Bánh trước trái có PWM và encoder bao nhiêu?"* (kiểm tra truy xuất chi tiết khi hỏi riêng), rồi thử chặn `USB TEST` (`usb` → `talk` → `live`) để khép `S04.4`.
