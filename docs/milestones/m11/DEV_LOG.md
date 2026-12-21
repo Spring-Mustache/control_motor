@@ -14,6 +14,9 @@
 - **Không để âm lượng DAC ES8311 ở mức `35`:** Giá trị `35/100` tương ứng khoảng `-32.5 dB`, làm tiếng loa thực tế bị nhỏ chỉ còn ~10–20% so với bản stock (`70`). Mức chuẩn mới là mặc định `80` lưu NVS và cho phép chỉnh nóng `VOL <0..100>`.
 - **Không để CubeMX ghi đè `I2C1/2 Timing` hoặc xóa `Services`:** Mỗi lần chạm `.ioc` trên STM32 phải giữ `Timing = 0xB0420F13` và đường dẫn `Services` ở cả `Debug` lẫn `Release`.
 - **Không lưu file tải về hay log ra ngoài thư mục `control_motor`:** Mọi gói nạp ESP32 đặt trong `firmware/esp32/HMI_V17_Xiaozhi/build/`, log đặt trong `logs/m11/`.
+- **Không đặt stack task `hmi_ai` ở `20480` byte và không đặt buffer `pcm[3840]`/`encoded[1500]`/`Packet` trên stack:** `esp_opus_enc_process` (60 ms @ 16 kHz) tốn >20 KB stack; bản `M11-R05` đã bị tràn stack (`Core 0 LoadProhibited`, `A2/A3=0xa5a5a5a5`, `A11/A14=0xfffafffb`, `Backtrace CORRUPTED`) ngay lúc vào `listening`. Bắt buộc tách buffer sang heap và đặt stack `hmi_ai` ≥ `40960` byte.
+- **Không truy cập bus `I2C_NUM_0` đồng thời từ 2 lõi không khóa:** Lõi 1 (`hmiLoop` đọc cảm ứng `FT6336G 0x38`) và lõi 0 (`BoardAudio` cấu hình `ES8311 0x18`) đụng nhau gây `I2C_If: Fail to write to dev 30` & `Wire Error 263 (ESP_ERR_TIMEOUT)`. Bắt buộc dùng mutex dùng chung `board_i2c::Guard`.
+- **Không để `WIFI_PS_MIN_MODEM` mặc định khi chạy TLS Xiaozhi:** Chế độ tiết kiệm điện Wi-Fi (`pm start, type: 1`) dễ làm timeout bắt tay TLS (`esp-tls select() timeout`); gọi `WiFi.setSleep(false)` và cho phép timeout `15000 ms` + thử lại 1 lần khi `bootstrap` gặp lỗi mạng tạm thời.
 
 ---
 
@@ -77,7 +80,7 @@
 
 ---
 
-## [M11-R05] Commit `HEAD` — Hoàn thiện kiến trúc chuẩn toàn repo, nhúng `FW_GIT_SHA` vào ESP32 `DIAG` & công cụ nạp 1-lệnh trong `control_motor`
+## [M11-R05] Commit `e1f023e76299` — Hoàn thiện kiến trúc chuẩn toàn repo, nhúng `FW_GIT_SHA` vào ESP32 `DIAG` & công cụ nạp 1-lệnh trong `control_motor`
 - **Cải tiến từ:** `M11-R04` (`1a947277bcb4`).
 - **Vì sao phải cải tiến:** Đáp ứng yêu cầu của người vận hành về tối ưu hóa quy trình làm việc liên phiên cho toàn bộ dự án (`M0 → Mn`), đóng dấu phiên bản firmware trực tiếp lên ESP32 và gom toàn bộ quy trình kiểm hash/nạp/thu log về đúng 1 lệnh gọn bên trong `control_motor`.
 - **Commit này làm gì / thay đổi gì:**
@@ -86,7 +89,32 @@
   - **Kiến trúc tri thức & Chốt chặn CI (`AGENTS.md`, `docs/PROJECT_OVERVIEW.md`, `docs/SYSTEM_CONTRACTS.md`, `docs/milestones/m11/README.md`, `DEV_LOG.md`, `tools/verify/verify_repo_architecture.py`):** Chuẩn hóa luồng đọc 2 bước và khóa tự động bằng CI buộc mọi commit mới phải khép sổ kết quả phản hồi của phiên bản trước.
   - **Bảo toàn tuyệt đối:** `Core/`, `Drivers/`, `Services/`, `control_motor.ioc`, `HMI_V15_1_Landscape` và bố cục giao diện LCD HMI không đổi một byte.
 - **Kết quả thực tế (Phản hồi của người dùng):**
+  - Trạng thái: `USER_TESTED` | Cấp bằng chứng: **`L2`**
+  - ✅ **Được gì (Đạt):**
+    - Quy trình nạp 1-lệnh qua `gh` + `tools/flash/flash_esp32_ci.ps1 -Port COM3` chạy thông suốt không cần tải tay; NVS Wi-Fi giữ nguyên qua lần nạp.
+    - Lệnh `DIAG` tự báo chính xác mã firmware trên mạch: `DIAG fw=e1f023e76299 sha=e1f023e762997e2b0d228fd0d928d01248e4dece mode=LIVE ... vol=80 heap=227671 psram=8223608`.
+    - Ở lần gọi `Talk` đầu tiên sau boot: `audioQueue PSRAM len=48` cấp phát thành công, Wi-Fi lên IP (`RSSI -50 dBm`), `NTP synced in 2700 ms`, `bootstrap ret=ESP_OK mqtt=1 ws=1 act=0`, `MCP initialize` thành công, mở codec `ES8311` (`Open codec device OK`) và vào trạng thái `listening vol=80 inBytes=1920`.
+  - ❌ **Không được gì (Lỗi / Hạn chế phát sinh):**
+    1. **Crash tràn stack trên lõi 0 ngay khi vào `listening`:** Ngay sau dòng `VoiceAgent: listening vol=80 inBytes=1920`, bo panic `Guru Meditation Error: Core 0 panic'ed (LoadProhibited)` (`A2=0xa5a5a5a5`, `A3=0xa5a5a5a5`, `A11=0xfffafffb`, `A14=0xfffafffb`, `EXCVADDR=0xfffb003f`, `Backtrace ... |<-CORRUPTED`) và tự reboot (`RTC_SW_CPU_RST`). Nguyên nhân gốc: task `hmi_ai` chỉ có stack `20480` byte, nhưng `run()` giữ `pcm[3840]` + `encoded[1500]` + `Packet` (~6.8 KB) ngay trên stack, chỉ còn ~12.5 KB cho `esp_opus_enc_process` nên mẫu PCM `-6/-5` (`0xfffafffb`) tràn xuống đè vùng nhớ hệ thống.
+    2. **Đụng bus `I2C_NUM_0` giữa cảm ứng & codec âm thanh:** Khi `BoardAudio::open()` ghi `ES8311` (`dev 30`) trên lõi 0 cùng mili-giây lõi 1 polling `FT6336G` (`Wire`), log báo `E (24804) I2C_If: Fail to write to dev 30` và `i2cWriteReadNonStop returned Error 263 (ESP_ERR_TIMEOUT)`.
+    3. **Lỗi `AI bootstrap failed` sau khi reboot:** Hai lần nhấn `Talk` sau reboot đều gặp `E esp-tls: [sock=54] select() timeout` đúng mốc `10000 ms` (`ret=ESP_ERR_HTTP_CONNECT`), trong khi Wi-Fi đang chạy chế độ tiết kiệm điện `pm start, type: 1` (`WIFI_PS_MIN_MODEM`) và chưa có cơ chế thử lại.
+    4. **Trải nghiệm cửa sổ nạp:** Sau khi nạp xong, script tự mở console chờ lệnh khiến người vận hành tưởng lệnh nạp chưa kết thúc.
+  - 📊 **Số đo kỹ thuật ghi nhận:** `heap=227671` (boot) / `205655` (session start); `psram=8223608` / `8149876`; `NTP=2700 ms`; `bootstrap timeout=10025 ms`; `RSSI=-50..-49 dBm`.
+  - 💡 **Nhận định & Hướng xử lý tiếp:** Vá đồng bộ cả 4 vấn đề trong `M11-R06`: nâng stack `hmi_ai` lên `40960` byte + đưa `WorkBuf`/`rxStaging` khỏi stack + in `stackMin`; thêm mutex `I2cLock.h` khóa chung `I2C_NUM_0`; tắt `WiFi.setSleep(false)` + nâng timeout `15000 ms` + retry bootstrap 1 lần; và in banner console rõ ràng.
+
+---
+
+## [M11-R06] Commit `HEAD` — Vá tràn stack Opus (`40 KB` + heap `WorkBuf`), khóa mutex `I2C_NUM_0` & ổn định TLS bootstrap
+- **Cải tiến từ:** `M11-R05` (`e1f023e76299`).
+- **Vì sao phải cải tiến:** Khắc phục trực tiếp 3 lỗi phần cứng vừa lộ ra trên log thật của `M11-R05` (panic tràn stack lõi 0 khi mã hóa Opus, đụng bus `I2C_NUM_0` giữa `FT6336G`/`ES8311`, và `esp-tls select() timeout` gây `AI bootstrap failed`) cùng thông báo console sau nạp.
+- **Commit này làm gì / thay đổi gì:**
+  - **Chống tràn stack tuyệt đối (`VoiceAgent.cpp`):** Tăng stack task `hmi_ai` từ `20480` lên `40960` byte (40 KB); đưa `pcm[3840]`, `encoded[1500]` và `Packet` ra `WorkBuf` cấp phát động trên heap (giải phóng ~6.8 KB stack); tách `rxStaging` bảo vệ bằng mutex khỏi stack của callback `receive()` (giải phóng 1.5 KB stack cho task nhận của `esp_xiaozhi`); in `stackMin=` (`uxTaskGetStackHighWaterMark`) ở các mốc `session start`, `listen done`, `reply done`.
+  - **Khóa đồng bộ bus `I2C_NUM_0` (`I2cLock.h`, `BoardAudio.cpp`, `HmiAppV17.cpp`):** Bổ sung mutex tĩnh `board_i2c::Guard` bọc quanh giao dịch `Wire` (`FT6336G`) trên lõi 1 và mọi lệnh cấu hình/đổi âm lượng/đóng `ES8311` trên lõi 0 (I2S `read`/`write` không chạm I2C nên cảm ứng vẫn mượt trong lúc thoại).
+  - **Ổn định kết nối TLS bootstrap (`HmiAppV17.cpp`, `sdkconfig.defaults`, `VoiceAgent.cpp`):** Gọi `WiFi.setSleep(false)` tắt modem sleep; nâng `CONFIG_XIAOZHI_INFO_TIMEOUT_MS=15000`; tự thử lại 1 lần sau `400 ms` (vẫn tôn trọng `Cancel`) nếu `esp_xiaozhi_chat_get_info_with_config` trả lỗi mạng tạm thời.
+  - **Làm rõ chế độ console (`tools/capture/esp32_hmi_console.py`):** In dòng `[CONSOLE MODE]` giải thích rõ đã nạp xong, cửa sổ giữ mở để xem log/gõ lệnh và nhấn `Ctrl+C` hoặc gõ `quit` để thoát.
+  - **Bảo toàn tuyệt đối:** Không đổi âm lượng mặc định `80`/NVS, không đổi baseline STM32 `36aa4ce`, `HMI_V15_1_Landscape` hay bố cục giao diện LCD HMI.
+- **Kết quả thực tế (Phản hồi của người dùng):**
   - Trạng thái: `PENDING_USER_TEST` | Cấp bằng chứng hiện tại: **`L1`** *(chờ CI exact-SHA & nạp thử trên `COM3`)*
-  - ✅ **Được gì (Đạt):** *(Chờ người vận hành xác nhận âm lượng loa mức `80`, dòng `DIAG fw=...` và hội thoại tiếng Việt sau khi nạp)*
+  - ✅ **Được gì (Đạt):** *(Chờ người vận hành xác nhận: không còn panic khi `listening`, không còn lỗi I2C `dev 30`/`Error 263`, `bootstrap` ổn định, nghe rõ Xiaozhi ở mức loa `vol=80`)*
   - ❌ **Không được gì (Lỗi / Hạn chế còn lại):** *(Chờ người vận hành phản hồi)*
-  - 💡 **Bước thử kế tiếp ngay sau khi nạp:** Chạy `tools/flash/flash_esp32_ci.ps1` trong `control_motor` → gõ `diag` kiểm `fw=` & `vol=80` → gõ `talk` / nói / `stop` kiểm độ to rõ của loa → nếu âm thanh đạt thì nối lại dây UART STM32 để nghiệm thu luôn `S04.4` (hỏi Xiaozhi đọc dữ liệu H1 qua MCP).
+  - 💡 **Bước thử kế tiếp ngay sau khi nạp:** Chạy `git pull --ff-only` → `tools/flash/flash_esp32_ci.ps1 -Port COM3` → trong console gõ `diag`, `talk` (nói 1 câu rồi gõ `stop`) → kiểm `stackMin`, `peak`, `rx/drop/dec` và độ to rõ của loa; nếu đạt chuyển sang `S04.4` (cắm lại UART STM32, hỏi AI đọc telemetry H1 qua MCP).

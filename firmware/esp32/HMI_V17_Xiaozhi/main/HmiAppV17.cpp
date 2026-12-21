@@ -7,6 +7,7 @@
 #include "HmiApp.h"
 #include "UiText.h"
 #include "VoiceAgent.h" // imports frozen Telemetry.h under its scoped diagnostic
+#include "I2cLock.h"
 #include "LiveData.h"
 #include <WiFi.h>
 #include <esp_timer.h>
@@ -38,7 +39,7 @@ constexpr uint16_t RED=rgb(248,113,113), AMBER=rgb(251,191,36);
 uint16_t statusColor(const hmi::Module& m){if(!strcmp(m.status,"Mất kết nối")||!strcmp(m.status,"Lỗi thiết bị"))return RED;if(!strcmp(m.status,"Không hợp lệ")||!strcmp(m.status,"Thiếu dữ liệu")||!strcmp(m.status,"Cảnh báo")||!strcmp(m.status,"Dữ liệu thử"))return AMBER;return m.good?GREEN:MUTED;}
 void applyBrightness(){analogWrite(TFT_BL,(brightness*255)/100);}
 void setSpeakerVol(int vol,bool persist=true){if(vol<0)vol=0;if(vol>100)vol=100;speakerVol=uint8_t(vol);voice::setVolume(speakerVol);if(prefsReady&&persist)saveOk=(prefs.putUChar("vol",speakerVol)==1)&&saveOk;}
-void setWifi(bool enabled,bool persist=true){wifiEnabled=enabled;wifiWas=false;wifiEver=false;WiFi.persistent(false);if(!enabled||ssid.length()==0){WiFi.disconnect(true,false);WiFi.mode(WIFI_OFF);}else{WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);WiFi.begin(ssid.c_str(),pass.c_str());}if(prefsReady&&persist)saveOk=(prefs.putBool("wifi",enabled)==1)&&saveOk;}
+void setWifi(bool enabled,bool persist=true){wifiEnabled=enabled;wifiWas=false;wifiEver=false;WiFi.persistent(false);if(!enabled||ssid.length()==0){WiFi.disconnect(true,false);WiFi.mode(WIFI_OFF);}else{WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.setAutoReconnect(true);WiFi.begin(ssid.c_str(),pass.c_str());}if(prefsReady&&persist)saveOk=(prefs.putBool("wifi",enabled)==1)&&saveOk;}
 const char* modeName(){return mode==UsbTest?"USB TEST":"LIVE";}
 const fontui::Font& font(uint8_t size){return size==2?fontui::large:size==3?fontui::medium:fontui::small;}
 void txt(int x,int y,const char* s,uint16_t c=FG,uint8_t size=1,int limit=320){fontui::draw(ui,font(size),x,y,s,c,limit);}
@@ -109,8 +110,9 @@ bool pollUsb(){static char buf[256];static size_t n=0;static bool over=false;boo
 #endif
 // FT6336G register 0x02: touch count followed by first point XH XL YH YL.
 enum class TouchResult{Up,Down,Error};
-TouchResult sample(hmi::Point& point){Wire.beginTransmission(TP_ADDR);Wire.write(uint8_t(0x02));if(Wire.endTransmission(false)!=0)return TouchResult::Error;if(Wire.requestFrom(TP_ADDR,uint8_t(5))!=5){while(Wire.available())Wire.read();return TouchResult::Error;}uint8_t n=Wire.read()&0x0f,xh=Wire.read(),xl=Wire.read(),yh=Wire.read(),yl=Wire.read();if(n==0)return TouchResult::Up;if(n!=1)return TouchResult::Error;int x=((xh&0xf)<<8)|xl,y=((yh&0xf)<<8)|yl;if(x>=240||y>=320)return TouchResult::Error;point=hmi::landscape(x,y,REVERSE_TOUCH);return TouchResult::Down;}
+TouchResult sample(hmi::Point& point){board_i2c::Guard lock(10);if(!lock.locked())return TouchResult::Error;Wire.beginTransmission(TP_ADDR);Wire.write(uint8_t(0x02));if(Wire.endTransmission(false)!=0)return TouchResult::Error;if(Wire.requestFrom(TP_ADDR,uint8_t(5))!=5){while(Wire.available())Wire.read();return TouchResult::Error;}uint8_t n=Wire.read()&0x0f,xh=Wire.read(),xl=Wire.read(),yh=Wire.read(),yl=Wire.read();if(n==0)return TouchResult::Up;if(n!=1)return TouchResult::Error;int x=((xh&0xf)<<8)|xl,y=((yh&0xf)<<8)|yl;if(x>=240||y>=320)return TouchResult::Error;point=hmi::landscape(x,y,REVERSE_TOUCH);return TouchResult::Down;}
 void hmiSetup(){
+board_i2c::init();
 prefsReady=prefs.begin("hmi15",false);if(prefsReady){brightness=prefs.getUChar("bright",100);if(brightness<25||brightness>100||brightness%25)brightness=100;uint8_t v=prefs.getUChar("vol",80);speakerVol=v<=100?v:80;String network=prefs.getString("network","");int sep=network.indexOf('|');if(sep>0){ssid=network.substring(0,sep);pass=network.substring(sep+1);}wifiEnabled=prefs.getBool("wifi",false);}
 voice::setVolume(speakerVol);
 #if ARDUINO_USB_CDC_ON_BOOT

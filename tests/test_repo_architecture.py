@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -62,46 +63,69 @@ def main() -> None:
         errs = vra.verify_repo(repo, before=base, head=bad_head, branch="feature/m11-esp32-hmi-ai")
         assert any("without updating docs/milestones/m11/DEV_LOG.md" in e for e in errs), errs
 
-        # 3. Adding R06 while leaving R05 in PENDING_USER_TEST must be blocked!
+        # 3. Adding next revision while leaving the latest revision in PENDING_USER_TEST must be blocked!
         dev_log = repo / "docs/milestones/m11/DEV_LOG.md"
+        seed_text = (ROOT / "docs/milestones/m11/DEV_LOG.md").read_text(encoding="utf-8")
+        revs = [int(m.group(1)) for m in re.finditer(r"^## \[M11-R(\d+)\]", seed_text, re.M)]
+        assert revs, "Expected at least one revision in M11 DEV_LOG.md"
+        last_n = revs[-1]
+        last_tag = f"M11-R{last_n:02d}"
+        next_tag = f"M11-R{last_n + 1:02d}"
+
+        # Ensure the seeded latest entry is PENDING_USER_TEST + HEAD for test 3 even if live repo was closed.
+        pending_seed = seed_text
+        if "Trạng thái: `PENDING_USER_TEST`" not in pending_seed.split(f"## [{last_tag}]")[-1]:
+            pending_seed = (
+                pending_seed
+                + f"\n## [{next_tag}] Commit `HEAD` — Synthetic pending revision\n"
+                + f"- **Cải tiến từ:** `{last_tag}`\n"
+                + "- **Commit này làm gì / thay đổi gì:**\n  - synthetic\n"
+                + "- **Kết quả thực tế (Phản hồi của người dùng):**\n"
+                + "  - Trạng thái: `PENDING_USER_TEST`\n"
+                + "  - ✅ **Được gì:** pending\n"
+                + "  - ❌ **Không được gì:** pending\n"
+            )
+            last_n += 1
+            last_tag = f"M11-R{last_n:02d}"
+            next_tag = f"M11-R{last_n + 1:02d}"
+
         bad_append = (
-            "\n## [M11-R06] Commit `HEAD` — Bad commit forgetting R05 feedback\n"
-            "- **Cải tiến từ:** `M11-R05`\n"
+            f"\n## [{next_tag}] Commit `HEAD` — Bad commit forgetting {last_tag} feedback\n"
+            f"- **Cải tiến từ:** `{last_tag}`\n"
             "- **Commit này làm gì / thay đổi gì:**\n  - test\n"
             "- **Kết quả thực tế (Phản hồi của người dùng):**\n"
             "  - Trạng thái: `PENDING_USER_TEST`\n"
         )
         code_file.write_text("int x = 2;\n", encoding="utf-8")
-        dev_log.write_text(dev_log.read_text(encoding="utf-8") + bad_append, encoding="utf-8")
+        dev_log.write_text(pending_seed + bad_append, encoding="utf-8")
         git_run(repo, "add", ".")
-        git_run(repo, "commit", "-qm", "forgot to close R05 feedback")
+        git_run(repo, "commit", "-qm", f"forgot to close {last_tag} feedback")
         unclosed_head = git_run(repo, "rev-parse", "HEAD")
         errs2 = vra.verify_repo(repo, before=bad_head, head=unclosed_head, branch="feature/m11-esp32-hmi-ai")
         assert any("prior revision left in PENDING_USER_TEST" in e for e in errs2), errs2
 
-        # 4. Closing R05 with USER_TESTED + actual SHA before R06 passes cleanly!
-        fixed_text = seed_text = (ROOT / "docs/milestones/m11/DEV_LOG.md").read_text(encoding="utf-8")
-        fixed_text = fixed_text.replace(
-            "## [M11-R05] Commit `HEAD` —",
-            f"## [M11-R05] Commit `{base[:12]}` —",
+        # 4. Closing latest revision with USER_TESTED + actual SHA before next revision passes cleanly!
+        fixed_text = pending_seed.replace(
+            f"## [{last_tag}] Commit `HEAD` —",
+            f"## [{last_tag}] Commit `{base[:12]}` —",
         ).replace(
             "Trạng thái: `PENDING_USER_TEST`",
             "Trạng thái: `USER_TESTED`",
         )
-        good_r06 = (
-            "\n## [M11-R06] Commit `HEAD` — Follow-up after operator feedback recorded\n"
-            f"- **Cải tiến từ:** `M11-R05` (`{base[:12]}`)\n"
+        good_next = (
+            f"\n## [{next_tag}] Commit `HEAD` — Follow-up after operator feedback recorded\n"
+            f"- **Cải tiến từ:** `{last_tag}` (`{base[:12]}`)\n"
             "- **Commit này làm gì / thay đổi gì:**\n  - Validated follow-up\n"
             "- **Kết quả thực tế (Phản hồi của người dùng):**\n"
             "  - Trạng thái: `PENDING_USER_TEST`\n"
         )
         code_file.write_text("int x = 3;\n", encoding="utf-8")
-        dev_log.write_text(fixed_text + good_r06, encoding="utf-8")
+        dev_log.write_text(fixed_text + good_next, encoding="utf-8")
         git_run(repo, "add", ".")
-        git_run(repo, "commit", "-qm", "closed R05 and opened R06 properly")
+        git_run(repo, "commit", "-qm", f"closed {last_tag} and opened {next_tag} properly")
         good_head = git_run(repo, "rev-parse", "HEAD")
         errs3 = vra.verify_repo(repo, before=unclosed_head, head=good_head, branch="feature/m11-esp32-hmi-ai")
-        assert not errs3, f"Expected clean pass after closing R05, got: {errs3}"
+        assert not errs3, f"Expected clean pass after closing {last_tag}, got: {errs3}"
 
     print("PASS: Tier-1 & Tier-2 repo architecture verifier blocks missing DEV_LOG and unclosed PENDING_USER_TEST")
 

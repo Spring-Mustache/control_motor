@@ -1,4 +1,5 @@
 #include "BoardAudio.h"
+#include "I2cLock.h"
 #include "driver/i2c_master.h"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
@@ -27,27 +28,43 @@ bool BoardAudio::open(int outVol){
   audio_codec_i2c_cfg_t c{}; c.port=I2C_NUM_0; c.addr=ES8311_CODEC_DEFAULT_ADDR; c.bus_handle=bus; c.clock_speed_hz=100000;
   ctrl_=audio_codec_new_i2c_ctrl(&c); gpio_=audio_codec_new_gpio();
   if(!data_||!ctrl_||!gpio_) return false;
-  uint8_t reset=0x1f;
-  if(ctrl_->write_reg(ctrl_,0,1,&reset,1)!=0) return false;
+  {
+    board_i2c::Guard lock(200);
+    if(!lock.locked()) return false;
+    uint8_t reset=0x1f;
+    if(ctrl_->write_reg(ctrl_,0,1,&reset,1)!=0) return false;
+  }
   vTaskDelay(pdMS_TO_TICKS(5));
-  es8311_codec_cfg_t es{}; es.ctrl_if=ctrl_; es.gpio_if=gpio_;
-  es.codec_mode=ESP_CODEC_DEV_WORK_MODE_BOTH; es.pa_pin=-1; es.use_mclk=true;
-  es.hw_gain.pa_voltage=5.0; es.hw_gain.codec_dac_voltage=3.3;
-  codec_=es8311_codec_new(&es); if(!codec_) return false;
-  esp_codec_dev_cfg_t dc{}; dc.dev_type=ESP_CODEC_DEV_TYPE_IN_OUT; dc.codec_if=codec_; dc.data_if=data_;
-  dev_=esp_codec_dev_new(&dc); if(!dev_) return false;
-  esp_codec_dev_sample_info_t fs{}; fs.sample_rate=16000; fs.bits_per_sample=16; fs.channel=1;
-  if(esp_codec_dev_open(dev_,&fs)!=0) return false;
-  opened_=true;
-  return esp_codec_dev_set_in_gain(dev_,30.0f)==0 && esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;
+  {
+    board_i2c::Guard lock(200);
+    if(!lock.locked()) return false;
+    es8311_codec_cfg_t es{}; es.ctrl_if=ctrl_; es.gpio_if=gpio_;
+    es.codec_mode=ESP_CODEC_DEV_WORK_MODE_BOTH; es.pa_pin=-1; es.use_mclk=true;
+    es.hw_gain.pa_voltage=5.0; es.hw_gain.codec_dac_voltage=3.3;
+    codec_=es8311_codec_new(&es); if(!codec_) return false;
+    esp_codec_dev_cfg_t dc{}; dc.dev_type=ESP_CODEC_DEV_TYPE_IN_OUT; dc.codec_if=codec_; dc.data_if=data_;
+    dev_=esp_codec_dev_new(&dc); if(!dev_) return false;
+    esp_codec_dev_sample_info_t fs{}; fs.sample_rate=16000; fs.bits_per_sample=16; fs.channel=1;
+    if(esp_codec_dev_open(dev_,&fs)!=0) return false;
+    opened_=true;
+    return esp_codec_dev_set_in_gain(dev_,30.0f)==0 && esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;
+  }
 }
-bool BoardAudio::setVolume(int outVol){return opened_&&esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;}
+bool BoardAudio::setVolume(int outVol){
+  if(!opened_) return false;
+  board_i2c::Guard lock(100);
+  return lock.locked() && esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;
+}
 void BoardAudio::speaker(bool enable){gpio_set_level(Amp,enable&&opened_?0:1);}
 bool BoardAudio::read(void* p,int n){return opened_&&esp_codec_dev_read(dev_,p,n)==0;}
 bool BoardAudio::write(void* p,int n){return opened_&&esp_codec_dev_write(dev_,p,n)==0;}
 BoardAudio::~BoardAudio(){
   speaker(false);
-  if(dev_){if(opened_) esp_codec_dev_close(dev_); esp_codec_dev_delete(dev_);}
+  if(dev_){
+    board_i2c::Guard lock(200);
+    if(opened_) esp_codec_dev_close(dev_);
+    esp_codec_dev_delete(dev_);
+  }
   if(codec_) audio_codec_delete_codec_if(codec_);
   if(ctrl_) audio_codec_delete_ctrl_if(ctrl_);
   if(gpio_) audio_codec_delete_gpio_if(gpio_);

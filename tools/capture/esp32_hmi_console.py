@@ -56,8 +56,9 @@ def main() -> int:
 
     def stdin_worker() -> None:
         print(
-            "Lenh nhanh: diag | vol <0..100> | talk | stop | cancel | ai | home | "
-            "live | usb | wifi | quit"
+            "[CONSOLE MODE] Da nap xong (hoac dang ket noi). Cua so nay giu mo de xem log & go lenh.\n"
+            "Lenh nhanh: diag | vol <0..100> | talk | stop | cancel | ai | home | live | usb | wifi\n"
+            "Go 'quit' (hoac nhan Ctrl+C) de thoat ve PowerShell."
         )
         while not stop_evt.is_set():
             try:
