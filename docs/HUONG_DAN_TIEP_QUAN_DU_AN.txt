@@ -1,0 +1,122 @@
+# HƯỚNG DẪN TIẾP QUẢN DỰ ÁN XE TĂNG CƯỚP BÓNG (Bản nâng cấp — Kiến trúc 2 Tầng M0 → Mn)
+
+Repo duy nhất của dự án: https://github.com/Spring-Mustache/control_motor
+
+---
+
+## 1. Kịch bản mở phiên 1 câu cho mọi tình huống
+
+Trong phiên chat mới, người dùng chỉ cần nói ngắn gọn kiểu:
+- `"tiếp tục dự án"` / `"làm tiếp đi"`, hoặc
+- `"tiếp tục dự án, vào M11 (hoặc M10/M9/M12...) nghiền ngẫm để nắm tình hình"`.
+
+Người dùng **không cần** tự nhớ tên nhánh, cung cấp SHA hay kể lại lịch sử. Ngay ở lượt đầu tiên, trợ lý phải **tự truy cập GitHub**, thực hiện đúng quy trình nhận thức **2 tầng (Mục 2 → Mục 3)** trước khi đề xuất hay sửa bất kỳ dòng code nào.
+
+Lượt đầu trả lời ngắn gọn, rõ ràng bằng lời thường:
+1. Dự án tổng thể đang ở mốc nào, và Milestone được chỉ định đang dừng chính xác ở chặng nào (`L0..L4`).
+2. Hiện trạng mạch thật trên bàn (`STM32=<sha>`, `ESP32=<sha>`).
+3. Đã đạt được gì (không làm lại), còn vướng / chưa đạt gì, các đường cụt cấm lặp lại.
+4. Bước tiếp theo hợp lý nhất (tách rõ đâu là việc đã chốt và đâu là đề xuất kỹ thuật mới).
+
+Nếu chỉ đọc được hồ sơ GitHub mà không thấy chat cũ trong Project, nêu rõ đó là **"điểm dừng đã ghi trên GitHub"** (vì commit không phản ánh việc người dùng mới làm cục bộ hoặc mới trao đổi ngoài Git).
+
+---
+
+## 2. Bước 1 — Nắm toàn cảnh dự án & xác định đúng nhánh (Tầng Toàn Dự Án trên `main`)
+
+Khi mới mở phiên (mặc định thường đang ở nhánh `main`), lấy `HEAD` thực tế của `main` trên GitHub và đọc nhanh bộ hồ sơ Tầng 1 theo thứ tự sau:
+
+1. `AGENTS.md` — nội quy cố định cho mọi phiên AI (đọc 2 bước, tự động ghi sổ `DEV_LOG.md`, quy tắc 1 thư mục `control_motor`, thang `L0..L4`).
+   https://github.com/Spring-Mustache/control_motor/blob/main/AGENTS.md
+2. `docs/PROJECT_CURRENT.md` — con trỏ chính thức cho biết Milestone hiện hành, nhánh đang phát triển và `HEAD` SHA đã xác minh.
+   https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md
+3. `docs/PROJECT_OVERVIEW.md` — ý tưởng cốt lõi của **Xe tăng cướp bóng**, mục tiêu đầu ra cuối cùng, kiến trúc 3 phân hệ (`STM32` + `ESP32-S3 HMI/AI` + `Laptop`) và bảng trạng thái toàn cục `M0 → Mn` theo thang `L0..L4`.
+   https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_OVERVIEW.md
+4. `docs/SYSTEM_CONTRACTS.md` — các luật bất biến cấm phá vỡ (an toàn `STOP > PS2 > Voice`, CubeMX/I2C Timing `0xB0420F13`, `ETH DMA` trên `SRAM2`, bus dùng chung `I2C0` trên ESP32, khung `H1` chỉ-đọc).
+   https://github.com/Spring-Mustache/control_motor/blob/main/docs/SYSTEM_CONTRACTS.md
+5. `docs/HARDWARE_CURRENT.md` — cấu hình chân GPIO, ngoại vi, đấu dây và quy hoạch mở rộng (luôn phân biệt `SOURCE`, `USER-REPORTED` và `PROPOSED`).
+   https://github.com/Spring-Mustache/control_motor/blob/main/docs/HARDWARE_CURRENT.md
+
+**Xác định nhánh mục tiêu:**
+- Nếu người dùng nói chung `"tiếp tục dự án"`: lấy đúng nhánh hiện hành ghi trong `docs/PROJECT_CURRENT.md`, kiểm tra `HEAD` thật của nhánh đó trên GitHub và `git switch` sang nhánh đó.
+- Nếu người dùng chỉ định một Milestone cụ thể (`M9`, `M10`, `M11`, `M12`...): tra bảng nhánh trong `docs/PROJECT_OVERVIEW.md`, kiểm tra `HEAD` thật của nhánh đó và chuyển sang đúng nhánh đó trước khi đọc Bước 2.
+- Nếu người dùng chỉ định commit hoặc tag cụ thể: dùng đúng SHA đó.
+
+---
+
+## 3. Bước 2 — Đào sâu vào đúng Milestone được giao (`docs/milestones/mXX/` tại `HEAD` thật)
+
+Trên đúng nhánh & `HEAD` thật của Milestone `MXX`, đọc sâu theo thứ tự:
+
+1. **`docs/milestones/mXX/README.md`:** Nắm đề bài, kết quả đầu ra mong muốn, tiến độ từng chặng `S01..S0k` và bảng **Hiện trạng Bàn Test & Mạch Thật (`Bench & Flash Reality`)**.
+2. **Toàn bộ `docs/milestones/mXX/DEV_LOG.md`** *(bắt buộc với M11 trở đi và mọi mốc đã chuẩn hóa)*:
+   - Đọc kỹ mục **0. Đúc kết Lũy kế & Các Hướng Đã Loại Bỏ (Cấm Lặp Lại)**.
+   - Đọc xuyên suốt chuỗi tiến hóa nhân quả `R01 → R02 → ... → Rn`: mỗi bản cải tiến từ bản nào, thay đổi kỹ thuật gì, người vận hành xác nhận **✅ Được gì** và **❌ Không được gì**, số đo thực tế và bài học rút ra.
+3. **Báo cáo chuyên sâu & lịch sử dài hạn (đọc chọn lọc khi cần, tránh làm tràn ngữ cảnh):**
+   - Mở thêm các file trong `docs/milestones/mXX/reports/` khi cần số liệu đo đạc, phân tích sâu.
+   - Với các mốc lịch sử chưa chuyển sang `DEV_LOG.md` (`M6–M10`), tra `docs/milestones/mXX/README.md`, các báo cáo trong `mXX/`, `docs/PROJECT_MILESTONES.md` và phần liên quan trong `CONTEXT_HANDOFF.md` (giữ đủ 17 mục 0–16).
+   - Đối chiếu source và `.ioc` tại đúng `HEAD` mục tiêu với `docs/HARDWARE_CURRENT.md`.
+4. **Kiểm chứng GitHub Actions đúng nhánh & đúng SHA:**
+   - Mở lần chạy CI khớp cả `head_branch` lẫn `head_sha`. Nêu rõ job nào `SUCCESS`, `SKIPPED`, `FAILED` hay đang chạy. Không lấy kết quả của nhánh khác hoặc SHA cũ thay cho `HEAD` hiện tại.
+5. **Vai trò kỹ sư đồng hành:**
+   - Không chỉ tóm tắt thụ động. Từ mục tiêu của `MXX` + chuỗi thử–sai trong `DEV_LOG.md`, chủ động chỉ ra nguyên nhân gốc của điểm còn vướng và đề xuất phương án tốt hơn mà không lặp lại đường cụt cũ.
+
+Nếu GitHub hoặc Actions bị chặn truy cập một phần, nói rõ đã đọc được gì, bước nào bị chặn và chỉ nhờ người dùng bổ sung đúng phần thiếu.
+
+---
+
+## 4. Thang Bằng chứng 5 Cấp (`L0 → L4`) — Không bao giờ gọi chung chung là "PASS"
+
+Mọi kết luận phải gắn đúng cấp bằng chứng:
+- **`L0` — SOURCE / STATIC:** Có mã nguồn trong repo, qua kiểm tra tĩnh / guard `.ioc` / linker / hợp đồng kiến trúc.
+- **`L1` — HOST / CI BUILD:** Qua unit test trên host và biên dịch thành công binary đúng kiến trúc chip tại **exact Git SHA** trên CI (nêu rõ Debug/Release hoặc ESP-IDF target).
+- **`L2` — BENCH / BO RỜI:** Đã nạp chạy thật trên vi điều khiển trên bàn test (bo rời hoặc chưa gắn đủ motor/cảm biến/tải thật).
+- **`L3` — STAND / GIÁ TREO TÍCH HỢP:** Phối hợp đủ cơ cấu & cảm biến trên giá treo không tải mặt đất.
+- **`L4` — ON-VEHICLE / CÓ TẢI THẬT:** Nghiệm thu dưới tải mặt đất / ngoại lực thực tế trên sân.
+
+Luôn tách bạch rõ: **CI PASS (`L1`) KHÔNG đồng nghĩa với đã nạp (`FLASHED`) hay đạt phần cứng (`L2..L4`)**; phân biệt rõ xác nhận định tính của người vận hành (`USER-REPORTED`) với log/số đo định lượng (`DIAG fw=<sha>`, CSV, UART capture).
+
+---
+
+## 5A. Nối việc khi phiên chat cũ hết lượt giữa chừng
+
+- Dùng lời nhắc ngắn của người dùng để nhận ra đúng đầu việc đang dở, đối chiếu với mục mới nhất trong `DEV_LOG.md`, commit gần nhất và log truy cập được.
+- Nếu người dùng cung cấp kết quả vừa thử trên máy/mạch (dù chỉ 1–2 câu nhận xét hay 1 đoạn log): thực hiện ngay **Phản xạ tự ghi sổ ở Mục 6**, rồi nối thẳng bước kế tiếp.
+- Chỉ hỏi người dùng khi thực sự thiếu một dữ kiện làm thay đổi quyết định kỹ thuật; hỏi ngắn gọn đúng trọng tâm.
+
+## 5B. Quay lại một Milestone cũ sau thời gian dài
+
+Khi người dùng hỏi hoặc yêu cầu quay lại một mốc cũ (ví dụ `"M9 hồi đó làm tới đâu rồi?"` hoặc `"quay lại hoàn thiện M10 Ethernet"`):
+- Tự tìm đúng nhánh của Milestone đó qua `docs/PROJECT_OVERVIEW.md`, xác minh `HEAD` thật và đọc hồ sơ tại chính SHA đó.
+- Trình bày ngắn gọn theo 4 ý:
+  1. Điểm dừng cuối cùng & cấp độ đạt được (`L0..L4`), trạng thái đóng băng hay đang mở.
+  2. Mục tiêu ban đầu & các quyết định đã chốt (hoặc đã đổi hướng và lý do).
+  3. Các lỗi từng gặp, cách đã thử/loại bỏ và bằng chứng của từng hạng mục.
+  4. Việc hợp lý đầu tiên nếu muốn làm tiếp (tách rõ việc từng thống nhất và đề xuất mới).
+- Câu hỏi tra cứu chỉ đọc và báo cáo; chỉ sửa code hoặc chuyển nhánh khi người dùng xác nhận.
+
+---
+
+## 6. Phản xạ "Trợ lý đứng cạnh Sếp", Không gian Duy nhất & An toàn
+
+1. **Tự động ghi sổ phản hồi thực tế (KHÔNG chờ người dùng nhắc):**
+   - Ngay khi người dùng báo kết quả thử trên mạch thật, việc **ĐẦU TIÊN** là khép sổ đúng phiên bản `Rk` trong `docs/milestones/mXX/DEV_LOG.md`: đổi `PENDING_USER_TEST → USER_TESTED` (kèm cấp `L2/L3/L4`), điền SHA thực tế của `Rk`, ghi trung thực cả **✅ Được gì** lẫn **❌ Không được gì** cùng số đo/nhận định.
+   - Nếu tạo phiên bản mới `R(k+1)` để cải tiến `Rk`: vừa khép sổ `Rk` vừa mở `R(k+1)` ghi rõ `Cải tiến từ Rk (<SHA>)`, `Commit này làm gì`, trạng thái `PENDING_USER_TEST`. Nếu `Rk` bị thay trước khi kịp nạp, đóng `Rk` bằng `SUPERSEDED_BEFORE_FLASH`.
+   - *Lưu ý:* CI `tools/verify/verify_repo_architecture.py` sẽ **báo đỏ** mọi commit code mới nếu bỏ quên `Rk` ở trạng thái `PENDING_USER_TEST`.
+2. **Không gian làm việc duy nhất (`control_motor` only):**
+   - Mọi thao tác trên máy người dùng gói gọn **100% bên trong thư mục `control_motor`**. Tuyệt đối không hướng dẫn lưu ZIP, giải nén binary, tạo clone phụ hay ghi log ra thư mục cha.
+   - Dùng đúng vùng tạm đã `.gitignore` (`build-ci/`, `firmware/esp32/<project>/build/`, `logs/mXX/`) và ưu tiên công cụ 1-lệnh trong `tools/flash/` & `tools/capture/` (tự kiểm exact SHA & SHA-256 trước khi nạp).
+   - Không tự `git reset` hay xóa các file `.settings/*` local của STM32CubeIDE.
+3. **An toàn phần cứng, hợp đồng CI & bảo mật:**
+   - Không tự sửa firmware, tăng PWM, đổi giới hạn an toàn, Generate Code, nạp mạch hay cấp nguồn motor khi chưa được yêu cầu và chưa kiểm đủ điều kiện cô lập an toàn.
+   - Giữ nguyên đặc tả bàn giao gốc 386 dòng (`docs/CONTEXT_HANDOFF_REQUIREMENTS_ORIGINAL.md`) và hồ sơ 17 mục (`CONTEXT_HANDOFF.md`); mọi commit sửa code/tool/workflow phải cập nhật đồng thời `CONTEXT_HANDOFF.md`, `docs/PROJECT_MILESTONES.md` và `docs/milestones/mXX/DEV_LOG.md`.
+   - Tuyệt đối không đưa SSID/mật khẩu Wi-Fi, BSSID, token cloud, mã kích hoạt thiết bị, dump flash 16 MiB chứa NVS hay log/CSV riêng tư lên Git hoặc chat.
+
+---
+
+## 7. Giữ hồ sơ luôn sẵn sàng cho phiên sau
+
+Chat có thể hết lượt bất cứ lúc nào. Ngay khi chốt quyết định quan trọng, nhận kết quả thử mạch thật hoặc hoàn thành một chặng:
+1. Cập nhật ngay `docs/milestones/mXX/DEV_LOG.md`, bảng `Hiện trạng Bàn Test` trong `docs/milestones/mXX/README.md` và dòng trạng thái tương ứng trong `docs/PROJECT_OVERVIEW.md`, rồi commit & push ngay.
+2. Khi chốt một chặng lớn hoặc chuyển Milestone, đồng bộ con trỏ `docs/PROJECT_CURRENT.md` (và hồ sơ Tầng 1 nếu thay đổi) lên nhánh `main` (thuần tài liệu, không gộp code nhánh phụ) để mọi phiên mới khởi động từ `main` đều thấy đúng điểm dừng mới nhất.
+3. GitHub Release là tùy chọn — chỉ tạo khi người dùng yêu cầu thủ công `publish_release=true`.

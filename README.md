@@ -8,8 +8,8 @@ Repository hợp nhất toàn bộ mã nguồn, cấu hình phần cứng, công
 
 | Bước | Mục đích | Tài liệu cần mở |
 |---|---|---|
-| **0. Nội quy Trợ lý** | Quy trình đọc 2 bước, tự động ghi sổ `Commit A → B`, quy tắc 1 thư mục `control_motor`, thang `L0..L4` | [`AGENTS.md`](AGENTS.md) |
-| **1. Toàn cảnh Dự án** | Ý tưởng toàn xe, kết quả đầu ra cuối, sơ đồ 3 phân hệ & bảng trạng thái `M0 → Mn` | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) |
+| **0. Nội quy & Hướng dẫn Tiếp quản** | Quy trình đọc 2 bước, tự động ghi sổ `Commit A → B`, 1 thư mục `control_motor`, thang `L0..L4` | [`AGENTS.md`](AGENTS.md) · [`docs/HUONG_DAN_TIEP_QUAN_DU_AN.txt`](docs/HUONG_DAN_TIEP_QUAN_DU_AN.txt) |
+| **1. Toàn cảnh & Trạng thái Hiện hành** | Ý tưởng toàn xe, bảng `M0 → Mn` & con trỏ nhánh/SHA hiện hành trên `main` | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) · [`docs/PROJECT_CURRENT.md`](https://github.com/Spring-Mustache/control_motor/blob/main/docs/PROJECT_CURRENT.md) |
 | **1b. Luật Hệ thống & Phần cứng** | Hợp đồng an toàn, timing/CubeMX/DMA, khung truyền `H1`/Ethernet & bảng chân toàn xe | [`docs/SYSTEM_CONTRACTS.md`](docs/SYSTEM_CONTRACTS.md) · [`docs/HARDWARE_CURRENT.md`](docs/HARDWARE_CURRENT.md) |
 | **2. Milestone Đang Làm** | Đề bài, đầu ra mong muốn, hiện trạng bàn test & chuỗi tiến hóa `Commit A → B` kèm phản hồi thực tế | [`docs/milestones/`](docs/milestones/) *(hiện hành: [`m11/README.md`](docs/milestones/m11/README.md) · [`m11/DEV_LOG.md`](docs/milestones/m11/DEV_LOG.md))* |
 | **Chuyển Phiên & Lịch sử** | Mẫu mở phiên chat mới, roadmap tích lũy & hồ sơ 17 mục bảo toàn lịch sử | [`docs/CHAT_B_START_PROMPT.md`](docs/CHAT_B_START_PROMPT.md) · [`docs/PROJECT_MILESTONES.md`](docs/PROJECT_MILESTONES.md) · [`CONTEXT_HANDOFF.md`](CONTEXT_HANDOFF.md) |

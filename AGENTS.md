@@ -8,16 +8,17 @@ Tài liệu này là nội quy cố định cho **mọi phiên làm việc AI** 
 
 Khi mở phiên chat mới, **không đoán mò và không sửa code ngay**. Thực hiện đúng 2 bước đọc từ tổng thể đến chuyên sâu:
 
-1. **Bước 1 — Nắm toàn cảnh dự án & luật hệ thống (Cấp Dự Án):**
-   - Quét nhanh cây thư mục gốc và `git status -sb` / `git log --oneline -5` trên nhánh được giao.
+1. **Bước 1 — Nắm toàn cảnh dự án & xác định đúng nhánh (Cấp Dự Án):**
+   - Quét nhanh cây thư mục gốc và `git status -sb` / `git log --oneline -5`.
+   - Nếu đang đứng ở nhánh `main` (mặc định khi mở phiên mới) và người dùng chỉ nói ngắn gọn kiểu *"tiếp tục dự án"* hoặc *"vào MXX nghiền ngẫm"*: đọc ngay [`docs/PROJECT_CURRENT.md`](docs/PROJECT_CURRENT.md) và [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) trên `main` để xác định đúng nhánh phát triển của Milestone hiện hành (hoặc `MXX` được chỉ định), sau đó `git fetch` và chuyển sang đúng nhánh đó trước khi đọc Bước 2.
    - Đọc [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) để nắm ý tưởng cốt lõi của **Xe tăng cướp bóng**, kết quả đầu ra cuối cùng, kiến trúc 3 phân hệ và bảng tiến độ toàn cục `M0 → Mn` theo thang bằng chứng `L0..L4`.
    - Đọc [`docs/SYSTEM_CONTRACTS.md`](docs/SYSTEM_CONTRACTS.md) để biết các hợp đồng an toàn, timing/DMA/CubeMX, giao thức truyền thông và rào chắn cấm phá vỡ của các Milestone trước.
    - Khi đầu việc đụng tới chân GPIO, ngoại vi, cảm biến hoặc đấu dây: đối chiếu [`docs/HARDWARE_CURRENT.md`](docs/HARDWARE_CURRENT.md).
 
-2. **Bước 2 — Đào sâu vào đúng Milestone được giao (`docs/milestones/mXX/`):**
-   - Đọc [`docs/milestones/mXX/README.md`](docs/milestones/m11/README.md): nắm **đề bài, kết quả đầu ra mong muốn**, tiêu chí nghiệm thu của từng chặng `S01..S0k` và **Hiện trạng Bàn Test & Mạch thật (`Bench & Flash Reality`)**.
+2. **Bước 2 — Đào sâu vào đúng Milestone được giao (`docs/milestones/mXX/` tại `HEAD` thật của nhánh đó):**
+   - Đọc `docs/milestones/mXX/README.md`: nắm **đề bài, kết quả đầu ra mong muốn**, tiêu chí nghiệm thu của từng chặng `S01..S0k` và **Hiện trạng Bàn Test & Mạch thật (`Bench & Flash Reality`)**.
    - Đọc toàn bộ `docs/milestones/mXX/DEV_LOG.md`: nắm hộp **Đúc kết lũy kế & Các đường cụt cấm lặp lại**, cùng toàn bộ chuỗi tiến hóa nhân quả `R01 → R02 → ... → Rn` (mỗi phiên bản đã sửa gì, người vận hành xác nhận **Được gì / Không được gì**, bài học rút ra).
-   - Mở thêm các file trong `docs/milestones/mXX/reports/` khi cần tra số liệu đo đạc, CSV hoặc phân tích sâu của chặng đó.
+   - Mở thêm các file trong `docs/milestones/mXX/reports/` (hoặc `CONTEXT_HANDOFF.md` / `docs/PROJECT_MILESTONES.md` nếu tra mốc cũ `M6–M10` chưa có `DEV_LOG.md`) khi cần tra số liệu đo đạc, CSV hoặc phân tích sâu.
    - **Vai trò kỹ sư đồng hành:** Từ đề bài của `mXX` + lịch sử thử–sai trong `DEV_LOG.md`, chủ động phân tích nguyên nhân gốc và đề xuất hướng giải quyết/cải tiến tốt hơn để đạt mục tiêu mà không lặp lại hướng đã thất bại.
 
 ---

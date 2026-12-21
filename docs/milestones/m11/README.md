@@ -14,7 +14,7 @@ Xây dựng hệ thống màn hình giám sát cảm ứng tiếng Việt trên 
    - Dùng chung ổn định bus `I2C0` giữa cảm ứng `FT6336G` và codec âm thanh `ES8311` + loa ngoài `GPIO1` active-low.
    - Cơ chế bán song công chủ động (`Talk → Listening → Stop → AI speaking`, thu tối đa 12s, có `Cancel`), âm lượng loa rõ ràng (lưu NVS, chỉnh nóng được).
    - Cung cấp dữ liệu xe thời gian thực cho AI qua công cụ MCP chỉ-đọc `self.vehicle.read_telemetry` (kèm cờ `fresh`, `age_ms`, `null` cho trường không hợp lệ; chặn dữ liệu `USB TEST`), **tuyệt đối không có quyền điều khiển động cơ hoặc reboot từ xa**.
-4. **Mở rộng & Hoàn thiện (`S05–S07`):** Web Dashboard chỉ-đọc tùy chọn (`S05`), đo kiểm tải RAM/PSRAM/FPS/jitter & chạy bền (`S06`), đóng gói bản phát hành `V2.0` kèm hướng dẫn phục hồi (`S07`).
+4. **Hiển thị đầy đủ thông số xe offline trên màn hình (`S05` — Ưu tiên hàng đầu sau `S04`), tối ưu (`S06`) & phát hành (`S07`):** Vì thực địa test xe thường không có Wi-Fi (AI chỉ dùng tiện trước/sau khi test tại nơi có mạng), ưu tiên cao nhất là đưa toàn bộ trạng thái thực mà STM32 đã có (`STOP`, 4 công tắc `NC`, `control_mode`, `M9 HOLD`, `steer_safety_trip`, góc/RAW `AS5600` kể cả khi không có target, sức khỏe nam châm `AS5600`, `PS2`, `VC-02`, `Ethernet M10`) lên các màn hình HMI offline qua khung mở rộng tương thích ngược `H2` (giữ nguyên `H1`). Web Dashboard chỉ-đọc & AI hiệu chỉnh HMI là mục tùy chọn sau.
 
 ---
 
@@ -23,7 +23,7 @@ Xây dựng hệ thống màn hình giám sát cảm ứng tiếng Việt trên 
 | Hạng mục | Giá trị thực tế hiện tại |
 |---|---|
 | **Nhánh làm việc** | `feature/m11-esp32-hmi-ai` |
-| **STM32F767ZI đang nạp (`COM4`)** | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` *(M11 H1 sender 10 Hz `USART2 IT` — giữ đóng băng suốt S04)* |
+| **STM32F767ZI đang nạp (`COM4`)** | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` *(M11 H1 sender 10 Hz `USART2 IT` — mở rộng khung `H2` ở `S05` vẫn giữ nguyên `H1`)* |
 | **ESP32-S3 đang nạp (`COM3`)** | `a3907b00b06149b1bf4935f99eb211efece99b8f` *(`M11-R07` — **ĐÓNG `M11-S04` ĐẠT `L2`**: hội thoại ổn định, loa `vol=80`, đọc đủ 4 nhóm H1 ngắn gọn, qua đủ 4/4 bài chặn `USB TEST` & hồi quy `S04.5`)* |
 | **Mốc lùi an toàn (Rollback)** | Baseline HMI V1.5.1 `33962c1717effb9c1c2f6ef9dc38c53084046bcc` + mốc `V1.7` đóng `S04` `a3907b00b06149b1bf4935f99eb211efece99b8f` + file backup flash 16 MiB local |
 | **Phần cứng đang cắm trên bàn** | Bo ESP32-S3 `ES3C28P` (`COM3`) + loa cắm giắc HORN; bo NUCLEO-F767ZI (`COM4`), đã nối 3 dây UART `PD5/PD6/GND`. **Chưa gắn motor, encoder bánh và AS5600.** |
@@ -39,8 +39,9 @@ Xây dựng hệ thống màn hình giám sát cảm ứng tiếng Việt trên 
 | **M11-S04.1–S04.3** | `V1.7` | Audit bo `ES3C28P`, tích hợp `esp_xiaozhi` + `ES8311` + `Opus`, hội thoại tiếng Việt | **`L2` ĐẠT** | Hoàn thành trên `M11-R06` (`b0fe91b0d0e3`): loa `vol=80` to rõ, 4/4 phiên bootstrap/MCP thành công, `drop=0` (346/346 gói), `stackMin≥15.1 KB`, không lỗi I2C0. |
 | **M11-S04.4** | `V1.7` | Đọc dữ liệu H1 thật từ STM32 qua MCP `self.vehicle.read_telemetry` & cách ly `USB TEST` | **`L2` ĐẠT** | Hoàn thành trên `M11-R07` (`a3907b00b061`): AI đọc đủ 4 nhóm H1 từ STM32 ngắn gọn đúng trọng tâm và chặn `Talk` khi chuyển `USB TEST`. |
 | **M11-S04.5** | `V1.7` | Hồi quy cảm ứng LCD, ngắt/bật Wi-Fi, mất UART khi đang thoại, theo dõi Heap/PSRAM | **`L2` ĐẠT** | Người vận hành xác nhận qua đủ bài hồi quy cảm ứng, tắt/bật Wi-Fi offline-first, ngắt/nối lại UART tự phục hồi trên `a3907b00b061` (đo tải dài hạn chuyển sang `S06`). |
-| **M11-S05** | `V1.8` | Web Dashboard chỉ-đọc qua Wi-Fi (`HTTP` cục bộ trên ESP32) | **KẾ TIẾP** | Thiết kế & triển khai trang web giám sát chỉ-đọc dùng chung snapshot H1, không chặn vòng LCD/UART/AI và không có lệnh điều khiển động cơ. |
-| **M11-S06..S07** | `V1.9–V2.0` | Tối ưu & chạy bền soak test (`S06`), phát hành cuối (`S07`) | **PLANNED** | Triển khai sau khi đóng `S05`. |
+| **M11-S05** | `V1.8` | **Hiển thị đầy đủ thông số xe offline trên màn hình HMI (`H2` mở rộng tương thích `H1`)** | **KẾ TIẾP** *(Ưu tiên #1)* | Người vận hành chốt ưu tiên hiển thị đầy đủ trạng thái xe offline (vì thực địa không có Wi-Fi): đưa `STOP`, 4 công tắc `NC`, `control_mode` (`IDLE/PS2/VOICE/STOP`), `M9 HOLD`, `steer_safety_trip` + mã lỗi, góc/RAW `AS5600` (cả khi không có target) + sức khỏe nam châm, `PS2`, `VC-02`, `Ethernet M10` từ STM32 sang các trang HMI hiện còn `--`/`Chưa tích hợp` (và tự động cấp thêm cho MCP AI khi có Wi-Fi). |
+| **M11-S06..S07** | `V1.9–V2.0` | Tối ưu & chạy bền soak test (`S06`), phát hành cuối (`S07`) | **PLANNED** | Đo tải RAM/PSRAM/UART/FPS/jitter khi chạy bền offline & AI, rồi đóng gói phát hành `V2.0`. |
+| **M11-OPT** | *(Tùy chọn)* | Web Dashboard chỉ-đọc qua Wi-Fi & AI hiệu chỉnh chức năng HMI | **OPTIONAL** | Làm sau khi xong hiển thị offline `S05` (hoặc hoãn nếu thực địa không cần Wi-Fi). |
 
 ---
 
