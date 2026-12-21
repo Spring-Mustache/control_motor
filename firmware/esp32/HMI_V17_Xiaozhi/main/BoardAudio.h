@@ -17,7 +17,8 @@ public:
   BoardAudio()=default;
   BoardAudio(const BoardAudio&)=delete;
   ~BoardAudio();
-  bool open();
+  bool open(int outVol=80);
+  bool setVolume(int outVol);
   bool read(void* pcm, int bytes);
   bool write(void* pcm, int bytes);
   void speaker(bool enable);

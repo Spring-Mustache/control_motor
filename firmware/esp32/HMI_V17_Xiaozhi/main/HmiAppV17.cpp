@@ -27,10 +27,11 @@ tele::Receiver uartRx,usbRx;
 uint32_t lastDraw=0,wifiSince=0; bool wifiWas=false,wifiEver=false,wifiEnabled=false;
 char uptimeText[48]="00:00:00";
 Preferences prefs; bool prefsReady=false,saveOk=true;
-String ssid,pass; uint8_t brightness=100;
+String ssid,pass; uint8_t brightness=100, speakerVol=80;
 constexpr uint16_t RED=rgb(248,113,113), AMBER=rgb(251,191,36);
 uint16_t statusColor(const hmi::Module& m){if(!strcmp(m.status,"Mất kết nối")||!strcmp(m.status,"Lỗi thiết bị"))return RED;if(!strcmp(m.status,"Không hợp lệ")||!strcmp(m.status,"Thiếu dữ liệu")||!strcmp(m.status,"Cảnh báo")||!strcmp(m.status,"Dữ liệu thử"))return AMBER;return m.good?GREEN:MUTED;}
 void applyBrightness(){analogWrite(TFT_BL,(brightness*255)/100);}
+void setSpeakerVol(int vol,bool persist=true){if(vol<0)vol=0;if(vol>100)vol=100;speakerVol=uint8_t(vol);voice::setVolume(speakerVol);if(prefsReady&&persist)saveOk=(prefs.putUChar("vol",speakerVol)==1)&&saveOk;}
 void setWifi(bool enabled,bool persist=true){wifiEnabled=enabled;wifiWas=false;wifiEver=false;WiFi.persistent(false);if(!enabled||ssid.length()==0){WiFi.disconnect(true,false);WiFi.mode(WIFI_OFF);}else{WiFi.mode(WIFI_STA);WiFi.setAutoReconnect(true);WiFi.begin(ssid.c_str(),pass.c_str());}if(prefsReady&&persist)saveOk=(prefs.putBool("wifi",enabled)==1)&&saveOk;}
 const char* modeName(){return mode==UsbTest?"USB TEST":"LIVE";}
 const fontui::Font& font(uint8_t size){return size==2?fontui::large:size==3?fontui::medium:fontui::small;}
@@ -58,14 +59,54 @@ void detailView(){txt(8,40,"<",MUTED,3);fit(37,40,220,nav.detail->name,FG,3);pan
 void aiView(){title("AI - Xiaozhi");ui.fillCircle(55,111,36,EDGE);ui.fillRoundRect(31,89,48,42,12,BLUE);ui.fillRoundRect(41,101,6,11,3,BG);ui.fillRoundRect(63,101,6,11,3,BG);ui.drawLine(47,120,55,124,BG);ui.drawLine(55,124,63,120,BG);if(nav.reading){fields(true);centered(8,151,96,nav.detail?(nav.detail->good?nav.detail->value:nav.detail->status):hmi::tabs[nav.page].name,BLUE);}else{txt(115,72,"Xin chào, Cộng sự!");txt(115,94,"Chọn Đọc để xem");txt(115,111,"thông số đang mở.");txt(115,141,"Talk: Xiaozhi",MUTED);}button({8,180,96,24},"Đọc");button({111,180,112,24},voice::button(),ACCENT);char status[48];voice::status(status,sizeof(status));if(nav.reading)fit(8,165,96,status,MUTED);else fit(111,165,201,status,MUTED);}
 void render(){updateData();ui.fillScreen(BG);top();if(nav.ai)aiView();else if(nav.detail)detailView();else{title(hmi::tabs[nav.page].name);if(nav.page==1)driveView();else for(int i=0;i<hmi::tabs[nav.page].count;i++)tile(nav.page==7?hmi::settingsRect(i):hmi::tileRect(i),hmi::tabs[nav.page].modules[i]);pagination();}panel({256,40,56,19},mode!=Live?rgb(100,65,10):PANEL);centered(256,42,56,modeName(),mode!=Live?rgb(255,220,130):BLUE);bottom();tft.drawRGBBitmap(0,0,ui.getBuffer(),320,240);lastDraw=millis();}
 #if ARDUINO_USB_CDC_ON_BOOT
-void usbCommand(char* s){if(!strcmp(s,"LIVE")){setMode(Live);return;}if(!strcmp(s,"USB")){setMode(UsbTest);return;}if(!strncmp(s,"H1,",3)){if(mode==UsbTest)usbRx.accept(s,millis());return;}if(!strcmp(s,"WIFI OFF")){setWifi(false);return;}if(!strcmp(s,"WIFI ON")){setWifi(true);return;}if(!strcmp(s,"WIFI FORGET")){setWifi(false);ssid="";pass="";if(prefsReady){prefs.remove("network");saveOk=!prefs.isKey("network")&&prefs.getBool("wifi",true)==false;}return;}if(!strncmp(s,"WIFI ",5)){char* secret=strchr(s+5,'|');if(!secret)return;*secret++=0;size_t n=strlen(s+5),k=strlen(secret);if(!n||n>32||k>64)return;ssid=s+5;pass=secret;if(prefsReady){String network=ssid+"|"+pass;saveOk=prefs.putString("network",network)==network.length()&&prefs.getString("network","")==network;}setWifi(true);return;}}
-void pollUsb(){static char buf[256];static size_t n=0;static bool over=false;for(int i=0;i<512&&Serial.available();i++){char c=Serial.read();if(c=='\r')continue;if(c=='\n'){if(!over&&n){buf[n]=0;usbCommand(buf);}memset(buf,0,sizeof(buf));n=0;over=false;}else if(!over){if(n<sizeof(buf)-1)buf[n++]=c;else over=true;}}}
+bool usbCommand(char* s){
+  if(!strcmp(s,"LIVE")){setMode(Live);return true;}
+  if(!strcmp(s,"USB")){setMode(UsbTest);return true;}
+  if(!strncmp(s,"H1,",3)){if(mode==UsbTest)usbRx.accept(s,millis());return false;}
+  if(!strcmp(s,"WIFI OFF")){setWifi(false);return true;}
+  if(!strcmp(s,"WIFI ON")){setWifi(true);return true;}
+  if(!strcmp(s,"WIFI FORGET")){setWifi(false);ssid="";pass="";if(prefsReady){prefs.remove("network");saveOk=!prefs.isKey("network")&&prefs.getBool("wifi",true)==false;}return true;}
+  if(!strncmp(s,"WIFI ",5)){char* secret=strchr(s+5,'|');if(!secret)return false;*secret++=0;size_t n=strlen(s+5),k=strlen(secret);if(!n||n>32||k>64)return false;ssid=s+5;pass=secret;if(prefsReady){String network=ssid+"|"+pass;saveOk=prefs.putString("network",network)==network.length()&&prefs.getString("network","")==network;}setWifi(true);return true;}
+  if(!strcmp(s,"DIAG")){
+    bool connected=wifiEnabled&&WiFi.status()==WL_CONNECTED;
+    String ip=connected?WiFi.localIP().toString():String("--");
+    char st[48];voice::status(st,sizeof(st));
+    Serial.printf("DIAG mode=%s ai=%d wifi_cfg=%d wifi_en=%d wifi_ok=%d rssi=%ld ip=%s vol=%u uart_fresh=%d uart_ok=%lu uart_bad=%lu ai_btn=%s ai_msg=\"%s\" heap=%lu psram=%lu\n",
+      modeName(),nav.ai?1:0,ssid.length()?1:0,wifiEnabled?1:0,connected?1:0,connected?(long)WiFi.RSSI():0L,ip.c_str(),
+      unsigned(speakerVol),uartRx.fresh(millis())?1:0,(unsigned long)uartRx.ok,(unsigned long)uartRx.bad,voice::button(),st,(unsigned long)ESP.getFreeHeap(),(unsigned long)ESP.getFreePsram());
+    return false;
+  }
+  if(!strncmp(s,"VOL ",4)){
+    char* end=nullptr;long v=strtol(s+4,&end,10);
+    if(end==s+4||*end!=0||v<0||v>100){Serial.println("VOL err (0..100)");return false;}
+    setSpeakerVol(int(v),true);Serial.printf("VOL=%u\n",unsigned(speakerVol));return false;
+  }
+  if(!strcmp(s,"AI")){nav.ai=true;nav.reading=false;return true;}
+  if(!strcmp(s,"HOME")){nav.ai=false;nav.detail=nullptr;nav.page=0;return true;}
+  if(!strcmp(s,"TALK")){
+    bool connected=wifiEnabled&&WiFi.status()==WL_CONNECTED;
+    if(mode!=Live||!connected){Serial.println("TALK blocked (needs LIVE + Wi-Fi Online)");return false;}
+    nav.ai=true;nav.reading=false;
+    voice::poll(true,true,{uartRx.frame,uartRx.last,uartRx.seen,true});
+    if(voice::isBusy()){Serial.println("TALK busy");return true;}
+    voice::tap();Serial.println("TALK ok");return true;
+  }
+  if(!strcmp(s,"STOP")){
+    if(voice::isListening()){voice::stopRecording();Serial.println("STOP ok");}
+    else Serial.println("STOP idle");
+    return true;
+  }
+  if(!strcmp(s,"CANCEL")){voice::cancelSession();Serial.println("CANCEL ok");return true;}
+  return false;
+}
+bool pollUsb(){static char buf[256];static size_t n=0;static bool over=false;bool dirty=false;for(int i=0;i<512&&Serial.available();i++){char c=Serial.read();if(c=='\r')continue;if(c=='\n'){if(!over&&n){buf[n]=0;if(usbCommand(buf))dirty=true;}memset(buf,0,sizeof(buf));n=0;over=false;}else if(!over){if(n<sizeof(buf)-1)buf[n++]=c;else over=true;}}return dirty;}
 #endif
 // FT6336G register 0x02: touch count followed by first point XH XL YH YL.
 enum class TouchResult{Up,Down,Error};
 TouchResult sample(hmi::Point& point){Wire.beginTransmission(TP_ADDR);Wire.write(uint8_t(0x02));if(Wire.endTransmission(false)!=0)return TouchResult::Error;if(Wire.requestFrom(TP_ADDR,uint8_t(5))!=5){while(Wire.available())Wire.read();return TouchResult::Error;}uint8_t n=Wire.read()&0x0f,xh=Wire.read(),xl=Wire.read(),yh=Wire.read(),yl=Wire.read();if(n==0)return TouchResult::Up;if(n!=1)return TouchResult::Error;int x=((xh&0xf)<<8)|xl,y=((yh&0xf)<<8)|yl;if(x>=240||y>=320)return TouchResult::Error;point=hmi::landscape(x,y,REVERSE_TOUCH);return TouchResult::Down;}
 void hmiSetup(){
-prefsReady=prefs.begin("hmi15",false);if(prefsReady){brightness=prefs.getUChar("bright",100);if(brightness<25||brightness>100||brightness%25)brightness=100;String network=prefs.getString("network","");int sep=network.indexOf('|');if(sep>0){ssid=network.substring(0,sep);pass=network.substring(sep+1);}wifiEnabled=prefs.getBool("wifi",false);}
+prefsReady=prefs.begin("hmi15",false);if(prefsReady){brightness=prefs.getUChar("bright",100);if(brightness<25||brightness>100||brightness%25)brightness=100;uint8_t v=prefs.getUChar("vol",80);speakerVol=v<=100?v:80;String network=prefs.getString("network","");int sep=network.indexOf('|');if(sep>0){ssid=network.substring(0,sep);pass=network.substring(sep+1);}wifiEnabled=prefs.getBool("wifi",false);}
+voice::setVolume(speakerVol);
 #if ARDUINO_USB_CDC_ON_BOOT
 Serial.begin(115200);
 #endif
@@ -73,7 +114,8 @@ Serial0.setRxBufferSize(4096);Serial0.begin(115200,SERIAL_8N1,44,43);
 pinMode(AMP_EN,OUTPUT);digitalWrite(AMP_EN,HIGH); // active-low amplifier, keep muted
 pinMode(TFT_BL,OUTPUT);digitalWrite(TFT_BL,LOW);SPI.begin(TFT_SCK,TFT_MISO,TFT_MOSI,TFT_CS);tft.begin(27000000);tft.setRotation(1);tft.invertDisplay(INVERT_LCD);ui.setTextWrap(false);if(!ui.getBuffer()){tft.fillScreen(0);tft.setCursor(0,0);tft.setTextColor(0xffff);tft.print("Canvas allocation failed");digitalWrite(TFT_BL,HIGH);return;}pinMode(TP_RST,OUTPUT);digitalWrite(TP_RST,LOW);delay(10);digitalWrite(TP_RST,HIGH);delay(150);pinMode(TP_INT,INPUT);Wire.begin(TP_SDA,TP_SCL,100000);Wire.setTimeOut(20);render();applyBrightness();setWifi(wifiEnabled,false);}
 void hmiLoop(){if(!ui.getBuffer()){delay(100);return;}uint32_t now=millis();for(int i=0;i<2048&&Serial0.available();i++)uartRx.feed(char(Serial0.read()),now);
+bool dirty=false;
 #if ARDUINO_USB_CDC_ON_BOOT
-pollUsb();
+if(pollUsb())dirty=true;
 #endif
-static bool down=false;static hmi::Point start{},last{};static uint32_t lastValid=0;hmi::Point p{};auto result=sample(p);now=millis();bool dirty=false;if(result==TouchResult::Down){lastValid=now;if(!down){down=true;start=p;}last=p;}else if(result==TouchResult::Up&&down){down=false;if(uint32_t(now-lastValid)<200){int dx=last.x-start.x,dy=last.y-start.y;if(start.x>=256&&start.y>=40&&start.y<59&&last.x>=256&&last.y>=40&&last.y<59&&abs(dx)<15&&abs(dy)<15){nav.go(7);dirty=true;}else if(abs(dx)<15&&abs(dy)<15&&nav.ai&&hmi::Rect{111,180,112,24}.has(start.x,start.y)&&hmi::Rect{111,180,112,24}.has(last.x,last.y)){voice::poll(nav.ai,wifiEnabled&&WiFi.status()==WL_CONNECTED,{uartRx.frame,uartRx.last,uartRx.seen,mode==Live});voice::tap();dirty=true;}else if(abs(dx)<15&&abs(dy)<15&&settingTap(last.x,last.y))dirty=true;else dirty=nav.gesture(start.x,start.y,last.x,last.y);}}else if(result==TouchResult::Error){down=false;}voice::poll(nav.ai,wifiEnabled&&WiFi.status()==WL_CONNECTED,{uartRx.frame,uartRx.last,uartRx.seen,mode==Live});if(dirty||uint32_t(now-lastDraw)>=200)render();delay(10);}
+static bool down=false;static hmi::Point start{},last{};static uint32_t lastValid=0;hmi::Point p{};auto result=sample(p);now=millis();if(result==TouchResult::Down){lastValid=now;if(!down){down=true;start=p;}last=p;}else if(result==TouchResult::Up&&down){down=false;if(uint32_t(now-lastValid)<200){int dx=last.x-start.x,dy=last.y-start.y;if(start.x>=256&&start.y>=40&&start.y<59&&last.x>=256&&last.y>=40&&last.y<59&&abs(dx)<15&&abs(dy)<15){nav.go(7);dirty=true;}else if(abs(dx)<15&&abs(dy)<15&&nav.ai&&hmi::Rect{111,180,112,24}.has(start.x,start.y)&&hmi::Rect{111,180,112,24}.has(last.x,last.y)){voice::poll(nav.ai,wifiEnabled&&WiFi.status()==WL_CONNECTED,{uartRx.frame,uartRx.last,uartRx.seen,mode==Live});voice::tap();dirty=true;}else if(abs(dx)<15&&abs(dy)<15&&settingTap(last.x,last.y))dirty=true;else dirty=nav.gesture(start.x,start.y,last.x,last.y);}}else if(result==TouchResult::Error){down=false;}voice::poll(nav.ai,wifiEnabled&&WiFi.status()==WL_CONNECTED,{uartRx.frame,uartRx.last,uartRx.seen,mode==Live});if(dirty||uint32_t(now-lastDraw)>=200)render();delay(10);}

@@ -3,8 +3,11 @@
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-namespace { constexpr gpio_num_t Amp=GPIO_NUM_1; }
-bool BoardAudio::open(){
+namespace {
+constexpr gpio_num_t Amp=GPIO_NUM_1;
+int clampVol(int v){return v<0?0:(v>100?100:v);}
+}
+bool BoardAudio::open(int outVol){
   // HMI initializes GPIO1 as muted and Wire on GPIO15/16 before starting AI.
   gpio_set_level(Amp,1);
   i2c_master_bus_handle_t bus=nullptr;
@@ -36,8 +39,9 @@ bool BoardAudio::open(){
   esp_codec_dev_sample_info_t fs{}; fs.sample_rate=16000; fs.bits_per_sample=16; fs.channel=1;
   if(esp_codec_dev_open(dev_,&fs)!=0) return false;
   opened_=true;
-  return esp_codec_dev_set_in_gain(dev_,30.0f)==0 && esp_codec_dev_set_out_vol(dev_,35)==0;
+  return esp_codec_dev_set_in_gain(dev_,30.0f)==0 && esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;
 }
+bool BoardAudio::setVolume(int outVol){return opened_&&esp_codec_dev_set_out_vol(dev_,clampVol(outVol))==0;}
 void BoardAudio::speaker(bool enable){gpio_set_level(Amp,enable&&opened_?0:1);}
 bool BoardAudio::read(void* p,int n){return opened_&&esp_codec_dev_read(dev_,p,n)==0;}
 bool BoardAudio::write(void* p,int n){return opened_&&esp_codec_dev_write(dev_,p,n)==0;}
