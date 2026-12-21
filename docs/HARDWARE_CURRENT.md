@@ -146,3 +146,8 @@ Dự phòng header AUX: 5V (chỉ nếu đúng nguồn board), GND, TX PD5, RX P
 - [TI INA3221](https://www.ti.com/product/INA3221).
 - [LCDWIKI ES3C28P](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display), [schematic](https://www.lcdwiki.com/res/ES3C28P/2.8inch_ESP32-S3_Display_Schematic.pdf).
 - Nguồn USER: trao đổi về kết nối GPIO, ảnh sản phẩm HMI, ảnh SOPAS/tem LiDAR và kết quả ping được báo trong phiên làm việc tháng 12/2026. Không nâng kết quả này thành nghiệm thu phần cứng toàn xe.
+
+### Cập nhật M11 21/12/2026 — USART2 H1 & Audio ES8311 (`L2` Bench)
+
+- **STM32 `USART2` (`PD5` TX, `PD6` RX, AF7, 115200 8N1, NVIC 15/0, không DMA):** Đã tích hợp vào `control_motor.ioc` và `Services/Src/m11_hmi_tx.c` tại `51645de4` / `36aa4ce1` (vẫn bảo toàn `I2C1/I2C2 Timing = 0xB0420F13`). Bench `L2` giữa hai bo xác nhận HMI LIVE nhận khung H1, ngắt kết nối khi Suspend và tự phục hồi khi Resume.
+- **ESP32-S3 `ES3C28P` Audio & Shared `I2C0`:** Cấu hình `I2C_NUM_0` dùng chung (`SDA=16`, `SCL=15`: `Wire` sở hữu cho cảm ứng `FT6336G 0x38`, `BoardAudio` mượn handle cho `ES8311 0x18`), `I2S0` (`MCLK=4`, `BCLK=5`, `WS=7`, `DOUT=8`, `DIN=6`) và `AMP_EN=GPIO1` active-low đã chạy hội thoại Xiaozhi tiếng Việt đầu-cuối trên mạch thật tại `337ad8d6` (`L2`, Wi-Fi 2.4 GHz Online); âm lượng mặc định ES8311 nâng từ `35` lên `80` (NVS `vol`) ở bản cập nhật kế tiếp.
