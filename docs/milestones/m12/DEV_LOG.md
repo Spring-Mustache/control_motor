@@ -12,7 +12,7 @@
 
 ---
 
-## [M12-R01] Commit `HEAD` — Khởi tạo hồ sơ M12 và lưu nguyên bản IOC F103 đã audit
+## [M12-R01] Commit `17cfabf064cb0358cd69fb565efa0848e6d005e1` — Khởi tạo hồ sơ M12 và lưu nguyên bản IOC F103 đã audit
 
 - **Cải tiến từ:** nền hệ thống M11 `f9cde4985d0a7eec10eed8f5225eca9c75605f57` và project CubeMX do người vận hành gửi ngày 28/12/2026 (chưa có Git SHA F103).
 - **Vì sao phải cải tiến:** cần node phụ để đọc 20 GPIO từ 2 Koyo và CAN đến MCU chính, nhưng không thay đổi nền điều khiển đã nghiệm thu.
