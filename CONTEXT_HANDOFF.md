@@ -1,3 +1,5 @@
+**29/12/2026 — M12-S00 OPEN / L0 một phần:** Khởi tạo M12 song song M11. Nhánh `feature/m12-distributed-steering` HEAD `601b24eabfc6fbf74218008064db13d95c67ffe4`, R01 `17cfabf064cb0358cd69fb565efa0848e6d005e1`. IOC F103 gốc audit từ ZIP, 2 Koyo + CAN 1 Mbps; PB1/PB6 EXTI và EWARM cần sửa, chưa build/flash/bench; F767/ESP32, AS5600, H1 và các mốc M11 giữ nguyên. Hồ sơ [M12](https://github.com/Spring-Mustache/control_motor/tree/feature/m12-distributed-steering/docs/milestones/m12), pin map toàn cục `docs/HARDWARE_CURRENT.md` trên main. 
+
 # CONTEXT HANDOFF
 
 **Cập nhật bố cục ngày 12/12/2026.** Đọc [trạng thái](docs/PROJECT_CURRENT.md), [phần cứng chung](docs/HARDWARE_CURRENT.md) và [mục lục milestone](docs/PROJECT_MILESTONES.md) trước khi dùng lịch sử bên dưới. Hồ sơ [M9 Profile 4](docs/milestones/m09/README.md) dẫn từ quyết định và lỗi cũ đến commit và kết quả. Trình tự đọc ở [lời nhắn tiếp quản](docs/CHAT_B_START_PROMPT.md).

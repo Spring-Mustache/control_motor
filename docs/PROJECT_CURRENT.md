@@ -2,22 +2,26 @@
 
 ## 1. Trạng thái hiện hành
 
-Cập nhật **21/12/2026**. Dự án áp dụng **kiến trúc hồ sơ 2 tầng (`M0 → Mn`)**: đọc [`AGENTS.md`](../AGENTS.md), [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md), [`SYSTEM_CONTRACTS.md`](SYSTEM_CONTRACTS.md), [`HARDWARE_CURRENT.md`](HARDWARE_CURRENT.md) trước, rồi chuyển sang đúng nhánh của Milestone được giao để đọc `docs/milestones/mXX/README.md` và `DEV_LOG.md`.
+Cập nhật **29/12/2026**. Dự án áp dụng **kiến trúc hồ sơ 2 tầng (`M0 → Mn`)**: đọc [`AGENTS.md`](../AGENTS.md), [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md), [`SYSTEM_CONTRACTS.md`](SYSTEM_CONTRACTS.md), [`HARDWARE_CURRENT.md`](HARDWARE_CURRENT.md) trước, rồi chuyển sang đúng nhánh của Milestone được giao để đọc `docs/milestones/mXX/README.md` và `DEV_LOG.md`.
 
 | Trường | Giá trị |
 |---|---|
-| Milestone hiện hành | M11 — Smart HMI & AI Integration |
-| Nhánh phát triển được chỉ định | `feature/m11-esp32-hmi-ai` |
-| HEAD nhánh M11 đã xác minh | `f9cde4985d0a7eec10eed8f5225eca9c75605f57` |
-| Mốc source firmware M11 V1.7 | `a3907b00b06149b1bf4935f99eb211efece99b8f` |
-| STM32F767ZI trên bàn (`COM4`) | `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb` (`USART2 IT 10 Hz` gửi khung `H1`) |
-| Hồ sơ bàn giao | `docs/milestones/m11/README.md` |
+| Milestone hiện hành | M12 — Distributed Steering Feedback System |
+| Nhánh phát triển được chỉ định | `feature/m12-distributed-steering` |
+| HEAD nhánh M12 đã xác minh | `601b24eabfc6fbf74218008064db13d95c67ffe4` |
+| Mốc source firmware M12-R01 (IOC baseline, chưa build) | `17cfabf064cb0358cd69fb565efa0848e6d005e1` |
+| STM32F767ZI trên bàn (`COM4`) | Hồ sơ M11 ghi `36aa4ce1d1df8d47829fa5ca828ae96ab0086cdb`, chưa tái xác minh |
+| ESP32-S3 trên bàn (`COM3`) | Hồ sơ M11 ghi `a3907b00b06149b1bf4935f99eb211efece99b8f`, chưa tái xác minh |
+| STM32F103 trên bàn | UNKNOWN — chưa xác nhận flash hoặc DIAG |
+| Hồ sơ bàn giao | `docs/milestones/m12/README.md` |
 
-[Nội quy Trợ lý](../AGENTS.md) · [Hướng dẫn tiếp quản](HUONG_DAN_TIEP_QUAN_DU_AN.txt) · [Toàn cảnh dự án](PROJECT_OVERVIEW.md) · [Hợp đồng hệ thống](SYSTEM_CONTRACTS.md) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Sổ tiến hóa M11 (`DEV_LOG`)](https://github.com/Spring-Mustache/control_motor/blob/f9cde4985d0a7eec10eed8f5225eca9c75605f57/docs/milestones/m11/DEV_LOG.md).
+[Nội quy Trợ lý](../AGENTS.md) · [Hướng dẫn tiếp quản](HUONG_DAN_TIEP_QUAN_DU_AN.txt) · [Toàn cảnh dự án](PROJECT_OVERVIEW.md) · [Hợp đồng hệ thống](SYSTEM_CONTRACTS.md) · [Phần cứng chung](HARDWARE_CURRENT.md) · [Nhánh M12](https://github.com/Spring-Mustache/control_motor/tree/feature/m12-distributed-steering) · [Sổ tiến hóa M12](https://github.com/Spring-Mustache/control_motor/blob/601b24eabfc6fbf74218008064db13d95c67ffe4/docs/milestones/m12/DEV_LOG.md) · [Nhánh M11](https://github.com/Spring-Mustache/control_motor/tree/feature/m11-esp32-hmi-ai) · [Sổ tiến hóa M11 (`DEV_LOG`)](https://github.com/Spring-Mustache/control_motor/blob/f9cde4985d0a7eec10eed8f5225eca9c75605f57/docs/milestones/m11/DEV_LOG.md).
 
 ## 2. Điểm dừng và bằng chứng
 
-**21/12/2026 — ĐIỂM TIẾP QUẢN HIỆN HÀNH (`M11-S00..S04` ĐẠT `L2` → CHUYỂN `M11-S05` HIỂN THỊ ĐẦY ĐỦ THÔNG SỐ OFFLINE):**
+**29/12/2026 — M12-S00 OPEN (R01):** M12 được khởi tạo song song M11, là điểm tiếp quản mặc định của công việc đang làm. F103 Blue Pill đọc hai Koyo qua GPIO, CAN remap PB8/PB9 1 Mbps; F767ZI PD0/PD1 mới quy hoạch. IOC gốc từ ZIP 28/12 lưu tại commit `17cfabf064cb0358cd69fb565efa0848e6d005e1`, SHA256 `ec6b8533b94e7e6c2a0af3f5988396133fc2bb90e0a79fd29450eab0b321ed56`. Audit phát hiện PB1/PB6 EXTI và EWARM cần chỉnh. L0 một phần, chưa build/flash/test góc/CAN; chưa thay AS5600. Tiếp theo sửa IOC project con trong control_motor, xác minh generated source và CI F103 riêng; không tự nạp hoặc điều khiển motor. [README M12](https://github.com/Spring-Mustache/control_motor/blob/601b24eabfc6fbf74218008064db13d95c67ffe4/docs/milestones/m12/README.md). M11 giữ nguyên nhánh `feature/m11-esp32-hmi-ai` tại `f9cde4985d0a7eec10eed8f5225eca9c75605f57`, đã đóng S00–S04 L2 và còn S05 OPEN. Các mốc cũ không bị nâng cấp bằng chứng.
+
+**21/12/2026 — ĐIỂM TIẾP QUẢN M11 (`M11-S00..S04` ĐẠT `L2` → CHUYỂN `M11-S05` HIỂN THỊ ĐẦY ĐỦ THÔNG SỐ OFFLINE):**
 - **Đã triển khai kiến trúc 2 tầng toàn repo (`M0 → Mn`):** `AGENTS.md`, `PROJECT_OVERVIEW.md`, `SYSTEM_CONTRACTS.md`, sổ nhân quả `docs/milestones/m11/DEV_LOG.md` (khóa CI bởi `verify_repo_architecture.py`), firmware ESP32 tự báo `DIAG fw=<sha>`, công cụ nạp 1-lệnh `tools/flash/flash_esp32_ci.ps1` + console tự reconnect `tools/capture/esp32_hmi_console.py` gói gọn 100% trong `control_motor`.
 - **Đã đóng trọn `M11-S04` (`V1.7`, gồm `S04.1 → S04.5`) ở cấp `L2` trên `a3907b00b06149b1bf4935f99eb211efece99b8f`:**
   - `M11-R06` (`b0fe91b0`): nâng âm lượng ES8311 lên `vol=80` (NVS), vá triệt để tràn stack lõi 0 Opus (stack `40 KB` + tách `WorkBuf`/`rxStaging`, thực đo `stackMin ≥ 15.1 KB`), thêm mutex `I2cLock.h` khóa bus `I2C_NUM_0` (`0` lỗi I2C), tắt Wi-Fi modem sleep (`pm type: 0`, 4/4 phiên `bootstrap` & TTS `drop=0`).

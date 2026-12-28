@@ -1,6 +1,6 @@
 # HARDWARE CURRENT — Hồ sơ kết nối phần cứng toàn dự án
 
-**Cập nhật 17/12/2026 — DRAFT / HARDWARE PLAN / DOCS ONLY.** Hồ sơ giữ nguyên quy hoạch ngày 11/12 và bổ sung bằng chứng HMI tại mục 6; quy hoạch UART chưa triển khai trên STM32. Đây là tài liệu phần cứng toàn cục, độc lập với milestone; bản quy hoạch chưa phải sơ đồ nguyên lý nghiệm thu hoặc CubeMX đã triển khai.
+**Cập nhật 29/12/2026 — SOURCE IOC / USER-REPORTED / HARDWARE PLAN / DOCS ONLY.** Xem mục 9 cho M12; các trạng thái lịch sử ở phần dưới giữ nguyên. Hồ sơ giữ nguyên quy hoạch ngày 11/12 và bổ sung bằng chứng HMI tại mục 6; quy hoạch UART tại thời điểm 17/12 chưa triển khai trên STM32; xem cập nhật 21/12 ở cuối mục 8. Đây là tài liệu phần cứng toàn cục, độc lập với milestone; bản quy hoạch chưa phải sơ đồ nguyên lý nghiệm thu hoặc CubeMX đã triển khai.
 
 - Repo: Spring-Mustache/control_motor. Nguồn chuẩn duy nhất của hồ sơ phần cứng hiện hành là `docs/HARDWARE_CURRENT.md` trên `main`; nhánh M10 chỉ là nơi đọc source baseline lúc lập hồ sơ.
 - Source baseline đã đọc: [`adb381c8`](https://github.com/Spring-Mustache/control_motor/commit/adb381c82bff2fd16c5eb751ed4a2d4cf3ad1f6d); [control_motor.ioc](https://github.com/Spring-Mustache/control_motor/blob/adb381c82bff2fd16c5eb751ed4a2d4cf3ad1f6d/control_motor.ioc), blob `7b986efbe6e68ff98fec408c092ca8b83c025de0`.
@@ -135,7 +135,7 @@ Dự phòng header AUX: 5V (chỉ nếu đúng nguồn board), GND, TX PD5, RX P
 - STM32: motor, encoder, AS5600, NC, PS2, VC-02, odometry, IMU, SYNC, đo pin; Ethernet tới laptop; telemetry tới HMI.
 - Laptop: LiDAR qua switch, RTK trực tiếp, SLAM/sensor fusion/điều hướng; không bật quyền điều khiển motor qua mạng trong M10 bring-up hiện tại.
 - ESP32-S3: LCD/Web/Wi-Fi, giám sát read-only trước.
-- Tải CPU/jitter, RAM, DMA, loss/timeout chưa đo; chưa cần MCU phụ để san tải điều khiển, ESP32 là HMI.
+- Tải CPU/jitter, RAM, DMA, loss/timeout chưa đo; chưa cần MCU phụ để san tải điều khiển motor; M12 bổ sung node F103 chuyên đọc Koyo, ESP32 vẫn là HMI.
 - Trước khóa PCB: đối chiếu connector/board thật, AF CubeMX, clock/DMA/NVIC, mạch level shifting SYNC, power/ground/EMI và đầu đo pin; chốt IMU; chốt network; cập nhật schematic và tài liệu sau khi có bằng chứng. Trước code/flash: theo gate M10 trong PROJECT_CURRENT và handoff; giữ M9 và dữ liệu local. Không dùng bản quy hoạch này để tự flash hoặc thử motor.
 
 ## 8. Nguồn tham chiếu
@@ -151,3 +151,36 @@ Dự phòng header AUX: 5V (chỉ nếu đúng nguồn board), GND, TX PD5, RX P
 
 - **STM32 `USART2` (`PD5` TX, `PD6` RX, AF7, 115200 8N1, NVIC 15/0, không DMA):** Đã tích hợp vào `control_motor.ioc` và `Services/Src/m11_hmi_tx.c` tại `51645de4` / `36aa4ce1` (vẫn bảo toàn `I2C1/I2C2 Timing = 0xB0420F13`). Bench `L2` giữa hai bo xác nhận HMI LIVE nhận khung H1, ngắt kết nối khi Suspend và tự phục hồi khi Resume.
 - **ESP32-S3 `ES3C28P` Audio & Shared `I2C0`:** Cấu hình `I2C_NUM_0` dùng chung (`SDA=16`, `SCL=15`: `Wire` sở hữu cho cảm ứng `FT6336G 0x38`, `BoardAudio` mượn handle cho `ES8311 0x18`), `I2S0` (`MCLK=4`, `BCLK=5`, `WS=7`, `DOUT=8`, `DIN=6`) và `AMP_EN=GPIO1` active-low đã chạy hội thoại Xiaozhi tiếng Việt đầu-cuối trên mạch thật tại `337ad8d6` (`L2`, Wi-Fi 2.4 GHz Online); âm lượng mặc định ES8311 nâng từ `35` lên `80` (NVS `vol`) ở bản cập nhật kế tiếp.
+
+
+## 9. Cập nhật 29/12/2026 — M12: STM32F103 Blue Pill + hai Koyo + CAN (SOURCE IOC / PROPOSED / USER-REPORTED)
+
+- SOURCE: [IOC gốc F103 tại M12-R01](https://github.com/Spring-Mustache/control_motor/blob/17cfabf064cb0358cd69fb565efa0848e6d005e1/firmware/stm32/koyo_encoder_f103/koyo_encoder_f103.ioc), CubeMX 6.15.0 FW_F1 1.8.7, Git blob ea7e8f0dbc8afd26cb997aa28058f4b457dc626f, audit generated main.c/MSP từ ZIP 28/12. [Hồ sơ M12](https://github.com/Spring-Mustache/control_motor/tree/feature/m12-distributed-steering/docs/milestones/m12). L0 một phần, chưa build hoặc bench. Không ghi đè cấu hình F767ZI và AS5600 đã có.
+- USER-REPORTED: lựa chọn STM32F103C8T6 Blue Pill, 2 Koyo TRD-NA720NWF5M, CAN liên MCU, 5 V nguồn ngoài cho Blue Pill; PA11/PA12 từng được báo chập đường USB, không dùng cho CAN. Chưa kiểm chứng đấu dây/cấp nguồn/flash, nguyên nhân lỗi USB, trạng thái encoder/cáp/transceiver.
+
+| Bit GPIO F103 | LEFT | RIGHT |
+|---|---|---|
+| G0 | PA0 | PB5 |
+| G1 | PA1 | PB6 (EXTI6 trong IOC gốc, cần Input) |
+| G2 | PA2 | PB7 |
+| G3 | PA3 | PA8 |
+| G4 | PA4 | PB15 |
+| G5 | PA5 | PB10 |
+| G6 | PA6 | PB11 |
+| G7 | PA7 | PB12 |
+| G8 | PB0 | PB13 |
+| G9 | PB1 (EXTI1 trong IOC gốc, cần Input) | PB14 |
+
+- 18 GPIO Input + 2 GPIO EXTI rising, toàn bộ No Pull trong source. Mục tiêu 20 GPIO Input No Pull, pull-up ngoài 2,2 kΩ về 3V3 mỗi tín hiệu chỉ sau khi xác nhận NPN open-collector và mức điện đúng datasheet. Kiểm chứng chính xác nguồn và màu dây, polarity, Gray code/offset, mốc góc cơ khí trước cấp nguồn. Độ phân giải danh nghĩa 720 vị trí/vòng (0,5°) chưa kiểm nghiệm độ chính xác. Nguồn Blue Pill 5V/GND theo board thật, tránh backfeed USB; không cấp 5 V vào 3V3 hay điện áp công nghiệp vào GPIO. Không chốt nguồn encoder chỉ từ trao đổi chưa đo.
+
+| Ngoại vi F103 | Chân / thông số SOURCE |
+|---|---|
+| CAN1 | PB8 RX (Input No Pull), PB9 TX (AF PP High), remap AFIO; APB1 36 MHz, 1 Mbps, Prescaler=2, BS1=15, BS2=2, SJW=1, sample 88,89%; Normal, ABOM và AutoRetransmission Enable |
+| CAN NVIC | TX 2/0, RX0 1/0, SCE 1/0, RX1 không bật |
+| USART1 debug | PA9 TX, PA10 RX, 115200 8N1 |
+| SWD | PA13/PA14, Serial Wire |
+| Clock | PD0/PD1 HSE 8 MHz theo cấu hình, PLL x9, SYSCLK/APB2 72 MHz, APB1 36 MHz |
+| USB | PA11/PA12 không sử dụng |
+
+- PROPOSED F767ZI: CAN1 PD0 RX (CN11-57), PD1 TX (CN11-55) theo mục 2; baseline IOC M11 f9cde498 chưa bật CAN, APB1 48 MHz; tính timing riêng, kiểm AF/board revision; cần CAN transceiver mỗi node, 120 Ω tại hai đầu bus, dây CANH/CANL xoắn và ground reference phù hợp thiết kế. Không nối logic RX/TX trực tiếp sang CANH/L. Frame ID/validity/sequence, 500 Hz, timeout 20 ms mới là thiết kế sơ bộ; phải đo độ trễ, lỗi và stale. F103 không nhận quyền motor; F767 bảo toàn STOP/NC, AS5600, H1 và vòng điều khiển không chặn. Chưa chuyển nguồn phản hồi góc lái.
+- Project F103 giữ độc lập dưới `control_motor/firmware/stm32/koyo_encoder_f103/`; IOC gốc EWARM, cần đổi STM32CubeIDE và các tùy chọn generator trước build. Không thay IOC gốc F767ZI.
