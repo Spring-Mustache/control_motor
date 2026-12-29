@@ -153,7 +153,9 @@ Dự phòng header AUX: 5V (chỉ nếu đúng nguồn board), GND, TX PD5, RX P
 - **ESP32-S3 `ES3C28P` Audio & Shared `I2C0`:** Cấu hình `I2C_NUM_0` dùng chung (`SDA=16`, `SCL=15`: `Wire` sở hữu cho cảm ứng `FT6336G 0x38`, `BoardAudio` mượn handle cho `ES8311 0x18`), `I2S0` (`MCLK=4`, `BCLK=5`, `WS=7`, `DOUT=8`, `DIN=6`) và `AMP_EN=GPIO1` active-low đã chạy hội thoại Xiaozhi tiếng Việt đầu-cuối trên mạch thật tại `337ad8d6` (`L2`, Wi-Fi 2.4 GHz Online); âm lượng mặc định ES8311 nâng từ `35` lên `80` (NVS `vol`) ở bản cập nhật kế tiếp.
 
 
-## 9. Cập nhật 29/12/2026 — M12: STM32F103 Blue Pill + hai Koyo + CAN (SOURCE IOC / PROPOSED / USER-REPORTED)
+## 9. Lịch sử 29/12/2026 — M12-R01 CAN (SUPERSEDED_BEFORE_FLASH; không dùng làm pin map hiện hành)
+
+> Phần dưới giữ lịch sử R01. Cấu hình hiệu lực cho M12 là mục 10 UART R02.
 
 - SOURCE: [IOC gốc F103 tại M12-R01](https://github.com/Spring-Mustache/control_motor/blob/17cfabf064cb0358cd69fb565efa0848e6d005e1/firmware/stm32/koyo_encoder_f103/koyo_encoder_f103.ioc), CubeMX 6.15.0 FW_F1 1.8.7, Git blob ea7e8f0dbc8afd26cb997aa28058f4b457dc626f, audit generated main.c/MSP từ ZIP 28/12. [Hồ sơ M12](https://github.com/Spring-Mustache/control_motor/tree/feature/m12-distributed-steering/docs/milestones/m12). L0 một phần, chưa build hoặc bench. Không ghi đè cấu hình F767ZI và AS5600 đã có.
 - USER-REPORTED: lựa chọn STM32F103C8T6 Blue Pill, 2 Koyo TRD-NA720NWF5M, CAN liên MCU, 5 V nguồn ngoài cho Blue Pill; PA11/PA12 từng được báo chập đường USB, không dùng cho CAN. Chưa kiểm chứng đấu dây/cấp nguồn/flash, nguyên nhân lỗi USB, trạng thái encoder/cáp/transceiver.
@@ -184,3 +186,39 @@ Dự phòng header AUX: 5V (chỉ nếu đúng nguồn board), GND, TX PD5, RX P
 
 - PROPOSED F767ZI: CAN1 PD0 RX (CN11-57), PD1 TX (CN11-55) theo mục 2; baseline IOC M11 f9cde498 chưa bật CAN, APB1 48 MHz; tính timing riêng, kiểm AF/board revision; cần CAN transceiver mỗi node, 120 Ω tại hai đầu bus, dây CANH/CANL xoắn và ground reference phù hợp thiết kế. Không nối logic RX/TX trực tiếp sang CANH/L. Frame ID/validity/sequence, 500 Hz, timeout 20 ms mới là thiết kế sơ bộ; phải đo độ trễ, lỗi và stale. F103 không nhận quyền motor; F767 bảo toàn STOP/NC, AS5600, H1 và vòng điều khiển không chặn. Chưa chuyển nguồn phản hồi góc lái.
 - Project F103 giữ độc lập dưới `control_motor/firmware/stm32/koyo_encoder_f103/`; IOC gốc EWARM, cần đổi STM32CubeIDE và các tùy chọn generator trước build. Không thay IOC gốc F767ZI.
+
+
+## 10. Cập nhật 29/12/2026 — M12-R02: STM32F103 + hai Koyo + UART TX Only (SOURCE IOC / PROPOSED / USER-REPORTED)
+
+**Ưu tiên mục 10 thay mục 9 cho PCB và firmware M12.** CAN R01 không còn dùng trong M12; PD0/PD1 F767 vẫn là chân dự phòng chưa triển khai CAN. Không dùng CAN transceiver/termination cho UART TTL. [IOC R02](https://github.com/Spring-Mustache/control_motor/blob/3d745b513a39589aa3d98524f6a59f0465b38c3d/firmware/stm32/koyo_encoder_f103/koyo_encoder_f103.ioc), Git blob `4b7cf2a505e3e6629513a92738320b0a982c5627`; [audit ZIP](https://github.com/Spring-Mustache/control_motor/blob/3d745b513a39589aa3d98524f6a59f0465b38c3d/docs/milestones/m12/reports/M12_S00_UART_AUDIT_2026_12_29.md). SOURCE kiểm tra IOC/generated C từ ZIP, chưa build/bench.
+
+| Bit encoder F103 | LEFT | RIGHT |
+|---|---|---|
+| G0 | PA0 | PB5 |
+| G1 | PA1 | PB6 |
+| G2 | PA2 | PB7 |
+| G3 | PA3 | PA8 |
+| G4 | PA4 | PB15 |
+| G5 | PA5 | PB10 |
+| G6 | PA6 | PB11 |
+| G7 | PA7 | PB12 |
+| G8 | PB0 | PB13 |
+| G9 | PB1 | PB14 |
+
+20 GPIO Input No Pull, PB1/PB6 đã sửa EXTI. Giữ quy hoạch pull-up 2,2 kΩ về 3,3 V từng ngõ ra Koyo sau xác minh đúng model NPN open-collector, dây/nguồn/mức điện thực tế. Không cấp điện áp công nghiệp vào GPIO.
+
+| Ngoại vi F103 | SOURCE / kết nối dự kiến |
+|---|---|
+| USART1 TX | PA9 AF Push Pull High, 460800 8N1, asynchronous, UART_MODE_TX, no flow control |
+| PA10 | IOC vẫn gán USART1_RX, receiver tắt; không nối PCB |
+| DMA TX | DMA1 Channel 4, Memory To Peripheral, Normal High, MemInc Enable, PeriphInc Disable, Byte/Byte |
+| NVIC | DMA1 Channel4 và USART1 IRQ 2/0; SysTick 15 |
+| CAN | Bỏ hoàn toàn khỏi F103 IOC; PB8/PB9 dự phòng |
+| SWD | PA13 SWDIO, PA14 SWCLK |
+| Clock | HSE PD0/PD1, PLL x9, SYSCLK/APB2 72 MHz, APB1 36 MHz |
+| USB | PA11/PA12 không sử dụng |
+| Nguồn | 5 V vào Blue Pill theo board thật; 3V3 cho pull-up; GND tham chiếu; tránh USB backfeed |
+
+- **USER-REPORTED:** F103 node chỉ phát dữ liệu, không nhận lệnh hay điều khiển. Hai dây truyền thông dự kiến: F103 PA9 TX → F767 RX TTL 3,3 V và GND chung phù hợp thiết kế. Đi dây ngắn cùng GND, tránh nguồn/motor, kiểm nhiễu trước nghiệm thu. Không cần transceiver hoặc termination trong phương án UART TTL này.
+- **PROPOSED F767ZI:** UART7 PE7 RX (AF8) chưa phân bổ trong IOC nền M11; chưa cấu hình hoặc kiểm chân connector/DMA/IRQ. Không đổi USART2 H1, USART3 VCP, USART6 voice, I2C AS5600, STOP/NC hoặc PWM. Chốt frame/CRC/seq/validity/timeout và đo jitter/age; 500 Hz và timeout 20 ms mới là đề xuất. F767 RX không blocking, từ chối dữ liệu stale/invalid; không tự phục hồi motor sau mất dữ liệu. Chưa thay feedback AS5600.
+- Project con `control_motor/firmware/stm32/koyo_encoder_f103/` sử dụng STM32CubeIDE FW_F1 V1.8.7. R02 lưu IOC, generated source audit ngoài Git; chưa nhập full project/Drivers, chưa build hoặc nạp. Không tự Generate Code trên IOC F767 root.
